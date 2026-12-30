@@ -140,28 +140,85 @@ body,
 
 /* 3. REFINAMENTO LEVE DE CHIPS E BOTÕES GLOBAIS */
 .filter-chips {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 4px !important;
     background: #F6F6F6 !important;
     border: 1px solid #E5E5E3 !important;
     padding: 3px !important;
-    border-radius: 8px !important;
+    border-radius: 9px !important;
+    height: 38px !important;
+    box-sizing: border-box !important;
 }
 
 .filter-chips .chip-pill {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 6px !important;
+    height: 30px !important;
+    padding: 0 11px !important;
     color: #5A626A !important;
+    background: transparent !important;
+    border: 1px solid transparent !important;
     font-weight: 500 !important;
     border-radius: 6px !important;
+    transition: all 0.15s ease !important;
 }
 
-.filter-chips .chip-pill.active {
-    background: #FFFFFF !important;
+.filter-chips .chip-pill:hover:not(.active) {
+    background: rgba(16, 24, 30, 0.05) !important;
     color: var(--brand-asfalto) !important;
+}
+
+.filter-chips .chip-pill .chip-count {
+    background: rgba(16, 24, 30, 0.07) !important;
+    color: #5A626A !important;
+    font-weight: 700 !important;
+    padding: 1px 6px !important;
+    border-radius: 999px !important;
+    font-size: 11px !important;
+}
+
+/* Estado ATIVO bem distinto (Preto Asfalto para Todos, Âmbar/Areia para Reposição, Bordô para Zerados) */
+.filter-chips .chip-pill.active {
+    background: var(--brand-asfalto) !important;
+    color: #FFFFFF !important;
     font-weight: 600 !important;
-    box-shadow: 0 1px 2px rgba(16, 24, 30, 0.08) !important;
+    border-color: var(--brand-asfalto) !important;
+    box-shadow: 0 1px 3px rgba(16, 24, 30, 0.18) !important;
+}
+
+.filter-chips .chip-pill.active i {
+    color: var(--brand-areia) !important;
 }
 
 .filter-chips .chip-pill.active .chip-count {
-    background: var(--brand-bordo-bg) !important;
-    color: var(--brand-bordo) !important;
+    background: rgba(202, 161, 81, 0.22) !important;
+    color: var(--brand-areia) !important;
+}
+
+.filter-chips .chip-pill.warning.active {
+    background: #9A6B16 !important;
+    border-color: #9A6B16 !important;
+    color: #FFFFFF !important;
+}
+
+.filter-chips .chip-pill.warning.active i,
+.filter-chips .chip-pill.warning.active .chip-count {
+    color: #FFFFFF !important;
+    background: rgba(255, 255, 255, 0.2) !important;
+}
+
+.filter-chips .chip-pill.danger.active {
+    background: var(--brand-bordo) !important;
+    border-color: var(--brand-bordo) !important;
+    color: #FFFFFF !important;
+}
+
+.filter-chips .chip-pill.danger.active i,
+.filter-chips .chip-pill.danger.active .chip-count {
+    color: #FFFFFF !important;
+    background: rgba(255, 255, 255, 0.2) !important;
 }
 
 /* Badges de status suaves (menos saturadas, mais leves para leitura) */

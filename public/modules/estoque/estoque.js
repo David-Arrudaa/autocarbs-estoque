@@ -385,10 +385,10 @@ const Estoque = {
             }
         });
 
-        const pagControls = document.querySelector('#container-paginacao-produtos .pagination-controls');
+        const pagControls = document.querySelector('#container-paginacao-produtos .erp-list-pagination, #container-paginacao-produtos .pagination-controls');
 
         if (status === 'todos') {
-            if (pagControls) pagControls.style.display = 'flex';
+            if (pagControls) pagControls.style.display = 'inline-flex';
             this.carregarTabela(1);
         } else {
             if (pagControls) pagControls.style.display = 'none';
@@ -403,12 +403,15 @@ const Estoque = {
         let labelStatus = '';
 
         const reposicao = this.listaStats.reposicao || [];
+        const zerados = Array.isArray(this.listaStats.zerados)
+            ? this.listaStats.zerados
+            : reposicao.filter(p => (Number(p.qtd) || 0) <= 0);
 
         if (this.filtroStatusGeral === 'repor') {
             lista = [...reposicao];
             labelStatus = 'com necessidade de reposição';
         } else if (this.filtroStatusGeral === 'zerados') {
-            lista = reposicao.filter(p => Number(p.qtd) === 0);
+            lista = [...zerados];
             labelStatus = 'com estoque zerado';
         }
 
@@ -683,8 +686,10 @@ const Estoque = {
         if (elChipTodos) elChipTodos.innerText = this.listaStats.totalItens || 0;
         if (elChipRepor) elChipRepor.innerText = baixos.length;
         if (elChipZerados) {
-            const zerados = baixos.filter(p => Number(p.qtd) === 0).length;
-            elChipZerados.innerText = zerados;
+            const zeradosCount = Array.isArray(this.listaStats.zerados)
+                ? this.listaStats.zerados.length
+                : baixos.filter(p => (Number(p.qtd) || 0) <= 0).length;
+            elChipZerados.innerText = zeradosCount;
         }
 
         // Calcula Curva ABC e renderiza tabelas e cards
