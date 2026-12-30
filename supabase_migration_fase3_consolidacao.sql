@@ -53,11 +53,59 @@ CREATE TABLE IF NOT EXISTS public.ordens_servico (
     updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
--- Garante que a sequência comece acima das OS legadas (#1350+)
-SELECT setval(
-    pg_get_serial_sequence('public.ordens_servico', 'id'),
-    GREATEST(COALESCE((SELECT MAX(id) FROM public.ordens_servico), 1350), 1350)
-);
+-- Garante todas as colunas caso a tabela ordens_servico já existisse com schema antigo
+ALTER TABLE public.ordens_servico
+    ADD COLUMN IF NOT EXISTS numero VARCHAR(50),
+    ADD COLUMN IF NOT EXISTS cliente_id BIGINT,
+    ADD COLUMN IF NOT EXISTS cliente_nome VARCHAR(200) DEFAULT 'CLIENTE NÃO IDENTIFICADO',
+    ADD COLUMN IF NOT EXISTS cliente_telefone VARCHAR(60) DEFAULT '',
+    ADD COLUMN IF NOT EXISTS veiculo_modelo VARCHAR(160) DEFAULT '',
+    ADD COLUMN IF NOT EXISTS veiculo_ano VARCHAR(20) DEFAULT '',
+    ADD COLUMN IF NOT EXISTS veiculo_placa VARCHAR(20) DEFAULT '',
+    ADD COLUMN IF NOT EXISTS veiculo_km VARCHAR(40) DEFAULT '',
+    ADD COLUMN IF NOT EXISTS veiculo_chassi VARCHAR(60) DEFAULT '',
+    ADD COLUMN IF NOT EXISTS responsavel VARCHAR(120) DEFAULT 'AUTOCAR BS',
+    ADD COLUMN IF NOT EXISTS criado_por VARCHAR(120) DEFAULT 'AUTOCAR BS',
+    ADD COLUMN IF NOT EXISTS usuario_criacao VARCHAR(120) DEFAULT 'AUTOCAR BS',
+    ADD COLUMN IF NOT EXISTS atualizado_por VARCHAR(120),
+    ADD COLUMN IF NOT EXISTS usuario_id UUID,
+    ADD COLUMN IF NOT EXISTS usuario_nome VARCHAR(120),
+    ADD COLUMN IF NOT EXISTS data_inicial VARCHAR(20),
+    ADD COLUMN IF NOT EXISTS data_final VARCHAR(20) DEFAULT '',
+    ADD COLUMN IF NOT EXISTS valor_pecas NUMERIC(12, 2) DEFAULT 0.00,
+    ADD COLUMN IF NOT EXISTS valor_servicos NUMERIC(12, 2) DEFAULT 0.00,
+    ADD COLUMN IF NOT EXISTS valor_desconto NUMERIC(12, 2) DEFAULT 0.00,
+    ADD COLUMN IF NOT EXISTS valor_total NUMERIC(12, 2) DEFAULT 0.00,
+    ADD COLUMN IF NOT EXISTS status VARCHAR(40) DEFAULT 'orcamento',
+    ADD COLUMN IF NOT EXISTS termo_garantia VARCHAR(120) DEFAULT '90 dias',
+    ADD COLUMN IF NOT EXISTS descricao_problema TEXT DEFAULT '',
+    ADD COLUMN IF NOT EXISTS laudo_tecnico TEXT DEFAULT '',
+    ADD COLUMN IF NOT EXISTS relatorio_tecnico TEXT DEFAULT '',
+    ADD COLUMN IF NOT EXISTS itens_pecas JSONB DEFAULT '[]'::jsonb,
+    ADD COLUMN IF NOT EXISTS itens_servicos JSONB DEFAULT '[]'::jsonb,
+    ADD COLUMN IF NOT EXISTS observacoes TEXT DEFAULT '',
+    ADD COLUMN IF NOT EXISTS created_at TIMESTAMPTZ DEFAULT NOW(),
+    ADD COLUMN IF NOT EXISTS updated_at TIMESTAMPTZ DEFAULT NOW();
+
+-- Preenche numero em registros antigos que estavam sem numero
+UPDATE public.ordens_servico SET numero = id::TEXT WHERE numero IS NULL;
+
+-- Ajusta sequência somente se id for serial/identity numérico
+DO $$
+DECLARE
+    v_seq TEXT;
+    v_max BIGINT;
+BEGIN
+    v_seq := pg_get_serial_sequence('public.ordens_servico', 'id');
+    IF v_seq IS NOT NULL THEN
+        SELECT GREATEST(COALESCE(MAX(id::BIGINT), 1350), 1350) INTO v_max FROM public.ordens_servico;
+        PERFORM setval(v_seq, v_max);
+    END IF;
+EXCEPTION WHEN OTHERS THEN
+    -- Ignora se id for UUID ou não-serial
+    NULL;
+END;
+$$;
 
 CREATE INDEX IF NOT EXISTS idx_os_numero ON public.ordens_servico(numero);
 CREATE INDEX IF NOT EXISTS idx_os_cliente_id ON public.ordens_servico(cliente_id);
@@ -81,6 +129,20 @@ CREATE TABLE IF NOT EXISTS public.movimentacoes (
     veiculo VARCHAR(120),
     criado_em TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+
+ALTER TABLE public.movimentacoes
+    ADD COLUMN IF NOT EXISTS produto_id BIGINT,
+    ADD COLUMN IF NOT EXISTS tipo VARCHAR(150) DEFAULT '',
+    ADD COLUMN IF NOT EXISTS modelo VARCHAR(150) DEFAULT '',
+    ADD COLUMN IF NOT EXISTS marca VARCHAR(100) DEFAULT '',
+    ADD COLUMN IF NOT EXISTS codigo VARCHAR(80) DEFAULT '',
+    ADD COLUMN IF NOT EXISTS qtd INTEGER DEFAULT 1,
+    ADD COLUMN IF NOT EXISTS valor_unitario NUMERIC(12, 2) DEFAULT 0.00,
+    ADD COLUMN IF NOT EXISTS valor_total NUMERIC(12, 2) DEFAULT 0.00,
+    ADD COLUMN IF NOT EXISTS is_venda BOOLEAN DEFAULT true,
+    ADD COLUMN IF NOT EXISTS origem VARCHAR(40) DEFAULT 'MANUAL',
+    ADD COLUMN IF NOT EXISTS veiculo VARCHAR(120),
+    ADD COLUMN IF NOT EXISTS criado_em TIMESTAMPTZ DEFAULT NOW();
 
 CREATE INDEX IF NOT EXISTS idx_movimentacoes_produto ON public.movimentacoes(produto_id);
 CREATE INDEX IF NOT EXISTS idx_movimentacoes_criado_em ON public.movimentacoes(criado_em DESC);
