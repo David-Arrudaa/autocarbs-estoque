@@ -622,6 +622,12 @@ const Estoque = {
                     </td>
                     <td class="col-actions">
                         <div class="erp-actions">
+                            <button type="button" class="erp-action-btn is-entry" onclick="Estoque.abrirEntrada(${p.id})" title="Dar Entrada no Estoque (+)">
+                                <i class="ph-bold ph-plus"></i>
+                            </button>
+                            <button type="button" class="erp-action-btn is-exit" onclick="Estoque.abrirSaida(${p.id})" title="Dar Saída / Baixa no Estoque (-)">
+                                <i class="ph-bold ph-minus"></i>
+                            </button>
                             <button type="button" class="erp-action-btn is-view" onclick="Estoque.abrirFichaProduto(${p.id})" title="Visualizar Ficha Técnica & Movimentação">
                                 <i class="ph ph-eye"></i>
                             </button>
@@ -1618,6 +1624,8 @@ const Estoque = {
     obterProdutoPorId(id) {
         const numId = Number(id);
         return this.listaProdutos.find(x => Number(x.id) === numId) ||
+               (this.listaStats.negativos || []).find(x => Number(x.id) === numId) ||
+               (this.listaStats.zerados || []).find(x => Number(x.id) === numId) ||
                (this.listaStats.reposicao || []).find(x => Number(x.id) === numId) ||
                (this.listaStats.ranking || []).find(x => Number(x.id) === numId) ||
                (this.rankingPeriodoABC || []).find(x => Number(x.id) === numId) ||
@@ -2019,11 +2027,22 @@ const Estoque = {
             return UI.toast('Não foi possível carregar os dados deste produto.', 'warning');
         }
 
-        document.getElementById('nome-produto-entrada').innerText = `${p.tipo} ${p.modelo || ''}`;
-        document.getElementById('qtd-entrada').value = 1;
-        document.getElementById('check-devolucao').checked = false;
+        const saldoAtual = Number(p.qtd) || 0;
+        const elNome = document.getElementById('nome-produto-entrada');
+        if (elNome) {
+            elNome.innerText = `${p.tipo} ${p.modelo || ''} (saldo atual: ${saldoAtual} un)`;
+        }
+        const inputQtd = document.getElementById('qtd-entrada');
+        if (inputQtd) inputQtd.value = saldoAtual < 0 ? Math.abs(saldoAtual) : 1;
+        const chkDev = document.getElementById('check-devolucao');
+        if (chkDev) chkDev.checked = false;
         UI.abrirModal('modal-entrada');
-        setTimeout(() => document.getElementById('qtd-entrada')?.focus(), 50);
+        setTimeout(() => {
+            if (inputQtd) {
+                inputQtd.focus();
+                inputQtd.select();
+            }
+        }, 50);
     },
 
     async confirmarEntrada() {
@@ -2040,6 +2059,14 @@ const Estoque = {
             UI.toast('Entrada registrada com sucesso!', 'success');
             this.fecharModal('modal-entrada');
             await this.carregarTudo();
+            if (this.filtroStatusGeral && this.filtroStatusGeral !== 'todos') {
+                const restamNeg = (this.listaStats.negativos || []).length;
+                if (this.filtroStatusGeral === 'negativos' && restamNeg === 0) {
+                    this.filtrarStatusGeral('todos');
+                } else {
+                    this.aplicarFiltroStatusGeral();
+                }
+            }
         } catch (err) {
             UI.toast(err.message || 'Erro ao registrar entrada.', 'error');
         } finally {
@@ -2054,11 +2081,22 @@ const Estoque = {
             return UI.toast('Não foi possível carregar os dados deste produto.', 'warning');
         }
 
-        document.getElementById('nome-produto-saida').innerText = `${p.tipo} ${p.modelo || ''}`;
-        document.getElementById('qtd-saida').value = 1;
-        document.getElementById('check-venda').checked = true;
+        const saldoAtual = Number(p.qtd) || 0;
+        const elNome = document.getElementById('nome-produto-saida');
+        if (elNome) {
+            elNome.innerText = `${p.tipo} ${p.modelo || ''} (saldo atual: ${saldoAtual} un)`;
+        }
+        const inputQtd = document.getElementById('qtd-saida');
+        if (inputQtd) inputQtd.value = 1;
+        const chkVenda = document.getElementById('check-venda');
+        if (chkVenda) chkVenda.checked = true;
         UI.abrirModal('modal-saida');
-        setTimeout(() => document.getElementById('qtd-saida')?.focus(), 50);
+        setTimeout(() => {
+            if (inputQtd) {
+                inputQtd.focus();
+                inputQtd.select();
+            }
+        }, 50);
     },
 
     async confirmarSaida() {
@@ -2075,6 +2113,9 @@ const Estoque = {
             UI.toast('Saída realizada com sucesso!', 'success');
             this.fecharModal('modal-saida');
             await this.carregarTudo();
+            if (this.filtroStatusGeral && this.filtroStatusGeral !== 'todos') {
+                this.aplicarFiltroStatusGeral();
+            }
         } catch (err) {
             UI.toast(err.message || 'Erro ao registrar saída.', 'error');
         } finally {

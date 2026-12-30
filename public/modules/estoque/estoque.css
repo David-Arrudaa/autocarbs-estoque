@@ -352,3 +352,23 @@
 }
 
 
+
+
+/* Botões rápidos de Entrada (+) e Saída (-) na tabela de Produtos */
+#table-estoque-geral th.col-actions,
+#table-estoque-geral td.col-actions {
+    width: 178px !important;
+    min-width: 178px !important;
+}
+
+#table-estoque-geral .erp-action-btn.is-entry:hover {
+    background: #ECFDF5 !important;
+    border-color: #86EFAC !important;
+    color: #15803D !important;
+}
+
+#table-estoque-geral .erp-action-btn.is-exit:hover {
+    background: #FEF2F2 !important;
+    border-color: #FECACA !important;
+    color: #93272C !important;
+}
