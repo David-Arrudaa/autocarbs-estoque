@@ -259,8 +259,8 @@
     padding: 0 !important;
 }
 
-/* 4. Tabela Padrão (.erp-list-table) */
-table.erp-list-table {
+/* 4. Tabela Padrão (.erp-list-table) — escopo #app-container vence qualquer regra legada por ID */
+#app-container table.erp-list-table {
     width: 100% !important;
     border-collapse: collapse !important;
     border-spacing: 0 !important;
@@ -268,12 +268,12 @@ table.erp-list-table {
     table-layout: auto !important;
 }
 
-table.erp-list-table thead tr {
+#app-container table.erp-list-table thead tr {
     background: var(--erp-surface-subtle) !important;
     border-bottom: 1px solid var(--erp-border) !important;
 }
 
-table.erp-list-table thead th {
+#app-container table.erp-list-table thead th {
     height: var(--erp-thead-height) !important;
     padding: 0 16px !important;
     font-size: 11.5px !important;
@@ -289,22 +289,22 @@ table.erp-list-table thead th {
     box-sizing: border-box !important;
 }
 
-table.erp-list-table tbody tr {
+#app-container table.erp-list-table tbody tr {
     height: var(--erp-row-height) !important;
     background: var(--erp-surface) !important;
     border-bottom: 1px solid #f1f5f9 !important;
     transition: background-color 0.12s ease !important;
 }
 
-table.erp-list-table tbody tr:last-child {
+#app-container table.erp-list-table tbody tr:last-child {
     border-bottom: none !important;
 }
 
-table.erp-list-table tbody tr:hover {
+#app-container table.erp-list-table tbody tr:hover {
     background: var(--erp-surface-subtle) !important;
 }
 
-table.erp-list-table tbody td {
+#app-container table.erp-list-table tbody td {
     height: var(--erp-row-height) !important;
     padding: 0 16px !important;
     font-size: 13px !important;
@@ -316,8 +316,8 @@ table.erp-list-table tbody td {
 }
 
 /* 5. Colunas Semânticas — Alinhamento IDÊNTICO em todas as abas */
-table.erp-list-table th.col-code,
-table.erp-list-table td.col-code {
+#app-container table.erp-list-table th.col-code,
+#app-container table.erp-list-table td.col-code {
     width: 84px !important;
     min-width: 84px !important;
     max-width: 84px !important;
@@ -326,39 +326,39 @@ table.erp-list-table td.col-code {
     white-space: nowrap !important;
 }
 
-table.erp-list-table th.col-main,
-table.erp-list-table td.col-main {
+#app-container table.erp-list-table th.col-main,
+#app-container table.erp-list-table td.col-main {
     width: 44% !important;
     min-width: 240px !important;
     text-align: left !important;
 }
 
-table.erp-list-table th.col-meta,
-table.erp-list-table td.col-meta {
+#app-container table.erp-list-table th.col-meta,
+#app-container table.erp-list-table td.col-meta {
     white-space: nowrap !important;
     text-align: left !important;
 }
 
-table.erp-list-table th.col-center,
-table.erp-list-table td.col-center {
+#app-container table.erp-list-table th.col-center,
+#app-container table.erp-list-table td.col-center {
     white-space: nowrap !important;
     text-align: center !important;
 }
 
-table.erp-list-table th.col-money,
-table.erp-list-table td.col-money {
+#app-container table.erp-list-table th.col-money,
+#app-container table.erp-list-table td.col-money {
     white-space: nowrap !important;
     text-align: right !important;
 }
 
-table.erp-list-table th.col-status,
-table.erp-list-table td.col-status {
+#app-container table.erp-list-table th.col-status,
+#app-container table.erp-list-table td.col-status {
     white-space: nowrap !important;
     text-align: center !important;
 }
 
-table.erp-list-table th.col-actions,
-table.erp-list-table td.col-actions {
+#app-container table.erp-list-table th.col-actions,
+#app-container table.erp-list-table td.col-actions {
     width: 1% !important;
     white-space: nowrap !important;
     text-align: right !important;

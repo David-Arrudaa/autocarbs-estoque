@@ -202,25 +202,7 @@
     width: 100%;
 }
 
-.clientes-table-card table td,
-#tabela-clientes td {
-    padding: 12px 14px !important;
-    font-size: 0.88rem !important;
-    vertical-align: middle !important;
-    line-height: 1.45 !important;
-}
-
-.clientes-table-card table th,
-#tabela-clientes th {
-    padding: 10px 14px !important;
-    font-size: 0.78rem !important;
-}
-
-#tabela-clientes .servico-nome-titulo {
-    font-size: 0.88rem !important;
-    font-weight: 600 !important;
-    letter-spacing: 0.15px;
-}
+/* Estilos da tabela principal de Clientes agora são 100% controlados por css/erp-tables.css */
 
 #tabela-clientes .badge-codigo {
     font-size: 0.78rem !important;
