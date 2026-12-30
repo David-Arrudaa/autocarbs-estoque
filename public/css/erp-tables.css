@@ -583,28 +583,34 @@ table.erp-list-table .os-placa-badge {
 
 @media (max-width: 992px) {
     .erp-list-toolbar {
+        display: flex !important;
         flex-direction: column !important;
+        flex-wrap: nowrap !important;
         align-items: stretch !important;
         gap: 10px !important;
         padding: 12px 14px !important;
+        height: auto !important;
     }
 
     .erp-list-toolbar-start,
     .erp-list-toolbar-end {
+        flex: 0 0 auto !important;
         width: 100% !important;
         flex-wrap: wrap !important;
-        justify-content: space-between !important;
+        justify-content: flex-start !important;
         gap: 8px !important;
     }
 
     .erp-list-search {
+        flex: 0 0 auto !important;
         width: 100% !important;
         max-width: 100% !important;
         min-width: 0 !important;
-        flex: 1 1 100% !important;
+        height: 40px !important;
     }
 
     .erp-list-toolbar .filter-chips {
+        width: 100% !important;
         max-width: 100% !important;
         overflow-x: auto !important;
         -webkit-overflow-scrolling: touch;
@@ -633,13 +639,44 @@ table.erp-list-table .os-placa-badge {
         max-width: 100% !important;
     }
 
+    /* Sobrescreve regras legadas de style.css (#table-estoque-geral / #table-usuarios) */
     #app-container table.erp-list-table {
+        display: table !important;
+        width: 100% !important;
         min-width: 640px !important;
+    }
+
+    #app-container table.erp-list-table thead {
+        display: table-header-group !important;
+        visibility: visible !important;
+        height: auto !important;
+    }
+
+    #app-container table.erp-list-table tbody {
+        display: table-row-group !important;
+    }
+
+    #app-container table.erp-list-table thead tr,
+    #app-container table.erp-list-table tbody tr {
+        display: table-row !important;
+        height: var(--erp-row-height) !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        border-radius: 0 !important;
+        box-shadow: none !important;
     }
 
     #app-container table.erp-list-table thead th,
     #app-container table.erp-list-table tbody td {
+        display: table-cell !important;
+        width: auto !important;
         padding: 0 10px !important;
+        vertical-align: middle !important;
+    }
+
+    #app-container table.erp-list-table tbody td::before {
+        content: none !important;
+        display: none !important;
     }
 
     .erp-list-footer {
