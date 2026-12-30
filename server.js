@@ -87,14 +87,38 @@ app.use('/api/servicos',    servicosRoutes);
 app.use('/api/os',          osRoutes);
 app.use('/api/integracoes', integracoesRoutes);
 
-// ─── 6. Health check — protegido, retorna apenas status ──────────────────────
-// Não expõe módulos internos; usa require do middleware auth para proteger
+// ─── 6. Health check & Keep-Alive Anti-Pausa do Supabase ─────────────────────
 const { verificarToken } = require('./src/middlewares/auth');
+const { supabase, supabaseClientes } = require('./src/config/supabase');
+
 app.get('/api/health', verificarToken, (req, res) => {
     res.json({
         status: 'online',
         timestamp: new Date().toISOString()
     });
+});
+
+// Cron Keep-Alive (Vercel Cron a cada 3 dias): leitura leve para evitar pausa automática no plano gratuito
+app.get('/api/cron/keep-alive', async (req, res) => {
+    const cronSecret = process.env.CRON_SECRET;
+    const authHeader = req.headers.authorization || '';
+    const isVercelCron = Boolean(req.headers['x-vercel-cron']);
+
+    if (cronSecret && authHeader !== `Bearer ${cronSecret}` && !isVercelCron) {
+        return res.status(401).json({ success: false, error: 'Não autorizado.' });
+    }
+
+    const resultado = { estoque: false, clientes: false, timestamp: new Date().toISOString() };
+    try {
+        const { error: errEst } = await supabase.from('produtos').select('id').limit(1);
+        resultado.estoque = !errEst;
+    } catch (_) {}
+    try {
+        const { error: errCli } = await supabaseClientes.from('clientes').select('id').limit(1);
+        resultado.clientes = !errCli;
+    } catch (_) {}
+
+    return res.json({ success: true, ...resultado });
 });
 
 // ─── 7. 404 JSON para rotas /api/* inexistentes + Fallback SPA ───────────────

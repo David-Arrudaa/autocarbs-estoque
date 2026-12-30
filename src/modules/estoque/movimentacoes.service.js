@@ -1,8 +1,18 @@
+/**
+ * =========================================================
+ * AUTOCAR BS - ERP OFICINA
+ * Service: Movimentações de Estoque & Curva ABC
+ * =========================================================
+ * Persistência primária no Supabase do Estoque (tabela 'movimentacoes'),
+ * garantindo funcionamento 100% resiliente na Vercel Serverless.
+ */
+
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 const supabase = require('../../config/supabase');
 
+const IS_VERCEL = Boolean(process.env.VERCEL);
 const DATA_DIR = path.join(__dirname, '../../../data');
 const FILE_PATH = path.join(DATA_DIR, 'movimentacoes.json');
 
@@ -10,52 +20,50 @@ class MovimentacoesService {
     constructor() {
         this.cache = null;
         this.salvando = false;
-        this.inicializar();
     }
 
     /**
-     * Garante existência do diretório e carrega cache em memória
+     * Carrega fallback local apenas quando fora da Vercel
      */
-    inicializar() {
+    carregarFallbackLocal() {
+        if (this.cache) return this.cache;
+        if (IS_VERCEL) {
+            this.cache = [];
+            return this.cache;
+        }
         try {
-            if (!fs.existsSync(DATA_DIR)) {
-                fs.mkdirSync(DATA_DIR, { recursive: true });
-            }
             if (fs.existsSync(FILE_PATH)) {
                 const raw = fs.readFileSync(FILE_PATH, 'utf-8');
-                this.cache = JSON.parse(raw);
+                this.cache = JSON.parse(raw || '[]');
             } else {
                 this.cache = [];
-                fs.writeFileSync(FILE_PATH, JSON.stringify([], null, 2), 'utf-8');
             }
         } catch (err) {
-            console.error('[MovimentacoesService] Erro ao inicializar cache de movimentações:', err.message);
+            console.error('[MovimentacoesService] Erro ao ler fallback local:', err.message);
             this.cache = [];
         }
+        return this.cache;
     }
 
-    /**
-     * Persiste o cache em disco de forma segura e não bloqueante
-     */
-    async persistir() {
-        if (this.salvando) return;
+    async persistirFallbackLocal() {
+        if (IS_VERCEL || this.salvando) return;
         this.salvando = true;
         try {
             if (!fs.existsSync(DATA_DIR)) {
                 await fs.promises.mkdir(DATA_DIR, { recursive: true });
             }
             const tmpFile = `${FILE_PATH}.tmp_${Date.now()}`;
-            await fs.promises.writeFile(tmpFile, JSON.stringify(this.cache, null, 2), 'utf-8');
+            await fs.promises.writeFile(tmpFile, JSON.stringify(this.cache || [], null, 2), 'utf-8');
             await fs.promises.rename(tmpFile, FILE_PATH);
         } catch (err) {
-            console.error('[MovimentacoesService] Falha ao persistir movimentações em disco:', err.message);
+            console.error('[MovimentacoesService] Falha ao persistir fallback local:', err.message);
         } finally {
             this.salvando = false;
         }
     }
 
     /**
-     * Registra uma movimentação de estoque (saída de venda, cotação, etc.)
+     * Registra uma movimentação de estoque no Supabase do Estoque
      */
     async registrarMovimento({
         produtoId,
@@ -70,77 +78,118 @@ class MovimentacoesService {
         veiculo = null,
         timestamp = new Date().toISOString()
     }) {
-        if (!this.cache) this.inicializar();
+        const qtdNum = Math.max(1, Number(qtd) || 1);
+        const vlrUnit = Math.max(0, Number(valorUnitario) || 0);
+        const vlrTotal = Number((qtdNum * vlrUnit).toFixed(2));
+        const criadoEm = timestamp || new Date().toISOString();
 
-        const qtdNum = Number(qtd) || 0;
-        const vlrUnit = Number(valorUnitario) || 0;
-        const movimento = {
-            id: `mov_${Date.now()}_${crypto.randomBytes(4).toString('hex')}`,
-            produtoId: String(produtoId),
+        const registroDb = {
+            produto_id: Number(produtoId) || 0,
             tipo: String(tipo || '').trim().toUpperCase(),
             modelo: String(modelo || '').trim(),
             marca: String(marca || '').trim(),
             codigo: String(codigo || '').trim(),
             qtd: qtdNum,
-            valorUnitario: vlrUnit,
-            valorTotal: qtdNum * vlrUnit,
-            isVenda: Boolean(isVenda),
+            valor_unitario: vlrUnit,
+            valor_total: vlrTotal,
+            is_venda: Boolean(isVenda),
             origem: String(origem || 'MANUAL'),
-            veiculo: veiculo || null,
-            timestamp: timestamp || new Date().toISOString()
+            veiculo: veiculo ? String(veiculo).trim() : null,
+            criado_em: criadoEm
         };
 
-        this.cache.push(movimento);
-        await this.persistir();
-
-        // Opcional: tenta registrar no Supabase caso a tabela exista
         try {
-            await supabase.from('movimentacoes').insert([{
-                produto_id: movimento.produtoId,
-                qtd: movimento.qtd,
-                is_venda: movimento.isVenda,
-                origem: movimento.origem,
-                criado_em: movimento.timestamp
-            }]);
-        } catch (_) {
-            // Silencioso se tabela não existir
+            const { data, error } = await supabase
+                .from('movimentacoes')
+                .insert([registroDb])
+                .select()
+                .single();
+
+            if (!error && data) {
+                return data;
+            }
+            if (error && error.code !== '42P01' && !String(error.message || '').includes('schema cache')) {
+                console.error('[MovimentacoesService] Erro ao inserir no Supabase:', error.message);
+            }
+        } catch (err) {
+            console.error('[MovimentacoesService] Falha de rede ao gravar movimentação:', err.message);
         }
 
-        return movimento;
+        // Fallback local (apenas ambiente dev caso a tabela ainda não tenha sido criada)
+        const movimentoLocal = {
+            id: `mov_${Date.now()}_${crypto.randomBytes(4).toString('hex')}`,
+            produtoId: String(produtoId),
+            tipo: registroDb.tipo,
+            modelo: registroDb.modelo,
+            marca: registroDb.marca,
+            codigo: registroDb.codigo,
+            qtd: qtdNum,
+            valorUnitario: vlrUnit,
+            valorTotal: vlrTotal,
+            isVenda: Boolean(isVenda),
+            origem: registroDb.origem,
+            veiculo: registroDb.veiculo,
+            timestamp: criadoEm
+        };
+        const lista = this.carregarFallbackLocal();
+        lista.push(movimentoLocal);
+        await this.persistirFallbackLocal();
+        return movimentoLocal;
     }
 
     /**
-     * Retorna todas as movimentações dentro de um período
+     * Busca movimentações de venda do período no Supabase (com fallback local se tabela não existir)
      */
-    obterMovimentos({ de, ate, produtoId = null } = {}) {
-        if (!this.cache) this.inicializar();
+    async obterMovimentos({ de, ate, produtoId = null } = {}) {
+        try {
+            let query = supabase
+                .from('movimentacoes')
+                .select('produto_id, qtd, valor_unitario, valor_total, is_venda, criado_em')
+                .eq('is_venda', true);
 
-        let dataInicio = de ? new Date(de) : null;
-        let dataFim = ate ? new Date(ate) : null;
+            if (produtoId) {
+                query = query.eq('produto_id', Number(produtoId));
+            }
+            if (de) {
+                query = query.gte('criado_em', de instanceof Date ? de.toISOString() : new Date(de).toISOString());
+            }
+            if (ate) {
+                query = query.lte('criado_em', ate instanceof Date ? ate.toISOString() : new Date(ate).toISOString());
+            }
 
-        return this.cache.filter(m => {
+            const { data, error } = await query.limit(10000);
+            if (!error && Array.isArray(data)) {
+                return data.map(m => ({
+                    produtoId: String(m.produto_id),
+                    qtd: Number(m.qtd) || 0,
+                    valorUnitario: Number(m.valor_unitario) || 0,
+                    valorTotal: Number(m.valor_total) || ((Number(m.qtd) || 0) * (Number(m.valor_unitario) || 0)),
+                    isVenda: Boolean(m.is_venda),
+                    timestamp: m.criado_em
+                }));
+            }
+        } catch (err) {
+            console.warn('[MovimentacoesService] Fallback local em obterMovimentos:', err.message);
+        }
+
+        const lista = this.carregarFallbackLocal();
+        const dataInicio = de ? new Date(de) : null;
+        const dataFim = ate ? new Date(ate) : null;
+
+        return lista.filter(m => {
             if (!m.isVenda) return false;
             if (produtoId && String(m.produtoId) !== String(produtoId)) return false;
-
             const dataMov = new Date(m.timestamp);
             if (dataInicio && dataMov < dataInicio) return false;
             if (dataFim && dataMov > dataFim) return false;
-
             return true;
         });
     }
 
     /**
-     * Calcula as métricas agregadas de saídas para uma lista de produtos por período
-     * @param {Object} params
-     * @param {string} params.periodo - 'anual' | '30dias' | '90dias' | 'personalizado'
-     * @param {string} [params.de] - YYYY-MM-DD
-     * @param {string} [params.ate] - YYYY-MM-DD
-     * @param {Array} params.produtos - Lista de produtos do catálogo
+     * Calcula as métricas agregadas de saídas para uma lista de produtos por período (Curva ABC)
      */
-    calcularMetricasPeriodo({ periodo = 'anual', de = null, ate = null, produtos = [] }) {
-        if (!this.cache) this.inicializar();
-
+    async calcularMetricasPeriodo({ periodo = 'anual', de = null, ate = null, produtos = [] }) {
         const agora = new Date();
         let dataInicio = null;
         let dataFim = null;
@@ -167,14 +216,12 @@ class MovimentacoesService {
             }
             rotuloPeriodo = `Personalizado (${de || 'Início'} até ${ate || 'Hoje'})`;
         } else {
-            // Anual
             rotuloPeriodo = `Ano ${agora.getFullYear()} (Consolidado)`;
         }
 
-        // Agrupa movimentações de venda por produtoId
         const agrupado = {};
         if (dataInicio || dataFim) {
-            const movs = this.obterMovimentos({ de: dataInicio, ate: dataFim });
+            const movs = await this.obterMovimentos({ de: dataInicio, ate: dataFim });
             for (const m of movs) {
                 const pid = String(m.produtoId);
                 if (!agrupado[pid]) {
@@ -185,7 +232,6 @@ class MovimentacoesService {
             }
         }
 
-        // Mapeia produtos aplicando as métricas do período
         const ranking = [];
         for (const p of produtos) {
             const venda = Number(p.venda) || 0;
@@ -197,13 +243,11 @@ class MovimentacoesService {
             let faturamento = 0;
 
             if (periodo === 'anual') {
-                // No período anual, se houver movimentações datadas no ano usamos o maior entre p.saidas e as movimentações
                 const pid = String(p.id);
                 const doPeriodo = agrupado[pid]?.saidas || 0;
                 saidas = Math.max(Number(p.saidas) || 0, doPeriodo);
                 faturamento = saidas * venda;
             } else {
-                // Período específico (30dias, 90dias, personalizado)
                 const pid = String(p.id);
                 saidas = agrupado[pid]?.saidas || 0;
                 faturamento = agrupado[pid]?.faturamento || (saidas * venda);
@@ -228,7 +272,6 @@ class MovimentacoesService {
             }
         }
 
-        // Ordena inicialmente por saídas decrescente
         ranking.sort((a, b) => b.saidas - a.saidas);
 
         return {
@@ -243,4 +286,3 @@ class MovimentacoesService {
 }
 
 module.exports = new MovimentacoesService();
-

@@ -1501,6 +1501,34 @@ const Cotacao = {
         this.saveDraft();
         this.updateStatusBadge();
 
+        // Sincroniza em segundo plano com o Supabase do Estoque (/api/cotacoes)
+        if (window.API && typeof API.salvarCotacao === 'function') {
+            const totalEstimado = Number(this.calcularTotalGeral ? this.calcularTotalGeral() : 0) || 0;
+            API.salvarCotacao({
+                id: String(targetId).length === 36 ? targetId : undefined,
+                placa: cleanPlate,
+                modelo: m,
+                valorTotal: totalEstimado,
+                dados: r
+            }).then(res => {
+                if (res && res.success && res.data && res.data.id && res.data.id !== targetId) {
+                    // Atualiza ID local para o UUID oficial do Supabase
+                    let hist = [];
+                    try { hist = JSON.parse(localStorage.getItem('cotador_history') || '[]'); } catch (_) {}
+                    const i = hist.findIndex(x => String(x.id) === String(targetId));
+                    if (i >= 0) {
+                        hist[i].id = res.data.id;
+                        localStorage.setItem('cotador_history', JSON.stringify(hist));
+                    }
+                    if (String(this.currentId) === String(targetId)) {
+                        this.currentId = res.data.id;
+                        if (quoteIdEl) quoteIdEl.value = res.data.id;
+                        this.saveDraft();
+                    }
+                }
+            }).catch(err => console.warn('[Cotacao] Falha ao sincronizar cotação na nuvem:', err.message));
+        }
+
         if (showMessage) {
             if (isUpdate) {
                 if (UI) UI.toast(`Cotação atualizada com sucesso!`, 'success');
@@ -1548,6 +1576,42 @@ const Cotacao = {
         this.loadHistoryItems();
     },
 
+    async sincronizarHistoricoNuvem() {
+        if (!window.API || typeof API.listarCotacoes !== 'function') return;
+        try {
+            const res = await API.listarCotacoes();
+            if (!res || !res.success || !Array.isArray(res.data)) return;
+
+            let locais = [];
+            try { locais = JSON.parse(localStorage.getItem('cotador_history') || '[]'); } catch (_) {}
+            const mapa = new Map();
+            locais.forEach(item => { if (item && item.id) mapa.set(String(item.id), item); });
+
+            res.data.forEach(remoto => {
+                const payload = remoto.dados && typeof remoto.dados === 'object' ? remoto.dados : {};
+                const id = String(remoto.id);
+                const criadoMs = remoto.criado_em ? new Date(remoto.criado_em).getTime() : Date.now();
+                const atualizadoMs = remoto.atualizado_em ? new Date(remoto.atualizado_em).getTime() : criadoMs;
+                mapa.set(id, {
+                    ...payload,
+                    id,
+                    model: payload.model || remoto.modelo || '',
+                    plate: payload.plate || remoto.placa || '',
+                    timestamp: payload.timestamp || criadoMs,
+                    created_at: payload.created_at || criadoMs,
+                    updated_at: atualizadoMs,
+                    date: payload.date || new Date(criadoMs).toLocaleString('pt-BR'),
+                    last_modified: new Date(atualizadoMs).toLocaleString('pt-BR'),
+                    state: payload.state || this.state
+                });
+            });
+
+            localStorage.setItem('cotador_history', JSON.stringify(Array.from(mapa.values())));
+        } catch (err) {
+            console.warn('[Cotacao] Histórico remoto indisponível, mantendo cache local:', err.message);
+        }
+    },
+
     toggleHistory() {
         this.currentHistoryGroupKey = null;
         this.historyPage = 1;
@@ -1561,6 +1625,8 @@ const Cotacao = {
             this.loadHistoryItems();
             modal.style.display = 'flex';
             setTimeout(() => document.getElementById('cot-searchHistory')?.focus(), 100);
+            // Atualiza com cotações da nuvem (Supabase) e re-renderiza
+            this.sincronizarHistoricoNuvem().then(() => this.loadHistoryItems());
         }
     },
 
@@ -1760,6 +1826,10 @@ const Cotacao = {
             try { h = JSON.parse(localStorage.getItem('cotador_history') || '[]'); } catch (e) {}
             const newH = h.filter(x => String(x.id) !== String(id));
             localStorage.setItem('cotador_history', JSON.stringify(newH));
+
+            if (String(id).length === 36 && window.API && typeof API.excluirCotacao === 'function') {
+                API.excluirCotacao(id).catch(err => console.warn('[Cotacao] Falha ao excluir cotação na nuvem:', err.message));
+            }
 
             if (String(this.currentId) === String(id)) {
                 this.currentId = null;

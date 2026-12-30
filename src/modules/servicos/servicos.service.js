@@ -286,27 +286,35 @@ class ServicosService {
     }
 
     /**
-     * Cadastra um novo serviço
+     * Cadastra um novo serviço (Supabase-first no banco do Estoque)
      */
     async cadastrar(dados, usuarioAuditoria = null) {
         if (!dados.nome || !dados.nome.trim()) {
-            throw new Error('O nome do serviço é obrigatório.');
+            const erro = new Error('O nome do serviço é obrigatório.');
+            erro.status = 400;
+            throw erro;
         }
 
-        const lista = this.lerLocal();
-        
-        // Geração automática de código se não for informado
+        const useSupabase = await this.testarSupabase();
+        const agora = new Date().toISOString();
+
+        // Geração automática de código sequencial
         let codigo = (dados.codigo || '').trim();
         if (!codigo) {
-            const codigosNumericos = lista
-                .map(s => parseInt(s.codigo, 10))
-                .filter(n => !isNaN(n));
+            let codigosNumericos = [];
+            if (useSupabase) {
+                const { data: existentes } = await supabase.from('servicos').select('codigo');
+                if (Array.isArray(existentes)) {
+                    codigosNumericos = existentes.map(s => parseInt(s.codigo, 10)).filter(n => !isNaN(n));
+                }
+            } else {
+                codigosNumericos = this.lerLocal().map(s => parseInt(s.codigo, 10)).filter(n => !isNaN(n));
+            }
             const maior = codigosNumericos.length > 0 ? Math.max(...codigosNumericos) : 1000;
             codigo = String(maior + 1);
         }
 
-        const novo = {
-            id: Date.now(),
+        const payloadDb = {
             codigo,
             nome: dados.nome.trim().toUpperCase(),
             preco: Math.max(0, parseFloat(dados.preco) || 0),
@@ -314,54 +322,56 @@ class ServicosService {
             categoria: (dados.categoria || 'Mecânica Geral').trim(),
             descricao: (dados.descricao || '').trim(),
             ativo: dados.ativo !== undefined ? Boolean(dados.ativo) : true,
-            created_at: new Date().toISOString(),
-            updated_at: new Date().toISOString()
+            created_at: agora,
+            updated_at: agora
         };
 
-        const useSupabase = await this.testarSupabase();
+        let criado = null;
         if (useSupabase) {
-            try {
-                const { data, error } = await supabase.from('servicos').insert([novo]).select().single();
-                if (!error && data) {
-                    novo.id = data.id;
+            const { data, error } = await supabase.from('servicos').insert([payloadDb]).select().single();
+            if (error) {
+                if (error.code === '23505') {
+                    const dup = new Error(`Já existe um serviço cadastrado com o código ${codigo}.`);
+                    dup.status = 409;
+                    throw dup;
                 }
-            } catch (_) {}
+                throw error;
+            }
+            criado = data;
+        } else {
+            const lista = this.lerLocal();
+            criado = { id: Date.now(), ...payloadDb };
+            lista.unshift(criado);
+            this.escreverLocal(lista);
         }
-
-        lista.unshift(novo);
-        this.escreverLocal(lista);
 
         if (auditoriaService && usuarioAuditoria) {
-            try {
-                await auditoriaService.registrar({
-                    usuario_id: usuarioAuditoria.id || null,
-                    usuario_nome: usuarioAuditoria.nome || 'Operador',
-                    acao: 'CRIACAO',
-                    tabela: 'servicos',
-                    registro_id: String(novo.id),
-                    detalhes: { nome: novo.nome, preco: novo.preco, codigo: novo.codigo }
-                });
-            } catch (_) {}
+            auditoriaService.registrar({
+                usuario: usuarioAuditoria,
+                acao: 'CRIACAO',
+                tabela: 'servicos',
+                registroId: String(criado.id),
+                detalhes: { nome: criado.nome, preco: criado.preco, codigo: criado.codigo }
+            }).catch(() => {});
         }
 
-        return novo;
+        return criado;
     }
 
     /**
-     * Atualiza um serviço existente
+     * Atualiza um serviço existente (Supabase-first no banco do Estoque)
      */
     async atualizar(id, dados, usuarioAuditoria = null) {
         const useSupabase = await this.testarSupabase();
-        const lista = this.lerLocal();
-        const idx = lista.findIndex(s => String(s.id) === String(id));
+        const atual = await this.obterPorId(id);
 
-        if (idx === -1) {
-            throw new Error('Serviço não encontrado.');
+        if (!atual) {
+            const erro = new Error('Serviço não encontrado.');
+            erro.status = 404;
+            throw erro;
         }
 
-        const atual = lista[idx];
-        const atualizado = {
-            ...atual,
+        const updatePayload = {
             codigo: dados.codigo ? String(dados.codigo).trim() : atual.codigo,
             nome: dados.nome ? String(dados.nome).trim().toUpperCase() : atual.nome,
             preco: dados.preco !== undefined ? Math.max(0, parseFloat(dados.preco) || 0) : atual.preco,
@@ -372,86 +382,101 @@ class ServicosService {
             updated_at: new Date().toISOString()
         };
 
+        let atualizado = { ...atual, ...updatePayload };
+
         if (useSupabase) {
-            try {
-                await supabase.from('servicos').update(atualizado).eq('id', id);
-            } catch (_) {}
+            const { data, error } = await supabase
+                .from('servicos')
+                .update(updatePayload)
+                .eq('id', id)
+                .select()
+                .single();
+            if (error) throw error;
+            if (data) atualizado = data;
+        } else {
+            const lista = this.lerLocal();
+            const idx = lista.findIndex(s => String(s.id) === String(id));
+            if (idx !== -1) {
+                lista[idx] = atualizado;
+                this.escreverLocal(lista);
+            }
         }
 
-        lista[idx] = atualizado;
-        this.escreverLocal(lista);
-
         if (auditoriaService && usuarioAuditoria) {
-            try {
-                await auditoriaService.registrar({
-                    usuario_id: usuarioAuditoria.id || null,
-                    usuario_nome: usuarioAuditoria.nome || 'Operador',
-                    acao: 'EDICAO',
-                    tabela: 'servicos',
-                    registro_id: String(id),
-                    detalhes: { nome: atualizado.nome, preco: atualizado.preco }
-                });
-            } catch (_) {}
+            auditoriaService.registrar({
+                usuario: usuarioAuditoria,
+                acao: 'EDICAO',
+                tabela: 'servicos',
+                registroId: String(id),
+                detalhes: { nome: atualizado.nome, preco: atualizado.preco }
+            }).catch(() => {});
         }
 
         return atualizado;
     }
 
     /**
-     * Exclui um serviço
+     * Exclui um serviço (Supabase-first no banco do Estoque)
      */
     async excluir(id, usuarioAuditoria = null) {
         const useSupabase = await this.testarSupabase();
-        const lista = this.lerLocal();
-        const idx = lista.findIndex(s => String(s.id) === String(id));
+        const existente = await this.obterPorId(id);
 
-        if (idx === -1) {
-            throw new Error('Serviço não encontrado.');
+        if (!existente) {
+            const erro = new Error('Serviço não encontrado.');
+            erro.status = 404;
+            throw erro;
         }
 
-        const removido = lista.splice(idx, 1)[0];
-        this.escreverLocal(lista);
-
         if (useSupabase) {
-            try {
-                await supabase.from('servicos').delete().eq('id', id);
-            } catch (_) {}
+            const { error } = await supabase.from('servicos').delete().eq('id', id);
+            if (error) throw error;
+        } else {
+            const lista = this.lerLocal();
+            const idx = lista.findIndex(s => String(s.id) === String(id));
+            if (idx !== -1) {
+                lista.splice(idx, 1);
+                this.escreverLocal(lista);
+            }
         }
 
         if (auditoriaService && usuarioAuditoria) {
-            try {
-                await auditoriaService.registrar({
-                    usuario_id: usuarioAuditoria.id || null,
-                    usuario_nome: usuarioAuditoria.nome || 'Supervisor',
-                    acao: 'EXCLUSAO',
-                    tabela: 'servicos',
-                    registro_id: String(id),
-                    detalhes: { nome: removido.nome, preco: removido.preco }
-                });
-            } catch (_) {}
+            auditoriaService.registrar({
+                usuario: usuarioAuditoria,
+                acao: 'EXCLUSAO',
+                tabela: 'servicos',
+                registroId: String(id),
+                detalhes: { nome: existente.nome, preco: existente.preco }
+            }).catch(() => {});
         }
 
         return true;
     }
 
     /**
-     * Retorna métricas executivas para o topo do módulo
+     * Retorna métricas executivas reais (sem teto de 100 itens)
      */
     async obterMetricas() {
-        const { servicos, total } = await this.listar({ pagina: 1, limite: 1000 });
-        if (total === 0) {
-            return {
-                totalServicos: 0,
-                precoMedio: 0
-            };
+        const useSupabase = await this.testarSupabase();
+        let precos = [];
+        if (useSupabase) {
+            const { data, error } = await supabase.from('servicos').select('preco');
+            if (!error && Array.isArray(data)) {
+                precos = data.map(s => parseFloat(s.preco) || 0);
+            }
+        } else {
+            precos = this.lerLocal().map(s => parseFloat(s.preco) || 0);
         }
 
-        const somaPrecos = servicos.reduce((acc, s) => acc + (parseFloat(s.preco) || 0), 0);
-        const precoMedio = total > 0 ? somaPrecos / total : 0;
+        const total = precos.length;
+        if (total === 0) {
+            return { totalServicos: 0, precoMedio: 0 };
+        }
 
+        const somaPrecos = precos.reduce((acc, p) => acc + p, 0);
         return {
             totalServicos: total,
-            precoMedio: parseFloat(precoMedio.toFixed(2))
+            precoMedio: parseFloat((somaPrecos / total).toFixed(2))
         };
     }
 }

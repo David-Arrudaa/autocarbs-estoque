@@ -104,7 +104,7 @@ class EstoqueController {
 
             if (error) throw error;
 
-            const resultado = movimentacoesService.calcularMetricasPeriodo({
+            const resultado = await movimentacoesService.calcularMetricasPeriodo({
                 periodo,
                 de,
                 ate,
@@ -362,31 +362,54 @@ class EstoqueController {
                 return res.status(400).json({ success: false, error: 'Quantidade informada é inválida.' });
             }
 
-            // Verifica se produto existe antes de operar
-            const { data: prod, error: errBusca } = await supabase
-                .from('produtos').select('id, tipo, modelo, qtd, saidas').eq('id', id).single();
+            // 1. Tenta RPC atômica no PostgreSQL (elimina race conditions / lost updates)
+            let prodNome = '';
+            let qtdAnterior = 0;
+            let novaQtd = 0;
 
-            if (errBusca || !prod) {
-                return res.status(404).json({ success: false, error: 'Produto não encontrado.' });
+            const { data: rpcData, error: rpcErr } = await supabase.rpc('registrar_entrada_estoque', {
+                p_produto_id: Number(id),
+                p_qtd: qtd,
+                p_devolucao: isDevolucao
+            });
+
+            if (!rpcErr && Array.isArray(rpcData)) {
+                if (rpcData.length === 0) {
+                    return res.status(404).json({ success: false, error: 'Produto não encontrado.' });
+                }
+                const row = rpcData[0];
+                prodNome = `${row.tipo || ''} ${row.modelo || ''}`.trim();
+                qtdAnterior = row.qtd_anterior;
+                novaQtd = row.nova_qtd;
+            } else {
+                // Fallback seguro caso a função RPC ainda não tenha sido executada no Supabase
+                const { data: prod, error: errBusca } = await supabase
+                    .from('produtos').select('id, tipo, modelo, qtd, saidas').eq('id', id).single();
+
+                if (errBusca || !prod) {
+                    return res.status(404).json({ success: false, error: 'Produto não encontrado.' });
+                }
+
+                const updatePayload = { qtd: (prod.qtd || 0) + qtd };
+                if (isDevolucao) {
+                    updatePayload.saidas = Math.max(0, (prod.saidas || 0) - qtd);
+                }
+
+                const { error: errUpdate } = await supabase
+                    .from('produtos').update(updatePayload).eq('id', id);
+
+                if (errUpdate) throw errUpdate;
+                prodNome = `${prod.tipo || ''} ${prod.modelo || ''}`.trim();
+                qtdAnterior = prod.qtd;
+                novaQtd = updatePayload.qtd;
             }
-
-            // Operação atômica: incrementa diretamente no banco
-            const updatePayload = { qtd: (prod.qtd || 0) + qtd };
-            if (isDevolucao) {
-                updatePayload.saidas = Math.max(0, (prod.saidas || 0) - qtd);
-            }
-
-            const { error: errUpdate } = await supabase
-                .from('produtos').update(updatePayload).eq('id', id);
-
-            if (errUpdate) throw errUpdate;
 
             auditoriaService.registrar({
                 usuario: req.user,
                 acao: 'ENTRADA',
                 tabela: 'produtos',
                 registroId: id,
-                detalhes: { produto: `${prod.tipo} ${prod.modelo || ''}`, qtdAdicionada: qtd, qtdAnterior: prod.qtd, novaQtd: updatePayload.qtd, devolucao: isDevolucao }
+                detalhes: { produto: prodNome, qtdAdicionada: qtd, qtdAnterior, novaQtd, devolucao: isDevolucao }
             });
 
             return res.json({
@@ -412,40 +435,73 @@ class EstoqueController {
                 return res.status(400).json({ success: false, error: 'Quantidade informada é inválida.' });
             }
 
-            const { data: prod, error: errBusca } = await supabase
-                .from('produtos').select('id, qtd, saidas, tipo, modelo, marca, codigo, venda, compra').eq('id', id).single();
+            // 1. Tenta RPC atômica no PostgreSQL (trava FOR UPDATE + WHERE qtd >= p_qtd)
+            let prodInfo = null;
+            let qtdAnterior = 0;
+            let novaQtd = 0;
 
-            if (errBusca || !prod) {
-                return res.status(404).json({ success: false, error: 'Produto não encontrado.' });
-            }
+            const { data: rpcData, error: rpcErr } = await supabase.rpc('registrar_saida_estoque', {
+                p_produto_id: Number(id),
+                p_qtd: qtd,
+                p_venda: isVenda
+            });
 
-            if ((prod.qtd || 0) < qtd) {
+            if (rpcErr && String(rpcErr.message || '').startsWith('ESTOQUE_INSUFICIENTE:')) {
+                const disp = String(rpcErr.message).split(':')[1] || '0';
                 return res.status(400).json({
                     success: false,
-                    error: `Estoque insuficiente! Disponível: ${prod.qtd || 0}`
+                    error: `Estoque insuficiente! Disponível: ${disp}`
                 });
             }
 
-            const updatePayload = { qtd: (prod.qtd || 0) - qtd };
-            if (isVenda) {
-                updatePayload.saidas = (prod.saidas || 0) + qtd;
+            if (!rpcErr && Array.isArray(rpcData)) {
+                if (rpcData.length === 0) {
+                    return res.status(404).json({ success: false, error: 'Produto não encontrado.' });
+                }
+                const row = rpcData[0];
+                prodInfo = row;
+                qtdAnterior = row.qtd_anterior;
+                novaQtd = row.nova_qtd;
+            } else {
+                // Fallback seguro caso a função RPC ainda não tenha sido executada no Supabase
+                const { data: prod, error: errBusca } = await supabase
+                    .from('produtos').select('id, qtd, saidas, tipo, modelo, marca, codigo, venda, compra').eq('id', id).single();
+
+                if (errBusca || !prod) {
+                    return res.status(404).json({ success: false, error: 'Produto não encontrado.' });
+                }
+
+                if ((prod.qtd || 0) < qtd) {
+                    return res.status(400).json({
+                        success: false,
+                        error: `Estoque insuficiente! Disponível: ${prod.qtd || 0}`
+                    });
+                }
+
+                const updatePayload = { qtd: (prod.qtd || 0) - qtd };
+                if (isVenda) {
+                    updatePayload.saidas = (prod.saidas || 0) + qtd;
+                }
+
+                const { error: errUpdate } = await supabase
+                    .from('produtos').update(updatePayload).eq('id', id);
+
+                if (errUpdate) throw errUpdate;
+                prodInfo = prod;
+                qtdAnterior = prod.qtd;
+                novaQtd = updatePayload.qtd;
             }
 
-            const { error: errUpdate } = await supabase
-                .from('produtos').update(updatePayload).eq('id', id);
-
-            if (errUpdate) throw errUpdate;
-
-            if (isVenda) {
+            if (isVenda && prodInfo) {
                 movimentacoesService.registrarMovimento({
                     produtoId: id,
                     qtd,
                     isVenda: true,
-                    tipo: prod.tipo,
-                    modelo: prod.modelo,
-                    marca: prod.marca,
-                    codigo: prod.codigo,
-                    valorUnitario: Number(prod.venda) || 0,
+                    tipo: prodInfo.tipo,
+                    modelo: prodInfo.modelo,
+                    marca: prodInfo.marca,
+                    codigo: prodInfo.codigo,
+                    valorUnitario: Number(prodInfo.venda) || 0,
                     origem: 'MANUAL'
                 }).catch(err => console.error('[registrarSaida] Erro ao registrar movimentação:', err));
             }
@@ -455,7 +511,7 @@ class EstoqueController {
                 acao: 'SAIDA',
                 tabela: 'produtos',
                 registroId: id,
-                detalhes: { produto: `${prod.tipo} ${prod.modelo || ''}`, qtdRemovida: qtd, qtdAnterior: prod.qtd, novaQtd: updatePayload.qtd, venda: isVenda }
+                detalhes: { produto: `${prodInfo?.tipo || ''} ${prodInfo?.modelo || ''}`.trim(), qtdRemovida: qtd, qtdAnterior, novaQtd, venda: isVenda }
             });
 
             return res.json({
