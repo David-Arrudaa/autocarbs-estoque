@@ -1390,3 +1390,125 @@ body,
         grid-template-columns: 1fr;
     }
 }
+
+
+/* Dashboard V3 — Painel Gerencial da Oficina (Pátio & Faturamento) */
+.dash-topbar-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 4px 2px 2px;
+}
+
+.dash-topbar-eyebrow {
+    display: block;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: #93272C;
+    margin-bottom: 2px;
+}
+
+.dash-topbar-info h2 {
+    margin: 0;
+    font-size: 1.35rem;
+    font-weight: 800;
+    color: #10181E;
+    letter-spacing: -0.02em;
+}
+
+.dash-topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.dash-period-pill {
+    display: inline-flex;
+    align-items: center;
+    height: 36px;
+    padding: 0 13px;
+    border-radius: 8px;
+    background: #10181E;
+    color: #F6F6F6;
+    font-size: 0.8rem;
+    font-weight: 700;
+}
+
+/* Gráfico de Barras Verticais — 6 Meses */
+.dash-bars-chart {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 10px;
+    padding: 18px 20px 14px;
+    align-items: end;
+    height: 170px;
+}
+
+.dash-bar-col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    height: 100%;
+}
+
+.dash-bar-val {
+    font-size: 0.68rem;
+    font-weight: 700;
+    color: #64748B;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}
+
+.dash-bar-col.is-current .dash-bar-val {
+    color: #93272C;
+}
+
+.dash-bar-track {
+    width: 100%;
+    max-width: 36px;
+    flex: 1;
+    background: #F1F5F9;
+    border-radius: 8px;
+    display: flex;
+    align-items: flex-end;
+    overflow: hidden;
+}
+
+.dash-bar-fill {
+    width: 100%;
+    background: #10181E;
+    border-radius: 8px 8px 0 0;
+    transition: height 0.3s ease;
+}
+
+.dash-bar-col.is-current .dash-bar-fill {
+    background: linear-gradient(180deg, #93272C 0%, #6E1C20 100%);
+}
+
+.dash-bar-lbl {
+    font-size: 0.7rem;
+    font-weight: 700;
+    color: #64748B;
+    letter-spacing: 0.04em;
+}
+
+.dash-bar-col.is-current .dash-bar-lbl {
+    color: #10181E;
+}
+
+.dash-plate-pill {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.73rem;
+    font-weight: 800;
+    color: #10181E;
+    background: #F6F6F6;
+    border: 1px solid #CBD5E1;
+    border-radius: 6px;
+    padding: 3px 7px;
+    flex-shrink: 0;
+    letter-spacing: 0.04em;
+}
