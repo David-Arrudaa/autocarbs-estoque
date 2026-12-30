@@ -359,7 +359,16 @@ class OSService {
                             .update({ qtd: novaQtdNegativa, saidas: novasSaidas })
                             .eq('id', s.produto_id);
 
-                        if (errUpd) throw errUpd;
+                        if (errUpd) {
+                            if (errUpd.code === '23514') {
+                                const errCheck = new Error(
+                                    'O banco de dados do Estoque ainda possui uma trava impedindo saldo negativo na tabela produtos. Execute o SQL de liberação de estoque negativo no Supabase do Estoque.'
+                                );
+                                errCheck.status = 400;
+                                throw errCheck;
+                            }
+                            throw errUpd;
+                        }
 
                         linha = { ...prodAtual, nova_qtd: novaQtdNegativa };
                         resumo.negativos.push({ produto_id: s.produto_id, nome: s.nome, nova_qtd: novaQtdNegativa });
