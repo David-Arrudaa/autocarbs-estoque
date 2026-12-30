@@ -315,6 +315,13 @@ const API = {
         return this.request('/clientes/metricas', { method: 'GET' });
     },
 
+    async obterUltimaEntradaVeiculo(placa, clienteId = null) {
+        const qs = new URLSearchParams();
+        if (placa) qs.set('placa', placa);
+        if (clienteId) qs.set('clienteId', clienteId);
+        return this.request(`/clientes/veiculo/ultima-entrada?${qs.toString()}`, { method: 'GET' });
+    },
+
     // ─── MÓDULO DE SERVIÇOS & MÃO DE OBRA ───────────────────────────────
     async listarServicos(params = {}) {
         const qs = new URLSearchParams();

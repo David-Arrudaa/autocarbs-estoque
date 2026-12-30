@@ -2100,11 +2100,42 @@ const OSModule = {
 
         if (veiculo) {
             const marcaModelo = [veiculo.marca, veiculo.modelo].filter(Boolean).join(' ').trim().toUpperCase() || (veiculo.modelo || '').toUpperCase();
+            const placaSelecionada = (veiculo.placa || '').toUpperCase().trim();
+            const anoVeiculo = String(veiculo.ano || veiculo.ano_modelo || '').trim();
+            const kmVeiculo = String(veiculo.km || veiculo.quilometragem || '').trim();
+            const chassiVeiculo = String(veiculo.chassi || '').toUpperCase().trim();
+
             this.setInputValue('os_veiculo_modelo', marcaModelo);
-            this.setInputValue('os_veiculo_ano', veiculo.ano || '');
-            this.setInputValue('os_veiculo_placa', (veiculo.placa || '').toUpperCase());
-            this.setInputValue('os_veiculo_km', veiculo.km || '');
-            this.setInputValue('os_veiculo_chassi', (veiculo.chassi || '').toUpperCase());
+            this.setInputValue('os_veiculo_ano', anoVeiculo);
+            this.setInputValue('os_veiculo_placa', placaSelecionada);
+            this.setInputValue('os_veiculo_km', kmVeiculo);
+            this.setInputValue('os_veiculo_chassi', chassiVeiculo);
+
+            // Busca em paralelo o KM da entrada mais recente (Checklist de Entrada ou OS anterior)
+            // e completa chassi/ano caso não estejam preenchidos no cadastro base do veículo
+            if (placaSelecionada && window.API && typeof API.obterUltimaEntradaVeiculo === 'function') {
+                const placaAlvoNorm = placaSelecionada.replace(/[^a-zA-Z0-9]/g, '');
+                API.obterUltimaEntradaVeiculo(placaSelecionada, cliente.id)
+                    .then((res) => {
+                        const dados = res && res.dados ? res.dados : null;
+                        if (!dados) return;
+
+                        // Garante que o usuário não trocou de veículo enquanto a consulta rodava
+                        const placaAtualNorm = (this.getInputValue('os_veiculo_placa') || '').replace(/[^a-zA-Z0-9]/g, '').toUpperCase();
+                        if (placaAtualNorm !== placaAlvoNorm) return;
+
+                        if (dados.km) {
+                            this.setInputValue('os_veiculo_km', dados.km);
+                        }
+                        if (dados.chassi && !this.getInputValue('os_veiculo_chassi')) {
+                            this.setInputValue('os_veiculo_chassi', String(dados.chassi).toUpperCase());
+                        }
+                        if (dados.ano && !this.getInputValue('os_veiculo_ano')) {
+                            this.setInputValue('os_veiculo_ano', String(dados.ano));
+                        }
+                    })
+                    .catch(() => {});
+            }
         }
 
         this.atualizarStatusVinculoCliente(true);

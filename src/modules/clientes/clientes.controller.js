@@ -83,6 +83,19 @@ class ClientesController {
             next(err);
         }
     }
+
+    async ultimaEntradaVeiculo(req, res, next) {
+        try {
+            const { placa, clienteId } = req.query;
+            const dados = await clientesService.obterUltimaEntradaVeiculo({ placa, clienteId });
+            return res.json({
+                success: true,
+                dados
+            });
+        } catch (err) {
+            next(err);
+        }
+    }
 }
 
 module.exports = new ClientesController();

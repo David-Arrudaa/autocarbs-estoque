@@ -56,10 +56,10 @@ class ClientesService {
         const safe = escaparIlike(termoBusca);
         const ascending = String(ordem || 'asc').toLowerCase() === 'asc';
 
-        // Busca nos clientes por nome, CPF ou telefone
+        // Busca nos clientes por nome, CPF ou telefone (traz todos os dados dos veículos: ano, chassi, cor, km, etc.)
         let queryClientes = supabaseClientes
             .from('clientes')
-            .select('id, nome, cpf, telefone, veiculos(id, placa, modelo, marca)', { count: 'exact' })
+            .select('id, nome, cpf, telefone, veiculos(*)', { count: 'exact' })
             .or(`nome.ilike.%${safe}%,cpf.ilike.%${safe}%,telefone.ilike.%${safe}%`)
             .order(colunaOrdenacao, { ascending })
             .range(offset, offset + limit - 1);
@@ -95,7 +95,7 @@ class ClientesService {
                 if (missingIds.length > 0) {
                     const { data: clientesPorPlaca } = await supabaseClientes
                         .from('clientes')
-                        .select('id, nome, cpf, telefone, veiculos(id, placa, modelo, marca)')
+                        .select('id, nome, cpf, telefone, veiculos(*)')
                         .in('id', missingIds);
 
                     if (clientesPorPlaca && clientesPorPlaca.length > 0) {
@@ -142,6 +142,102 @@ class ClientesService {
                 limite: limit,
                 totalPaginas: Math.ceil(totalCount / limit) || 1
             }
+        };
+    }
+
+    /**
+     * Busca os dados da entrada mais recente de um veículo pela placa
+     * (compara Checklists de Entrada no Supabase Clientes + Ordens de Serviço no Supabase Estoque)
+     * para preencher automaticamente KM mais recente, Chassi e Ano na criação de OS.
+     */
+    async obterUltimaEntradaVeiculo({ placa = '', clienteId = null } = {}) {
+        const placaLimpa = String(placa || '').replace(/[^a-zA-Z0-9]/g, '').toUpperCase();
+        if (!placaLimpa) {
+            return { km: '', chassi: '', ano: '', origem: null };
+        }
+
+        const placaComHifen = placaLimpa.length >= 4
+            ? `${placaLimpa.slice(0, 3)}-${placaLimpa.slice(3)}`
+            : placaLimpa;
+        const safeLimpa = escaparIlike(placaLimpa);
+        const safeHifen = escaparIlike(placaComHifen);
+
+        const condicoesChecklist = [`placa_veiculo.ilike.%${safeLimpa}%`];
+        if (safeHifen !== safeLimpa) {
+            condicoesChecklist.push(`placa_veiculo.ilike.%${safeHifen}%`);
+        }
+
+        // Consulta Checklists de Entrada (leitura apenas) + OS anteriores em paralelo
+        const [resChecklists, resOS] = await Promise.all([
+            supabaseClientes
+                .from('historico_checklists')
+                .select('id, placa_veiculo, dados_checklist, created_at')
+                .or(condicoesChecklist.join(','))
+                .order('created_at', { ascending: false })
+                .limit(15)
+                .then(r => r.data || [])
+                .catch(() => []),
+            osService.listar({ busca: placaLimpa, limite: 20, ordenarPor: 'id', ordem: 'desc' })
+                .then(r => r?.ordens || [])
+                .catch(() => [])
+        ]);
+
+        const normalizarPlaca = (p) => String(p || '').replace(/[^a-zA-Z0-9]/g, '').toUpperCase();
+        const candidatos = [];
+
+        // 1. Extrai entradas válidas dos Checklists de Entrada
+        for (const chk of resChecklists) {
+            const dados = chk.dados_checklist || {};
+            const placaItem = normalizarPlaca(chk.placa_veiculo || dados.veiculo_placa);
+            if (placaItem && placaItem !== placaLimpa) continue;
+
+            const km = String(dados.veiculo_km || chk.km || '').trim();
+            const chassi = String(dados.veiculo_chassi || '').trim().toUpperCase();
+            const ano = String(dados.veiculo_ano_modelo || dados.veiculo_ano || '').trim();
+            const ts = chk.created_at ? Date.parse(chk.created_at) : 0;
+
+            candidatos.push({
+                km,
+                chassi,
+                ano,
+                ts: Number.isFinite(ts) ? ts : 0,
+                origem: 'checklist'
+            });
+        }
+
+        // 2. Extrai entradas válidas das Ordens de Serviço
+        for (const os of resOS) {
+            const placaOs = normalizarPlaca(os.veiculo_placa || os.placa);
+            if (placaOs !== placaLimpa) continue;
+
+            const km = String(os.veiculo_km || '').trim();
+            const chassi = String(os.veiculo_chassi || '').trim().toUpperCase();
+            const ano = String(os.veiculo_ano || '').trim();
+            const ts = os.created_at
+                ? Date.parse(os.created_at)
+                : (os.data_inicial ? Date.parse(os.data_inicial) : 0);
+
+            candidatos.push({
+                km,
+                chassi,
+                ano,
+                ts: Number.isFinite(ts) ? ts : 0,
+                origem: 'os'
+            });
+        }
+
+        // Ordena do mais recente para o mais antigo
+        candidatos.sort((a, b) => b.ts - a.ts);
+
+        const maisRecenteComKm = candidatos.find(c => c.km && c.km !== '-' && c.km !== '0');
+        const maisRecenteComChassi = candidatos.find(c => c.chassi && c.chassi !== '-');
+        const maisRecenteComAno = candidatos.find(c => c.ano && c.ano !== '-');
+
+        return {
+            km: maisRecenteComKm ? maisRecenteComKm.km : '',
+            chassi: maisRecenteComChassi ? maisRecenteComChassi.chassi : '',
+            ano: maisRecenteComAno ? maisRecenteComAno.ano : '',
+            origem: maisRecenteComKm ? maisRecenteComKm.origem : null
         };
     }
 

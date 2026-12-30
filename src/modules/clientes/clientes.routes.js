@@ -15,6 +15,7 @@ router.use(apiLimiter);
 
 router.get('/', (req, res, next) => clientesController.listar(req, res, next));
 router.get('/metricas', (req, res, next) => clientesController.metricas(req, res, next));
+router.get('/veiculo/ultima-entrada', (req, res, next) => clientesController.ultimaEntradaVeiculo(req, res, next));
 router.get('/:id', (req, res, next) => clientesController.obterPorId(req, res, next));
 router.post('/', (req, res, next) => clientesController.salvar(req, res, next));
 router.put('/:id', (req, res, next) => {
