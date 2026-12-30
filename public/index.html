@@ -370,68 +370,126 @@
             <!-- Área de Conteúdo das Abas -->
             <div class="content-area">
                 
-                <!-- 1. ABA DASHBOARD (Hub Executivo AutoCar BS com KPIs Reais) -->
+                <!-- 1. ABA DASHBOARD (Central Executiva AutoCar BS) -->
                 <div class="tab-pane hidden" id="tab-pane-dashboard">
                     <div class="autocar-hub-wrapper">
-                        <div class="autocar-hub-banner">
+                        <!-- Hero Executivo com Saudação & Ações Rápidas -->
+                        <div class="autocar-hub-banner dash-hero-v2">
                             <div class="autocar-hub-banner-text">
-                                <span class="autocar-hub-eyebrow">AUTOCAR BS · GESTÃO INTEGRADA</span>
-                                <h2>Central da Oficina</h2>
-                                <p>Indicadores operacionais em tempo real, movimentação de pátio e alertas de estoque.</p>
+                                <span class="autocar-hub-eyebrow" id="dash-date-label">AUTOCAR BS · CENTRAL EXECUTIVA</span>
+                                <h2 id="dash-greeting">Central da Oficina</h2>
+                                <p>Acompanhe faturamento, pátio de OS e saúde do estoque em tempo real.</p>
                             </div>
-                            <div class="autocar-hub-banner-meta">
-                                <span id="dash-updated-at" class="dash-updated-pill">Carregando indicadores...</span>
+                            <div class="dash-hero-actions">
+                                <button type="button" class="dash-cta-primary" onclick="Dashboard.novaOS()">
+                                    <i class="ph-bold ph-plus"></i>
+                                    <span>Nova OS</span>
+                                </button>
+                                <button type="button" class="dash-cta-secondary" onclick="Estoque.alternarAba('clientes')">
+                                    <i class="ph ph-users"></i>
+                                    <span>Clientes</span>
+                                </button>
                                 <button type="button" class="dash-refresh-btn" onclick="Dashboard.carregar(true)" title="Atualizar indicadores">
                                     <i class="ph ph-arrows-clockwise" id="dash-reload-icon"></i>
-                                    <span>Atualizar</span>
+                                    <span id="dash-updated-at">Atualizar</span>
                                 </button>
                             </div>
                         </div>
 
-                        <!-- KPIs Reais em Tempo Real -->
+                        <!-- 4 KPIs Principais com Barra de Acento -->
                         <div class="dash-kpi-grid">
-                            <button type="button" class="dash-kpi-card" onclick="Estoque.alternarAba('os')">
+                            <button type="button" class="dash-kpi-card accent-asfalto" onclick="Estoque.alternarAba('os')">
                                 <div class="dash-kpi-top">
-                                    <span class="dash-kpi-label">OS no Pátio & Orçamentos</span>
-                                    <span class="dash-kpi-icon"><i class="ph ph-clipboard-text"></i></span>
+                                    <span class="dash-kpi-label">OS no Pátio</span>
+                                    <span class="dash-kpi-icon"><i class="ph-bold ph-clipboard-text"></i></span>
                                 </div>
-                                <strong class="dash-kpi-value" id="dash-kpi-os-patio">-</strong>
+                                <strong class="dash-kpi-value" id="dash-kpi-os-patio">0</strong>
                                 <span class="dash-kpi-sub" id="dash-kpi-os-sub">Carregando...</span>
                             </button>
 
-                            <button type="button" class="dash-kpi-card" onclick="Estoque.alternarAba('os')">
+                            <button type="button" class="dash-kpi-card accent-areia" onclick="Estoque.alternarAba('os')">
                                 <div class="dash-kpi-top">
                                     <span class="dash-kpi-label">Faturamento do Mês</span>
-                                    <span class="dash-kpi-icon is-gold"><i class="ph ph-currency-circle-dollar"></i></span>
+                                    <span class="dash-kpi-icon is-gold"><i class="ph-bold ph-currency-circle-dollar"></i></span>
                                 </div>
-                                <strong class="dash-kpi-value" id="dash-kpi-faturamento">-</strong>
+                                <strong class="dash-kpi-value" id="dash-kpi-faturamento">R$ 0,00</strong>
                                 <span class="dash-kpi-sub" id="dash-kpi-faturamento-sub">OS finalizadas no mês</span>
                             </button>
 
-                            <button type="button" class="dash-kpi-card" id="dash-card-estoque-alerta" onclick="Dashboard.abrirEstoqueAlerta()">
+                            <button type="button" class="dash-kpi-card accent-verde" onclick="Estoque.alternarAba('produtos')">
                                 <div class="dash-kpi-top">
-                                    <span class="dash-kpi-label">Alertas de Estoque</span>
-                                    <span class="dash-kpi-icon is-danger"><i class="ph ph-warning-circle"></i></span>
+                                    <span class="dash-kpi-label">Capital em Estoque</span>
+                                    <span class="dash-kpi-icon is-green"><i class="ph-bold ph-vault"></i></span>
                                 </div>
-                                <strong class="dash-kpi-value" id="dash-kpi-estoque-alertas">-</strong>
-                                <span class="dash-kpi-sub" id="dash-kpi-estoque-sub">Verificando saldos...</span>
+                                <strong class="dash-kpi-value" id="dash-kpi-capital">R$ 0,00</strong>
+                                <span class="dash-kpi-sub" id="dash-kpi-capital-sub">Base de peças & clientes</span>
                             </button>
 
-                            <button type="button" class="dash-kpi-card" onclick="Estoque.alternarAba('clientes')">
+                            <button type="button" class="dash-kpi-card accent-bordo" id="dash-card-estoque-alerta" onclick="Dashboard.abrirEstoqueAlerta()">
                                 <div class="dash-kpi-top">
-                                    <span class="dash-kpi-label">Clientes Cadastrados</span>
-                                    <span class="dash-kpi-icon"><i class="ph ph-users"></i></span>
+                                    <span class="dash-kpi-label">Alertas de Estoque</span>
+                                    <span class="dash-kpi-icon is-danger"><i class="ph-bold ph-warning-circle"></i></span>
                                 </div>
-                                <strong class="dash-kpi-value" id="dash-kpi-clientes">-</strong>
-                                <span class="dash-kpi-sub" id="dash-kpi-clientes-sub">Base de clientes & peças</span>
+                                <strong class="dash-kpi-value" id="dash-kpi-estoque-alertas">0</strong>
+                                <span class="dash-kpi-sub" id="dash-kpi-estoque-sub">Verificando saldos...</span>
                             </button>
+                        </div>
+
+                        <!-- Faixa Visual: Saúde do Estoque (Donut SVG) + Funil de OS -->
+                        <div class="dash-charts-grid">
+                            <div class="dash-panel-card dash-chart-card">
+                                <div class="dash-panel-header">
+                                    <h3><i class="ph-bold ph-chart-pie-slice"></i> Saúde do Estoque</h3>
+                                    <span class="dash-chip-info" id="dash-clientes-chip">0 clientes</span>
+                                </div>
+                                <div class="dash-donut-wrap">
+                                    <div class="dash-donut-box">
+                                        <svg viewBox="0 0 120 120" class="dash-donut-svg">
+                                            <circle cx="60" cy="60" r="46" fill="none" stroke="#E5E7EB" stroke-width="12"/>
+                                            <circle id="dash-donut-ok" cx="60" cy="60" r="46" fill="none" stroke="#16A34A" stroke-width="12" stroke-linecap="round" stroke-dasharray="0 289" transform="rotate(-90 60 60)"/>
+                                        </svg>
+                                        <div class="dash-donut-center">
+                                            <strong id="dash-donut-pct">0%</strong>
+                                            <span>em dia</span>
+                                        </div>
+                                    </div>
+                                    <div class="dash-donut-legend">
+                                        <div class="dash-legend-row">
+                                            <span class="dash-dot is-ok"></span>
+                                            <span class="dash-legend-lbl">Saldo positivo</span>
+                                            <strong id="dash-leg-ok">0</strong>
+                                        </div>
+                                        <div class="dash-legend-row">
+                                            <span class="dash-dot is-warn"></span>
+                                            <span class="dash-legend-lbl">Reposição</span>
+                                            <strong id="dash-leg-repor">0</strong>
+                                        </div>
+                                        <div class="dash-legend-row">
+                                            <span class="dash-dot is-danger"></span>
+                                            <span class="dash-legend-lbl">Zerados / Negativos</span>
+                                            <strong id="dash-leg-zero">0</strong>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="dash-panel-card dash-chart-card">
+                                <div class="dash-panel-header">
+                                    <h3><i class="ph-bold ph-chart-bar"></i> Distribuição das Ordens de Serviço</h3>
+                                    <span class="dash-chip-info" id="dash-os-total-chip">0 OS</span>
+                                </div>
+                                <div class="dash-funnel-body">
+                                    <div class="dash-seg-bar" id="dash-os-seg-bar"></div>
+                                    <div class="dash-funnel-grid" id="dash-os-funnel-grid"></div>
+                                </div>
+                            </div>
                         </div>
 
                         <!-- Painéis Operacionais: Últimas OS + Itens Críticos de Estoque -->
                         <div class="dash-panels-grid">
                             <div class="dash-panel-card">
                                 <div class="dash-panel-header">
-                                    <h3><i class="ph ph-clock-counter-clockwise"></i> Últimas Ordens de Serviço</h3>
+                                    <h3><i class="ph-bold ph-clock-counter-clockwise"></i> Últimas Ordens de Serviço</h3>
                                     <button type="button" class="dash-panel-link" onclick="Estoque.alternarAba('os')">Ver todas →</button>
                                 </div>
                                 <div class="dash-list" id="dash-ultimas-os">
@@ -441,52 +499,13 @@
 
                             <div class="dash-panel-card">
                                 <div class="dash-panel-header">
-                                    <h3><i class="ph ph-package"></i> Atenção no Estoque</h3>
+                                    <h3><i class="ph-bold ph-package"></i> Atenção no Estoque</h3>
                                     <button type="button" class="dash-panel-link" onclick="Dashboard.abrirEstoqueAlerta()">Ver estoque →</button>
                                 </div>
                                 <div class="dash-list" id="dash-alertas-estoque">
                                     <div class="dash-empty">Verificando estoque...</div>
                                 </div>
                             </div>
-                        </div>
-
-                        <!-- Atalhos Rápidos -->
-                        <div class="autocar-hub-grid">
-                            <button type="button" class="autocar-hub-card" onclick="Estoque.alternarAba('os')">
-                                <div class="autocar-hub-icon"><i class="ph ph-clipboard-text"></i></div>
-                                <div class="autocar-hub-info">
-                                    <strong>Ordens de Serviço</strong>
-                                    <span>Abrir nova OS, acompanhar pátio e imprimir</span>
-                                </div>
-                                <i class="ph ph-arrow-right autocar-hub-arrow"></i>
-                            </button>
-
-                            <button type="button" class="autocar-hub-card" onclick="Estoque.alternarAba('clientes')">
-                                <div class="autocar-hub-icon"><i class="ph ph-users"></i></div>
-                                <div class="autocar-hub-info">
-                                    <strong>Clientes & Veículos</strong>
-                                    <span>Buscar por nome, CPF, telefone ou placa</span>
-                                </div>
-                                <i class="ph ph-arrow-right autocar-hub-arrow"></i>
-                            </button>
-
-                            <button type="button" class="autocar-hub-card" onclick="Estoque.alternarAba('produtos')">
-                                <div class="autocar-hub-icon"><i class="ph ph-package"></i></div>
-                                <div class="autocar-hub-info">
-                                    <strong>Produtos / Estoque</strong>
-                                    <span>Consultar saldo, entradas, baixas e etiquetas</span>
-                                </div>
-                                <i class="ph ph-arrow-right autocar-hub-arrow"></i>
-                            </button>
-
-                            <button type="button" class="autocar-hub-card" onclick="Estoque.alternarAba('cotacao')">
-                                <div class="autocar-hub-icon"><i class="ph ph-calculator"></i></div>
-                                <div class="autocar-hub-info">
-                                    <strong>Cotação de Peças</strong>
-                                    <span>Comparar fornecedores e gerar orçamento</span>
-                                </div>
-                                <i class="ph ph-arrow-right autocar-hub-arrow"></i>
-                            </button>
                         </div>
                     </div>
                 </div>

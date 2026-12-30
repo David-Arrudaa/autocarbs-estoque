@@ -1,7 +1,7 @@
 /**
  * =========================================================
  * AUTOCAR BS - ERP OFICINA
- * Módulo: Dashboard Executivo com Indicadores Reais
+ * Módulo: Dashboard Executivo com Indicadores Reais & Gráficos
  * =========================================================
  */
 
@@ -9,8 +9,26 @@ const Dashboard = {
     _carregando: false,
     _ultimaAtualizacao: 0,
 
+    atualizarSaudacao() {
+        const agora = new Date();
+        const h = agora.getHours();
+        const saudacao = h < 12 ? 'Bom dia' : (h < 18 ? 'Boa tarde' : 'Boa noite');
+        const user = (window.obterUsuarioLogado && window.obterUsuarioLogado()) || window.usuarioLogado || {};
+        const primeiroNome = user.nome ? String(user.nome).trim().split(' ')[0] : '';
+
+        this.setText('dash-greeting', primeiroNome ? `${saudacao}, ${primeiroNome}` : 'Central da Oficina');
+
+        const dataFmt = agora.toLocaleDateString('pt-BR', {
+            weekday: 'long',
+            day: '2-digit',
+            month: 'long'
+        });
+        this.setText('dash-date-label', `AUTOCAR BS · ${dataFmt.toUpperCase()}`);
+    },
+
     async carregar(forcar = false) {
-        // Evita rajada de chamadas repetidas se recém-atualizado (< 8s) e não forçado
+        this.atualizarSaudacao();
+
         const agora = Date.now();
         if (this._carregando || (!forcar && this._ultimaAtualizacao && (agora - this._ultimaAtualizacao) < 8000)) {
             return;
@@ -23,7 +41,7 @@ const Dashboard = {
         try {
             const [resOS, resStats, resClientes] = await Promise.all([
                 API.listarOS({ pagina: 1, limite: 100, ordenarPor: 'id', ordem: 'desc' }).catch(() => null),
-                API.obterEstatisticas().catch(() => null),
+                API.obterStats().catch(() => null),
                 API.metricasClientes().catch(() => null)
             ]);
 
@@ -32,15 +50,13 @@ const Dashboard = {
             const metricasCli = (resClientes && resClientes.metricas) ? resClientes.metricas : {};
 
             this.renderizarKPIs(ordens, stats, metricasCli);
+            this.renderizarGraficoEstoque(stats, metricasCli);
+            this.renderizarGraficoOS(ordens);
             this.renderizarUltimasOS(ordens);
             this.renderizarAlertasEstoque(stats);
 
-            const elHora = document.getElementById('dash-updated-at');
-            if (elHora) {
-                const d = new Date();
-                elHora.textContent = `Atualizado às ${d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}`;
-            }
-
+            const d = new Date();
+            this.setText('dash-updated-at', `Às ${d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}`);
             this._ultimaAtualizacao = Date.now();
         } catch (err) {
             console.error('[Dashboard] Erro ao carregar indicadores:', err);
@@ -84,13 +100,23 @@ const Dashboard = {
         const reposicao = Array.isArray(stats.reposicao) ? stats.reposicao : [];
         const zerados = Array.isArray(stats.zerados) ? stats.zerados : [];
         const totalProdutos = Number(stats.totalItens) || 0;
+        const valorEstoque = Number(stats.valorTotalEstoque) || 0;
         const totalClientes = Number(metricasCli.totalClientes || metricasCli.total_clientes || metricasCli.clientes) || 0;
 
         this.setText('dash-kpi-os-patio', String(osEmPatio + osOrcamentos));
         this.setText('dash-kpi-os-sub', `${osEmPatio} em andamento · ${osOrcamentos} orçamento${osOrcamentos !== 1 ? 's' : ''}`);
 
-        this.setText('dash-kpi-faturamento', window.UI ? UI.formatCurrency(faturamentoMes) : `R$ ${faturamentoMes.toFixed(2)}`);
-        this.setText('dash-kpi-faturamento-sub', `${qtdFinalizadasMes} OS finalizada${qtdFinalizadasMes !== 1 ? 's' : ''} no mês`);
+        this.setText('dash-kpi-faturamento', UI.formatCurrency(faturamentoMes));
+        const ticketMedio = qtdFinalizadasMes > 0 ? faturamentoMes / qtdFinalizadasMes : 0;
+        this.setText(
+            'dash-kpi-faturamento-sub',
+            qtdFinalizadasMes > 0
+                ? `${qtdFinalizadasMes} OS no mês · ticket ${UI.formatCurrency(ticketMedio)}`
+                : 'Nenhuma OS finalizada neste mês'
+        );
+
+        this.setText('dash-kpi-capital', UI.formatCurrency(valorEstoque));
+        this.setText('dash-kpi-capital-sub', `${totalProdutos.toLocaleString('pt-BR')} peças · ${totalClientes.toLocaleString('pt-BR')} clientes`);
 
         const totalAlertas = negativos.length > 0 ? negativos.length : (reposicao.length > 0 ? reposicao.length : zerados.length);
         const labelAlertas = negativos.length > 0
@@ -105,9 +131,72 @@ const Dashboard = {
             cardAlerta.classList.toggle('is-alert', negativos.length > 0);
             cardAlerta.dataset.targetFilter = negativos.length > 0 ? 'negativos' : (reposicao.length > 0 ? 'repor' : 'zerados');
         }
+    },
 
-        this.setText('dash-kpi-clientes', totalClientes > 0 ? totalClientes.toLocaleString('pt-BR') : '-');
-        this.setText('dash-kpi-clientes-sub', `${totalProdutos.toLocaleString('pt-BR')} itens no estoque`);
+    renderizarGraficoEstoque(stats, metricasCli) {
+        const total = Number(stats.totalItens) || 0;
+        const zerados = Array.isArray(stats.zerados) ? stats.zerados.length : 0;
+        const reposicao = Array.isArray(stats.reposicao) ? stats.reposicao.length : 0;
+        const positivos = Math.max(0, total - zerados);
+        const pct = total > 0 ? Math.round((positivos / total) * 100) : 0;
+
+        const circ = 2 * Math.PI * 46; // ~289.02
+        const filled = (pct / 100) * circ;
+        const circle = document.getElementById('dash-donut-ok');
+        if (circle) {
+            circle.setAttribute('stroke-dasharray', `${filled.toFixed(1)} ${circ.toFixed(1)}`);
+            circle.setAttribute('stroke', pct >= 60 ? '#16A34A' : (pct >= 25 ? '#CAA151' : '#93272C'));
+        }
+
+        const totalClientes = Number(metricasCli.totalClientes || metricasCli.total_clientes || metricasCli.clientes) || 0;
+        this.setText('dash-clientes-chip', `${totalClientes.toLocaleString('pt-BR')} clientes`);
+        this.setText('dash-donut-pct', `${pct}%`);
+        this.setText('dash-leg-ok', positivos.toLocaleString('pt-BR'));
+        this.setText('dash-leg-repor', reposicao.toLocaleString('pt-BR'));
+        this.setText('dash-leg-zero', zerados.toLocaleString('pt-BR'));
+    },
+
+    renderizarGraficoOS(ordens) {
+        const grupos = [
+            { key: 'orcamento', label: 'Orçamentos', cor: '#CAA151', count: 0 },
+            { key: 'andamento', label: 'Em Andamento', cor: '#10181E', count: 0 },
+            { key: 'finalizado', label: 'Finalizadas', cor: '#16A34A', count: 0 },
+            { key: 'cancelado', label: 'Canceladas', cor: '#94A3B8', count: 0 }
+        ];
+
+        for (const os of ordens) {
+            const st = String(os.status || 'orcamento').toLowerCase();
+            if (st === 'orcamento') grupos[0].count++;
+            else if (['aberto', 'aberta', 'em_andamento', 'aguardando_pecas', 'aguardando_peca'].includes(st)) grupos[1].count++;
+            else if (['finalizado', 'finalizada', 'faturado', 'faturada'].includes(st)) grupos[2].count++;
+            else grupos[3].count++;
+        }
+
+        const total = ordens.length;
+        this.setText('dash-os-total-chip', `${total} OS`);
+
+        const segBar = document.getElementById('dash-os-seg-bar');
+        if (segBar) {
+            if (total === 0) {
+                segBar.innerHTML = `<div style="width:100%; background:#E5E7EB;"></div>`;
+            } else {
+                segBar.innerHTML = grupos
+                    .filter(g => g.count > 0)
+                    .map(g => `<div style="width:${((g.count / total) * 100).toFixed(1)}%; background:${g.cor};" title="${g.label}: ${g.count}"></div>`)
+                    .join('');
+            }
+        }
+
+        const grid = document.getElementById('dash-os-funnel-grid');
+        if (grid) {
+            grid.innerHTML = grupos.map(g => `
+                <div class="dash-funnel-item">
+                    <span class="dash-funnel-dot" style="background:${g.cor};"></span>
+                    <span class="dash-funnel-lbl">${g.label}</span>
+                    <strong>${g.count}</strong>
+                </div>
+            `).join('');
+        }
     },
 
     renderizarUltimasOS(ordens) {
@@ -170,7 +259,6 @@ const Dashboard = {
         const reposicao = Array.isArray(stats.reposicao) ? stats.reposicao : [];
         const zerados = Array.isArray(stats.zerados) ? stats.zerados : [];
 
-        // Prioridade: negativos -> reposição -> zerados (deduplicado, top 5)
         const vistos = new Set();
         const criticos = [];
         for (const p of [...negativos, ...reposicao, ...zerados]) {
@@ -208,6 +296,15 @@ const Dashboard = {
                 </div>
             `;
         }).join('');
+    },
+
+    async novaOS() {
+        if (window.Estoque) await Estoque.alternarAba('os');
+        setTimeout(() => {
+            if (window.OSModule && typeof OSModule.abrirCadastro === 'function') {
+                OSModule.abrirCadastro();
+            }
+        }, 80);
     },
 
     async abrirOS(id) {
