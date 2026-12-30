@@ -40,7 +40,7 @@ const Dashboard = {
             const ordens = (resOS && Array.isArray(resOS.ordens)) ? resOS.ordens : [];
 
             this.renderizarMetricasOficina(ordens);
-            this.renderizarGrafico6Meses(ordens);
+            this.renderizarGraficoAprovacoesOS(ordens);
             this.renderizarCarrosNoPatio(ordens);
             this.renderizarOrcamentosPendentes(ordens);
 
@@ -149,55 +149,60 @@ const Dashboard = {
         this.setText('dash-leg-desconto', UI.formatCurrency(descontosMes));
     },
 
-    renderizarGrafico6Meses(ordens) {
-        const container = document.getElementById('dash-chart-6m');
-        if (!container) return;
-
-        const stFinalizado = new Set(['finalizado', 'finalizada', 'faturado', 'faturada']);
+    renderizarGraficoAprovacoesOS(ordens) {
         const agora = new Date();
-        const meses = [];
+        const mesAtual = agora.getMonth();
+        const anoAtual = agora.getFullYear();
 
-        for (let i = 5; i >= 0; i--) {
-            const d = new Date(agora.getFullYear(), agora.getMonth() - i, 1);
-            const label = d.toLocaleDateString('pt-BR', { month: 'short' }).replace('.', '').toUpperCase();
-            meses.push({
-                ano: d.getFullYear(),
-                mes: d.getMonth(),
-                label,
-                total: 0,
-                atual: i === 0
-            });
-        }
+        const stAndamento = new Set(['aberto', 'aberta', 'em_andamento', 'aguardando_pecas', 'aguardando_peca']);
+        const stFinalizado = new Set(['finalizado', 'finalizada', 'faturado', 'faturada']);
+        const stCancelado = new Set(['cancelado', 'cancelada']);
+
+        let fin = 0;
+        let and = 0;
+        let orc = 0;
+        let can = 0;
 
         for (const os of ordens) {
-            const st = String(os.status || '').toLowerCase();
-            if (!stFinalizado.has(st)) continue;
             const d = this.obterDataOS(os);
-            if (!d) continue;
-            const slot = meses.find(m => m.ano === d.getFullYear() && m.mes === d.getMonth());
-            if (slot) slot.total += Number(os.valor_total) || 0;
+            if (!d || d.getMonth() !== mesAtual || d.getFullYear() !== anoAtual) continue;
+
+            const st = String(os.status || 'orcamento').toLowerCase();
+            if (stFinalizado.has(st)) fin++;
+            else if (stAndamento.has(st)) and++;
+            else if (stCancelado.has(st)) can++;
+            else orc++;
         }
 
-        const total6m = meses.reduce((acc, m) => acc + m.total, 0);
-        const maxVal = Math.max(...meses.map(m => m.total), 1);
-        this.setText('dash-6m-total', UI.formatCurrency(total6m));
+        const totalMes = fin + and + orc + can;
+        const pct = (n) => (totalMes > 0 ? Math.round((n / totalMes) * 100) : 0);
+        const pctAprovadas = totalMes > 0 ? Math.round(((fin + and) / totalMes) * 100) : 0;
 
-        container.innerHTML = meses.map(m => {
-            const hPct = m.total > 0 ? Math.max(10, Math.round((m.total / maxVal) * 100)) : 4;
-            const valFmt = m.total >= 1000
-                ? `R$ ${(m.total / 1000).toFixed(1).replace('.', ',')}k`
-                : (m.total > 0 ? `R$ ${Math.round(m.total)}` : '-');
+        this.setText('dash-os-mes-chip', `${totalMes} OS no mês`);
+        this.setText('dash-os-aprov-pct', `${pctAprovadas}%`);
+        this.setText('dash-leg-os-fin', `${fin} (${pct(fin)}%)`);
+        this.setText('dash-leg-os-and', `${and} (${pct(and)}%)`);
+        this.setText('dash-leg-os-orc', `${orc} (${pct(orc)}%)`);
+        this.setText('dash-leg-os-can', `${can} (${pct(can)}%)`);
 
-            return `
-                <div class="dash-bar-col ${m.atual ? 'is-current' : ''}">
-                    <span class="dash-bar-val">${valFmt}</span>
-                    <div class="dash-bar-track">
-                        <div class="dash-bar-fill" style="height:${hPct}%;" title="${m.label}: ${UI.formatCurrency(m.total)}"></div>
-                    </div>
-                    <span class="dash-bar-lbl">${m.label}</span>
-                </div>
-            `;
-        }).join('');
+        // Atualiza os 4 segmentos proporcionais do anel SVG
+        const circ = 2 * Math.PI * 46; // ~289.02
+        const segmentos = [
+            { id: 'dash-donut-os-fin', qtd: fin },
+            { id: 'dash-donut-os-and', qtd: and },
+            { id: 'dash-donut-os-orc', qtd: orc },
+            { id: 'dash-donut-os-can', qtd: can }
+        ];
+
+        let offsetAcumulado = 0;
+        for (const seg of segmentos) {
+            const el = document.getElementById(seg.id);
+            if (!el) continue;
+            const len = totalMes > 0 ? (seg.qtd / totalMes) * circ : 0;
+            el.setAttribute('stroke-dasharray', `${len.toFixed(2)} ${circ.toFixed(2)}`);
+            el.setAttribute('stroke-dashoffset', (-offsetAcumulado).toFixed(2));
+            offsetAcumulado += len;
+        }
     },
 
     renderizarCarrosNoPatio(ordens) {

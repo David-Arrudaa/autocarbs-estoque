@@ -427,14 +427,50 @@
                             </div>
                         </div>
 
-                        <!-- Gráficos Financeiros: Evolução 6 Meses + Peças vs Mão de Obra -->
+                        <!-- Gráficos Executivos (Mês): Aprovações de OS + Mão de Obra vs Peças -->
                         <div class="dash-charts-grid">
                             <div class="dash-panel-card dash-chart-card">
                                 <div class="dash-panel-header">
-                                    <h3><i class="ph-bold ph-chart-bar"></i> Faturamento — Últimos 6 Meses</h3>
-                                    <span class="dash-chip-info" id="dash-6m-total">R$ 0,00</span>
+                                    <h3><i class="ph-bold ph-chart-donut"></i> Status & Aprovações de OS (Mês)</h3>
+                                    <span class="dash-chip-info" id="dash-os-mes-chip">0 OS no mês</span>
                                 </div>
-                                <div class="dash-bars-chart" id="dash-chart-6m"></div>
+                                <div class="dash-donut-wrap">
+                                    <div class="dash-donut-box">
+                                        <svg viewBox="0 0 120 120" class="dash-donut-svg">
+                                            <circle cx="60" cy="60" r="46" fill="none" stroke="#E5E7EB" stroke-width="12"/>
+                                            <circle id="dash-donut-os-fin" cx="60" cy="60" r="46" fill="none" stroke="#16A34A" stroke-width="12" stroke-dasharray="0 289" stroke-dashoffset="0" transform="rotate(-90 60 60)"/>
+                                            <circle id="dash-donut-os-and" cx="60" cy="60" r="46" fill="none" stroke="#10181E" stroke-width="12" stroke-dasharray="0 289" stroke-dashoffset="0" transform="rotate(-90 60 60)"/>
+                                            <circle id="dash-donut-os-orc" cx="60" cy="60" r="46" fill="none" stroke="#CAA151" stroke-width="12" stroke-dasharray="0 289" stroke-dashoffset="0" transform="rotate(-90 60 60)"/>
+                                            <circle id="dash-donut-os-can" cx="60" cy="60" r="46" fill="none" stroke="#93272C" stroke-width="12" stroke-dasharray="0 289" stroke-dashoffset="0" transform="rotate(-90 60 60)"/>
+                                        </svg>
+                                        <div class="dash-donut-center">
+                                            <strong id="dash-os-aprov-pct">0%</strong>
+                                            <span>aprovadas</span>
+                                        </div>
+                                    </div>
+                                    <div class="dash-donut-legend">
+                                        <div class="dash-legend-row">
+                                            <span class="dash-dot is-ok"></span>
+                                            <span class="dash-legend-lbl">Finalizado / Faturado</span>
+                                            <strong id="dash-leg-os-fin">0 (0%)</strong>
+                                        </div>
+                                        <div class="dash-legend-row">
+                                            <span class="dash-dot" style="background:#10181E;"></span>
+                                            <span class="dash-legend-lbl">Em Andamento</span>
+                                            <strong id="dash-leg-os-and">0 (0%)</strong>
+                                        </div>
+                                        <div class="dash-legend-row">
+                                            <span class="dash-dot is-warn"></span>
+                                            <span class="dash-legend-lbl">Em Orçamento</span>
+                                            <strong id="dash-leg-os-orc">0 (0%)</strong>
+                                        </div>
+                                        <div class="dash-legend-row">
+                                            <span class="dash-dot is-danger"></span>
+                                            <span class="dash-legend-lbl">Cancelado</span>
+                                            <strong id="dash-leg-os-can">0 (0%)</strong>
+                                        </div>
+                                    </div>
+                                </div>
                             </div>
 
                             <div class="dash-panel-card dash-chart-card">
