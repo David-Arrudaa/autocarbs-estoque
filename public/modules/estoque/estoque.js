@@ -545,8 +545,9 @@ const Estoque = {
         tbody.innerHTML = produtos.map(p => {
             const qtd = Number(p.qtd) || 0;
             const minimo = Number(p.minimo) || 0;
+            const isNegativo = qtd < 0;
+            const isZero = qtd === 0;
             const isLow = qtd < minimo;
-            const isZero = qtd <= 0;
 
             const tipo = UI.escapeHtml(p.tipo || 'Item');
             const modelo = UI.escapeHtml(p.modelo || '');
@@ -564,7 +565,14 @@ const Estoque = {
             }
 
             let stockPillHtml = '';
-            if (isZero) {
+            if (isNegativo) {
+                stockPillHtml = `
+                    <span class="stock-pill pill-zero" title="Estoque negativo (${qtd} un) — dê entrada na nota para regularizar">
+                        <i class="ph-bold ph-warning-octagon"></i>
+                        <span>${qtd} un</span>
+                        <small>Negativo</small>
+                    </span>`;
+            } else if (isZero) {
                 stockPillHtml = `
                     <span class="stock-pill pill-zero" title="Estoque zerado!">
                         <i class="ph ph-x-circle"></i>
