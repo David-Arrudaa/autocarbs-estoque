@@ -199,3 +199,110 @@ body,
     background: var(--brand-bordo) !important;
     border-color: var(--brand-bordo) !important;
 }
+
+/* 4. TELA DE LOGIN OFICIAL AUTOCAR BS */
+.auth-wave-wrapper {
+    background: var(--brand-quase-branco) !important;
+}
+
+.auth-orb-gold {
+    background: radial-gradient(circle, rgba(202, 161, 81, 0.16) 0%, transparent 70%) !important;
+}
+
+.auth-orb-carmine {
+    background: radial-gradient(circle, rgba(147, 39, 44, 0.12) 0%, transparent 70%) !important;
+}
+
+.auth-wave-card {
+    border: 1px solid #E5E5E3 !important;
+    box-shadow: 0 20px 45px -12px rgba(16, 24, 30, 0.12), 0 0 0 1px rgba(16, 24, 30, 0.04) !important;
+}
+
+.auth-brand-badge {
+    background: rgba(255, 255, 255, 0.04) !important;
+    border: 1px solid rgba(202, 161, 81, 0.22) !important;
+}
+
+.auth-brand-icon {
+    background: rgba(147, 39, 44, 0.25) !important;
+    border: 1px solid rgba(202, 161, 81, 0.35) !important;
+    color: var(--brand-areia) !important;
+    box-shadow: none !important;
+}
+
+.auth-brand-name {
+    color: #F6F6F6 !important;
+}
+
+.auth-brand-name span {
+    color: #C23B41 !important;
+}
+
+.auth-brand-sub {
+    color: #9CA3AF !important;
+}
+
+.auth-wave-greeting {
+    color: var(--brand-areia) !important;
+    letter-spacing: 0.08em !important;
+}
+
+.auth-wave-feat-icon {
+    background: rgba(202, 161, 81, 0.10) !important;
+    border: 1px solid rgba(202, 161, 81, 0.24) !important;
+    color: var(--brand-areia) !important;
+}
+
+.auth-wave-feat-item:hover .auth-wave-feat-icon {
+    background: rgba(147, 39, 44, 0.25) !important;
+    border-color: rgba(147, 39, 44, 0.5) !important;
+    color: #FFFFFF !important;
+}
+
+.auth-neon-lock-badge {
+    background: #F6F6F6 !important;
+    border: 1px solid #E5E5E3 !important;
+    color: var(--brand-bordo) !important;
+    box-shadow: 0 4px 14px rgba(16, 24, 30, 0.06) !important;
+}
+
+.auth-form-headline {
+    color: var(--brand-asfalto) !important;
+}
+
+.auth-wave-input {
+    border-color: #DCDCD8 !important;
+    color: var(--brand-asfalto) !important;
+}
+
+.auth-wave-input:focus {
+    border-color: var(--brand-bordo) !important;
+    box-shadow: 0 0 0 3px rgba(147, 39, 44, 0.12) !important;
+}
+
+.auth-wave-input-box:focus-within .auth-wave-icon {
+    color: var(--brand-bordo) !important;
+}
+
+.auth-remember-me input {
+    accent-color: var(--brand-bordo) !important;
+}
+
+.auth-contact-link {
+    color: var(--brand-bordo) !important;
+}
+
+.auth-contact-link:hover {
+    color: var(--brand-bordo-hover) !important;
+}
+
+.auth-wave-btn-submit {
+    background: var(--brand-asfalto) !important;
+    color: #FFFFFF !important;
+    box-shadow: 0 4px 14px rgba(16, 24, 30, 0.18) !important;
+}
+
+.auth-wave-btn-submit:hover:not(:disabled) {
+    background: var(--brand-bordo) !important;
+    box-shadow: 0 6px 18px rgba(147, 39, 44, 0.28) !important;
+}
