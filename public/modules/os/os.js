@@ -1443,6 +1443,14 @@ const OSModule = {
                 // Atualiza listagem de ordens em segundo plano para manter o cache sincronizado
                 this.carregar(this.paginaAtual || 1).catch(() => {});
 
+                // Se houve baixa ou estorno automático de estoque nesta OS, sincroniza o módulo Estoque
+                const movEst = osSalva && osSalva.estoque_movimento;
+                if (movEst && (movEst.baixados > 0 || movEst.estornados > 0)) {
+                    if (window.Estoque && typeof Estoque.carregarEstoque === 'function') {
+                        Estoque.carregarEstoque().catch(() => {});
+                    }
+                }
+
                 if (idParaVisualizar) {
                     await this.visualizarOS(idParaVisualizar, osSalva);
                 } else {
@@ -1450,10 +1458,13 @@ const OSModule = {
                 }
                 return true;
             } else {
-                throw new Error(res.message || 'Erro ao salvar Ordem de Serviço.');
+                throw new Error(res.error || res.message || 'Erro ao salvar Ordem de Serviço.');
             }
         } catch (err) {
             console.error('Erro ao salvar OS:', err);
+            if (window.UI) {
+                UI.toast(err.message || 'Erro ao salvar Ordem de Serviço.', 'error');
+            }
             return false;
         } finally {
             if (btnTopo) btnTopo.disabled = false;

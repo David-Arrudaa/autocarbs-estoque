@@ -13,11 +13,89 @@ const fs = require('fs');
 const path = require('path');
 const { supabase } = require('../../config/supabase');
 const auditoriaService = require('../auditoria/auditoria.service');
+const movimentacoesService = require('../estoque/movimentacoes.service');
 
 const IS_VERCEL = Boolean(process.env.VERCEL);
 const FILE_PATH = path.join(__dirname, '../../../data/ordens_servico.json');
 const COLUNAS_ORDENACAO_OS = new Set(['id', 'numero', 'cliente_nome', 'data_inicial', 'valor_total', 'status', 'created_at', 'updated_at']);
 const STATUS_PERMITIDOS = new Set(['orcamento', 'aberto', 'aberta', 'em_andamento', 'aguardando_pecas', 'aguardando_peca', 'finalizado', 'finalizada', 'faturado', 'faturada', 'cancelado', 'cancelada']);
+const STATUS_BAIXA_ESTOQUE = new Set(['finalizado', 'finalizada', 'faturado', 'faturada']);
+
+function normalizarProdutoId(item) {
+    const raw = item && (item.produto_id ?? item.produtoId);
+    if (raw === null || raw === undefined || raw === '') return null;
+    const num = Number(raw);
+    return Number.isInteger(num) && num > 0 ? num : null;
+}
+
+/**
+ * Calcula exatamente os deltas de baixa e estorno de estoque para uma OS,
+ * garantindo idempotência (nunca baixa duas vezes o mesmo item).
+ */
+function calcularMovimentacoesEstoqueOS(statusNovo, itensNovos = [], itensAntigos = []) {
+    const statusNorm = String(statusNovo || '').toLowerCase();
+    const deveEstarBaixado = STATUS_BAIXA_ESTOQUE.has(statusNorm);
+
+    const mapaJaBaixado = new Map();
+    const mapaNomes = new Map();
+
+    for (const item of (Array.isArray(itensAntigos) ? itensAntigos : [])) {
+        const pid = normalizarProdutoId(item);
+        if (!pid) continue;
+        if (item.nome) mapaNomes.set(pid, String(item.nome));
+        if (item.baixado_estoque) {
+            const qtdBaixada = Math.max(0, Number(item.qtd_baixada ?? item.qtd) || 0);
+            if (qtdBaixada > 0) {
+                mapaJaBaixado.set(pid, (mapaJaBaixado.get(pid) || 0) + qtdBaixada);
+            }
+        }
+    }
+
+    const mapaDesejado = new Map();
+    if (deveEstarBaixado) {
+        for (const item of (Array.isArray(itensNovos) ? itensNovos : [])) {
+            const pid = normalizarProdutoId(item);
+            if (!pid) continue;
+            if (item.nome) mapaNomes.set(pid, String(item.nome));
+            const qtd = Math.max(1, Number(item.qtd) || 1);
+            mapaDesejado.set(pid, (mapaDesejado.get(pid) || 0) + qtd);
+        }
+    }
+
+    const todosIds = new Set([...mapaJaBaixado.keys(), ...mapaDesejado.keys()]);
+    const saidas = [];
+    const estornos = [];
+
+    for (const pid of todosIds) {
+        const ja = mapaJaBaixado.get(pid) || 0;
+        const desejado = mapaDesejado.get(pid) || 0;
+        const delta = desejado - ja;
+        const nome = mapaNomes.get(pid) || `Produto #${pid}`;
+
+        if (delta > 0) {
+            saidas.push({ produto_id: pid, qtd: delta, nome });
+        } else if (delta < 0) {
+            estornos.push({ produto_id: pid, qtd: Math.abs(delta), nome });
+        }
+    }
+
+    return { deveEstarBaixado, saidas, estornos };
+}
+
+function marcarItensEstoque(itensPecas = [], deveEstarBaixado = false) {
+    return itensPecas.map(item => {
+        const pid = normalizarProdutoId(item);
+        if (!pid) {
+            return { ...item, baixado_estoque: false, qtd_baixada: 0 };
+        }
+        return {
+            ...item,
+            produto_id: pid,
+            baixado_estoque: Boolean(deveEstarBaixado),
+            qtd_baixada: deveEstarBaixado ? Math.max(1, Number(item.qtd) || 1) : 0
+        };
+    });
+}
 
 function escaparFiltroOr(valor) {
     return String(valor || '')
@@ -217,6 +295,86 @@ class OSService {
     }
 
     /**
+     * Aplica baixas e estornos de estoque de forma atômica via RPCs do Supabase Estoque,
+     * com rollback automático em caso de saldo insuficiente em qualquer item.
+     */
+    async aplicarMovimentacoesEstoque({ saidas = [], estornos = [] }, contextoOS = {}) {
+        const resumo = { baixados: 0, estornados: 0 };
+        if (saidas.length === 0 && estornos.length === 0) return resumo;
+
+        const saidasAplicadas = [];
+        const veiculoRef = [
+            contextoOS.numero ? `OS #${contextoOS.numero}` : 'OS',
+            contextoOS.placa || contextoOS.veiculo || ''
+        ].filter(Boolean).join(' - ');
+
+        try {
+            for (const s of saidas) {
+                const { data, error } = await supabase.rpc('registrar_saida_estoque', {
+                    p_produto_id: s.produto_id,
+                    p_qtd: s.qtd,
+                    p_venda: true
+                });
+
+                if (error) {
+                    const msg = String(error.message || '');
+                    if (msg.includes('ESTOQUE_INSUFICIENTE')) {
+                        const saldo = msg.split(':')[1] ?? '0';
+                        const errSaldo = new Error(
+                            `Estoque insuficiente para "${s.nome}" (disponível: ${saldo}, necessário: ${s.qtd}). Ajuste o estoque antes de finalizar a OS.`
+                        );
+                        errSaldo.status = 400;
+                        throw errSaldo;
+                    }
+                    throw error;
+                }
+
+                const linha = Array.isArray(data) ? data[0] : data;
+                if (!linha) continue; // Produto não existe mais no catálogo
+
+                saidasAplicadas.push(s);
+                resumo.baixados += s.qtd;
+
+                movimentacoesService.registrarSaida({
+                    produto_id: linha.id,
+                    tipo: linha.tipo,
+                    modelo: linha.modelo,
+                    marca: linha.marca || '',
+                    codigo: linha.codigo || '',
+                    qtd: s.qtd,
+                    valor_unitario: Number(linha.venda) || 0,
+                    is_venda: true,
+                    origem: 'OS',
+                    veiculo: veiculoRef
+                }).catch(() => {});
+            }
+        } catch (err) {
+            // Rollback atômico das saídas já aplicadas nesta mesma operação
+            for (const aplicada of saidasAplicadas) {
+                await supabase.rpc('registrar_entrada_estoque', {
+                    p_produto_id: aplicada.produto_id,
+                    p_qtd: aplicada.qtd,
+                    p_devolucao: true
+                }).catch(() => {});
+            }
+            throw err;
+        }
+
+        for (const e of estornos) {
+            const { error } = await supabase.rpc('registrar_entrada_estoque', {
+                p_produto_id: e.produto_id,
+                p_qtd: e.qtd,
+                p_devolucao: true
+            });
+            if (!error) {
+                resumo.estornados += e.qtd;
+            }
+        }
+
+        return resumo;
+    }
+
+    /**
      * Cria ou atualiza uma Ordem de Serviço (Supabase-first no banco do Estoque)
      */
     async salvar(dados, usuarioInfo = null) {
@@ -262,6 +420,17 @@ class OSService {
                 ? dados.relatorio_tecnico
                 : (dados.laudo_tecnico !== undefined ? dados.laudo_tecnico : (registroAntigo.relatorio_tecnico || registroAntigo.laudo_tecnico || ''));
 
+            const statusFinal = statusNormalizado || registroAntigo.status || 'orcamento';
+            const planoEstoque = calcularMovimentacoesEstoqueOS(statusFinal, itensPecas, registroAntigo.itens_pecas);
+            const resumoEstoque = useSupabase
+                ? await this.aplicarMovimentacoesEstoque(planoEstoque, {
+                    numero: dados.numero || registroAntigo.numero || registroAntigo.id,
+                    placa: dados.veiculo_placa !== undefined ? dados.veiculo_placa : registroAntigo.veiculo_placa,
+                    veiculo: dados.veiculo_modelo !== undefined ? dados.veiculo_modelo : registroAntigo.veiculo_modelo
+                })
+                : { baixados: 0, estornados: 0 };
+            const itensPecasMarcados = marcarItensEstoque(itensPecas, planoEstoque.deveEstarBaixado);
+
             const updatePayload = {
                 numero: String(dados.numero || registroAntigo.numero || registroAntigo.id),
                 cliente_id: dados.cliente_id !== undefined ? (dados.cliente_id ? Number(dados.cliente_id) : null) : registroAntigo.cliente_id,
@@ -274,11 +443,11 @@ class OSService {
                 veiculo_chassi: dados.veiculo_chassi !== undefined ? String(dados.veiculo_chassi || '').trim().toUpperCase() : registroAntigo.veiculo_chassi,
                 data_inicial: dados.data_inicial !== undefined ? String(dados.data_inicial || '') : registroAntigo.data_inicial,
                 data_final: dados.data_final !== undefined ? String(dados.data_final || '') : registroAntigo.data_final,
-                status: statusNormalizado || registroAntigo.status || 'orcamento',
+                status: statusFinal,
                 termo_garantia: dados.termo_garantia !== undefined ? String(dados.termo_garantia || '90 dias') : registroAntigo.termo_garantia,
                 descricao_problema: dados.descricao_problema !== undefined ? String(dados.descricao_problema || '').trim() : registroAntigo.descricao_problema,
                 observacoes: dados.observacoes !== undefined ? String(dados.observacoes || '').trim() : registroAntigo.observacoes,
-                itens_pecas: itensPecas,
+                itens_pecas: itensPecasMarcados,
                 itens_servicos: itensServicos,
                 criado_por: criadorOriginal,
                 usuario_criacao: criadorOriginal,
@@ -316,10 +485,16 @@ class OSService {
                 acao: 'EDICAO',
                 tabela: 'ordens_servico',
                 registroId: String(atualizado.id),
-                detalhes: { numero: atualizado.numero, cliente: atualizado.cliente_nome, status: atualizado.status, total: atualizado.valor_total }
+                detalhes: {
+                    numero: atualizado.numero,
+                    cliente: atualizado.cliente_nome,
+                    status: atualizado.status,
+                    total: atualizado.valor_total,
+                    estoque: resumoEstoque
+                }
             }).catch(() => {});
 
-            return atualizado;
+            return { ...atualizado, estoque_movimento: resumoEstoque };
         }
 
         // Nova OS
@@ -329,6 +504,16 @@ class OSService {
         }
         const nomeCriador = (usuarioNome || respNova).toUpperCase();
         const relatorioTextoNovo = String(dados.relatorio_tecnico !== undefined ? dados.relatorio_tecnico : (dados.laudo_tecnico || '')).trim();
+        const statusNovoOS = statusNormalizado || 'orcamento';
+        const planoEstoqueNovo = calcularMovimentacoesEstoqueOS(statusNovoOS, itensPecas, []);
+        const resumoEstoqueNovo = useSupabase
+            ? await this.aplicarMovimentacoesEstoque(planoEstoqueNovo, {
+                numero: dados.numero || 'NOVA',
+                placa: dados.veiculo_placa,
+                veiculo: dados.veiculo_modelo
+            })
+            : { baixados: 0, estornados: 0 };
+        const itensPecasNovosMarcados = marcarItensEstoque(itensPecas, planoEstoqueNovo.deveEstarBaixado);
 
         const baseNovaOS = {
             cliente_id: dados.cliente_id ? Number(dados.cliente_id) : null,
@@ -350,12 +535,12 @@ class OSService {
             valor_servicos: valorServicos,
             valor_desconto: valorDesconto,
             valor_total: valorTotal,
-            status: statusNormalizado || 'orcamento',
+            status: statusNovoOS,
             termo_garantia: dados.termo_garantia || '90 dias',
             descricao_problema: (dados.descricao_problema || '').trim(),
             laudo_tecnico: relatorioTextoNovo,
             relatorio_tecnico: relatorioTextoNovo,
-            itens_pecas: itensPecas,
+            itens_pecas: itensPecasNovosMarcados,
             itens_servicos: itensServicos,
             observacoes: (dados.observacoes || '').trim(),
             created_at: agora,
@@ -401,11 +586,12 @@ class OSService {
             detalhes: { numero: criada.numero, cliente: criada.cliente_nome, status: criada.status, total: criada.valor_total }
         }).catch(() => {});
 
-        return criada;
+        return { ...criada, estoque_movimento: resumoEstoqueNovo };
     }
 
     /**
      * Exclui uma OS (Supabase-first no banco do Estoque)
+     * Estorna automaticamente peças já baixadas do estoque antes de remover a OS.
      */
     async excluir(id, usuarioInfo = null) {
         const existente = await this.obterPorId(id);
@@ -417,6 +603,13 @@ class OSService {
 
         const useSupabase = await this.testarSupabase();
         if (useSupabase) {
+            const planoEstorno = calcularMovimentacoesEstoqueOS('cancelado', [], existente.itens_pecas);
+            await this.aplicarMovimentacoesEstoque(planoEstorno, {
+                numero: existente.numero,
+                placa: existente.veiculo_placa,
+                veiculo: existente.veiculo_modelo
+            });
+
             const { error } = await supabase.from('ordens_servico').delete().eq('id', existente.id);
             if (error) throw error;
         } else {
@@ -444,4 +637,7 @@ class OSService {
     }
 }
 
-module.exports = new OSService();
+const instance = new OSService();
+instance.calcularMovimentacoesEstoqueOS = calcularMovimentacoesEstoqueOS;
+instance.marcarItensEstoque = marcarItensEstoque;
+module.exports = instance;
