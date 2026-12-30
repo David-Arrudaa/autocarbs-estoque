@@ -458,18 +458,18 @@ body {
     display: none !important;
 }
 
-/* Destaque ativo no modo colapsado */
+/* Destaque ativo no modo colapsado (Paleta Oficial AutoCar BS: Bordô Fechado + Areia) */
 .sidebar.collapsed .sidebar-module-group.is-active-module > .sidebar-module-btn,
 .sidebar.collapsed .module-standalone-btn.active {
-    background: rgba(37, 99, 235, 0.22) !important;
-    border: 1px solid rgba(37, 99, 235, 0.4) !important;
-    color: #60A5FA !important;
-    box-shadow: none !important;
+    background: rgba(147, 39, 44, 0.24) !important;
+    border: 1px solid rgba(194, 59, 65, 0.55) !important;
+    color: #FFFFFF !important;
+    box-shadow: inset 3px 0 0 #C23B41 !important;
 }
 
 .sidebar.collapsed .sidebar-module-group.is-active-module > .sidebar-module-btn i,
 .sidebar.collapsed .module-standalone-btn.active i {
-    color: #60A5FA !important;
+    color: #CAA151 !important;
 }
 
 /* Submódulos flutuantes (Flyout Menu) no modo colapsado */
@@ -478,7 +478,7 @@ body {
     font-size: 0.68rem;
     font-weight: 800;
     letter-spacing: 1px;
-    color: #64748B;
+    color: #CAA151;
     padding: 4px 10px 8px 10px;
     border-bottom: 1px solid rgba(255, 255, 255, 0.08);
     margin-bottom: 6px;
@@ -495,13 +495,13 @@ body {
     top: 0;
     width: 215px;
     max-height: none !important;
-    background: #0F172A;
-    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: #10181E;
+    border: 1px solid rgba(255, 255, 255, 0.12);
     border-radius: 10px;
     padding: 10px 8px;
-    box-shadow: 0 16px 36px rgba(0, 0, 0, 0.7);
+    box-shadow: 0 16px 36px rgba(0, 0, 0, 0.65);
     margin: 0 !important;
-    border-left: 1px solid rgba(255, 255, 255, 0.14) !important;
+    border-left: 1px solid rgba(255, 255, 255, 0.12) !important;
     opacity: 0;
     visibility: hidden;
     pointer-events: none;
@@ -535,9 +535,9 @@ body {
     top: 17px;
     width: 10px;
     height: 10px;
-    background: #0F172A;
-    border-left: 1px solid rgba(255, 255, 255, 0.14);
-    border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+    background: #10181E;
+    border-left: 1px solid rgba(255, 255, 255, 0.12);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
     transform: rotate(45deg);
     z-index: 1201;
 }
