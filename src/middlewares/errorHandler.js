@@ -1,3 +1,5 @@
+const telemetry = require('../services/telemetry.service');
+
 /**
  * Middleware global de tratamento de erros.
  *
@@ -6,15 +8,19 @@
  * estrutura interna do banco ou do Supabase para clientes externos.
  */
 function errorHandler(err, req, res, next) {
-    // Sempre loga o erro completo no servidor (com stack trace)
-    console.error(`[${new Date().toISOString()}] ERROR ${req.method} ${req.path}:`, err);
-
     const isDbUnreachable =
         String(err.message || '').includes('fetch failed') ||
         String(err.details || '').includes('ENOTFOUND') ||
         String(err.code || '') === 'ENOTFOUND';
 
     const status = isDbUnreachable ? 503 : (err.status || 500);
+
+    // Log estruturado + envio opcional para Sentry em erros de servidor (5xx)
+    if (status >= 500) {
+        telemetry.captureException(err, req, { isDbUnreachable });
+    } else {
+        console.warn(`[${new Date().toISOString()}] WARN ${status} ${req.method} ${req.path}: ${err.message}`);
+    }
 
     // Erros com status < 500 são erros de negócio/validação — podem ir para o cliente
     const isSafeError = status < 500;

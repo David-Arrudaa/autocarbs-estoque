@@ -3,9 +3,13 @@ const cors       = require('cors');
 const helmet     = require('helmet');
 const morgan     = require('morgan');
 const path       = require('path');
+const fs         = require('fs');
+const crypto     = require('crypto');
+const rateLimit  = require('express-rate-limit');
 const cookieParser = require('cookie-parser');
 const config     = require('./src/config/env');
 const errorHandler = require('./src/middlewares/errorHandler');
+const telemetry  = require('./src/services/telemetry.service');
 
 // Rotas modulares do ERP
 const authRoutes     = require('./src/modules/auth/auth.routes');
@@ -74,8 +78,87 @@ app.use(express.json({ limit: '50kb' }));
 app.use(express.urlencoded({ extended: true, limit: '50kb' }));
 app.use(cookieParser()); // Necessário para req.cookies funcionar no middleware de auth
 
-// ─── 4. Arquivos estáticos do Frontend ───────────────────────────────────────
-app.use(express.static(path.join(__dirname, 'public')));
+// ─── 4. Arquivos estáticos do Frontend + Cache-Busting Automático ────────────
+const PUBLIC_DIR = path.join(__dirname, 'public');
+const DIST_DIR = path.join(PUBLIC_DIR, 'dist');
+const MANIFEST_PATH = path.join(DIST_DIR, 'asset-manifest.json');
+
+let cachedAssetHashes = null;
+let cachedIndexHtml = null;
+
+function obterHashesAssets() {
+    if (cachedAssetHashes && config.nodeEnv === 'production') {
+        return cachedAssetHashes;
+    }
+
+    const hashes = {};
+    if (fs.existsSync(MANIFEST_PATH)) {
+        try {
+            const manifest = JSON.parse(fs.readFileSync(MANIFEST_PATH, 'utf-8'));
+            if (manifest && manifest.files) {
+                for (const [relPath, meta] of Object.entries(manifest.files)) {
+                    if (meta && meta.hash) hashes[relPath] = meta.hash;
+                }
+            }
+        } catch (_) {}
+    }
+
+    cachedAssetHashes = hashes;
+    return hashes;
+}
+
+function obterHashArquivo(relPath) {
+    const cleanRel = relPath.replace(/^\/+/, '');
+    const hashes = obterHashesAssets();
+    if (hashes[cleanRel]) return hashes[cleanRel];
+
+    const absPath = path.join(PUBLIC_DIR, cleanRel);
+    if (!fs.existsSync(absPath)) return '0';
+    const hash = crypto.createHash('sha256').update(fs.readFileSync(absPath)).digest('hex').slice(0, 10);
+    hashes[cleanRel] = hash;
+    return hash;
+}
+
+function renderIndexHtml() {
+    if (cachedIndexHtml && config.nodeEnv === 'production') {
+        return cachedIndexHtml;
+    }
+
+    const rawHtml = fs.readFileSync(path.join(PUBLIC_DIR, 'index.html'), 'utf-8');
+    // Injeta hash SHA-256 real em todos os assets locais CSS/JS (elimina ?v= manual)
+    const rendered = rawHtml.replace(
+        /(href|src)=["']((?:css|js|modules|modals)\/[^"'?]+\.(?:css|js))(?:\?v=[^"']*)?["']/gi,
+        (_, attr, relPath) => `${attr}="${relPath}?v=${obterHashArquivo(relPath)}"`
+    );
+
+    if (config.nodeEnv === 'production') {
+        cachedIndexHtml = rendered;
+    }
+    return rendered;
+}
+
+function enviarIndexHtml(req, res) {
+    res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
+    res.type('html').send(renderIndexHtml());
+}
+
+// Rota raiz sempre servida com hashes automáticos (antes do express.static)
+app.get(['/', '/index.html'], enviarIndexHtml);
+
+// Em produção com build `public/dist/`, serve assets minificados com cache imutável
+if (fs.existsSync(DIST_DIR)) {
+    app.use(express.static(DIST_DIR, {
+        index: false,
+        setHeaders: (res, filePath) => {
+            if (filePath.endsWith('.js') || filePath.endsWith('.css')) {
+                res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+            }
+        }
+    }));
+}
+
+// Fallback estático para views HTML, imagens e ambiente dev sem build
+app.use(express.static(PUBLIC_DIR, { index: false }));
 
 // ─── 5. Módulos da API (Arquitetura ERP Modular) ──────────────────────────
 app.use('/api/auth',     authRoutes);
@@ -121,6 +204,19 @@ app.get('/api/cron/keep-alive', async (req, res) => {
     return res.json({ success: true, ...resultado });
 });
 
+// Telemetria leve de erros não tratados do frontend (rate-limited)
+const clientErrorLimiter = rateLimit({
+    windowMs: 5 * 60 * 1000,
+    max: 15,
+    standardHeaders: true,
+    legacyHeaders: false
+});
+
+app.post('/api/telemetry/client-error', clientErrorLimiter, (req, res) => {
+    telemetry.captureClientError(req.body || {}, req);
+    return res.status(204).end();
+});
+
 // ─── 7. 404 JSON para rotas /api/* inexistentes + Fallback SPA ───────────────
 app.all('/api/*', (req, res) => {
     return res.status(404).json({
@@ -129,9 +225,7 @@ app.all('/api/*', (req, res) => {
     });
 });
 
-app.get('*', (req, res) => {
-    res.sendFile(path.join(__dirname, 'public', 'index.html'));
-});
+app.get('*', enviarIndexHtml);
 
 // ─── 8. Handler global de erros ───────────────────────────────────────────────
 app.use(errorHandler);

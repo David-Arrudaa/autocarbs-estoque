@@ -5,6 +5,45 @@
  * =========================================================
  */
 
+// Telemetria leve de erros não tratados no frontend (com deduplicação)
+(function initClientTelemetry() {
+    const enviados = new Set();
+    function reportar(payload) {
+        try {
+            const chave = `${payload.message}|${payload.source}|${payload.line}`;
+            if (enviados.has(chave) || enviados.size >= 10) return;
+            enviados.add(chave);
+            fetch('/api/telemetry/client-error', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ ...payload, url: window.location.pathname }),
+                keepalive: true
+            }).catch(() => {});
+        } catch (_) {}
+    }
+
+    window.addEventListener('error', (event) => {
+        if (!event || !event.message) return;
+        reportar({
+            message: event.message,
+            source: event.filename || '',
+            line: event.lineno || null,
+            column: event.colno || null,
+            stack: event.error?.stack || ''
+        });
+    });
+
+    window.addEventListener('unhandledrejection', (event) => {
+        const reason = event?.reason;
+        const message = reason instanceof Error ? reason.message : String(reason || 'Unhandled promise rejection');
+        reportar({
+            message,
+            source: 'unhandledrejection',
+            stack: reason instanceof Error ? reason.stack : ''
+        });
+    });
+})();
+
 document.addEventListener('DOMContentLoaded', async () => {
     // 1. Inicia verificação de sessão no servidor imediatamente em paralelo com o carregamento das views
     const promessaSessao = API.verificarSessao().catch(() => null);
