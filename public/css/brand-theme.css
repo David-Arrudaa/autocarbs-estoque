@@ -566,9 +566,9 @@ body,
 .autocar-hub-wrapper {
     display: flex;
     flex-direction: column;
-    gap: 18px;
+    gap: 16px;
     width: 100%;
-    max-width: 1080px;
+    max-width: 100%;
 }
 .autocar-hub-banner {
     background: var(--brand-asfalto);
