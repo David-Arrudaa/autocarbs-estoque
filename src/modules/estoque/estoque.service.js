@@ -36,6 +36,7 @@ class EstoqueService {
         const totalItens = produtos.length;
         const reposicao = [];
         const zerados = [];
+        const negativos = [];
         const ranking = [];
 
         for (const p of produtos) {
@@ -44,8 +45,11 @@ class EstoqueService {
             const minimo = Number(p.minimo) || 0;
             const saidas = Number(p.saidas) || 0;
 
-            valorTotalEstoque += compra * qtd;
+            valorTotalEstoque += compra * Math.max(0, qtd);
 
+            if (qtd < 0) {
+                negativos.push(p);
+            }
             if (qtd <= 0) {
                 zerados.push(p);
             }
@@ -64,6 +68,7 @@ class EstoqueService {
             totalItens,
             reposicao,
             zerados,
+            negativos,
             ranking
         };
     }

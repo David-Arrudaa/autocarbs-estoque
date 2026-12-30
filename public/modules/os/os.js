@@ -1359,7 +1359,7 @@ const OSModule = {
     /**
      * Salva a Ordem de Serviço
      */
-    async salvar() {
+    async salvar(forcarEstoqueNegativo = false) {
         const clienteNome = this.getInputValue('os_cliente_nome');
         let dataInicial = this.getInputValue('os_data_inicial');
 
@@ -1426,7 +1426,8 @@ const OSModule = {
             valor_servicos: totalServicos,
             valor_pecas: totalPecas,
             valor_desconto: desconto,
-            valor_total: totalGeral
+            valor_total: totalGeral,
+            permitir_estoque_negativo: Boolean(forcarEstoqueNegativo)
         };
 
         const btnTopo = document.getElementById('btn-salvar-os-topo');
@@ -1463,6 +1464,28 @@ const OSModule = {
         } catch (err) {
             console.error('Erro ao salvar OS:', err);
             const msgErro = err.message || 'Erro ao salvar Ordem de Serviço.';
+            const ehEstoqueInsuficiente = !forcarEstoqueNegativo && (
+                err.code === 'ESTOQUE_INSUFICIENTE' ||
+                msgErro.toLowerCase().includes('estoque insuficiente')
+            );
+
+            if (ehEstoqueInsuficiente && window.DialogModal && typeof DialogModal.confirm === 'function') {
+                const confirmarNegativo = await DialogModal.confirm(
+                    `${msgErro}\n\nDeseja finalizar a OS mesmo assim? O estoque ficará negativo com um alerta vermelho na aba Estoque para você regularizar assim que lançar a entrada.`,
+                    {
+                        title: 'Estoque Insuficiente — Regularizar Depois?',
+                        confirmText: 'Finalizar mesmo assim',
+                        cancelText: 'Cancelar',
+                        variant: 'warning'
+                    }
+                );
+                if (confirmarNegativo) {
+                    if (btnTopo) btnTopo.disabled = false;
+                    return await this.salvar(true);
+                }
+                return false;
+            }
+
             if (window.DialogModal && typeof DialogModal.alert === 'function') {
                 await DialogModal.alert(msgErro, {
                     title: 'Não foi possível salvar a OS',

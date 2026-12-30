@@ -72,6 +72,18 @@
         </div>
     </div>
     
+    <!-- 1.1.5 Alerta de Estoque Negativo (aparece apenas quando houver peças para regularizar) -->
+    <div id="alerta-estoque-negativo" class="hidden" style="display:none; align-items:center; justify-content:space-between; gap:12px; padding:11px 16px; margin-bottom:12px; border-radius:10px; background:#FDF2F2; border:1px solid #EBC3C5; color:#7F1D1D;">
+        <div style="display:flex; align-items:center; gap:10px; font-size:0.86rem; font-weight:600;">
+            <i class="ph-bold ph-warning-circle" style="font-size:1.15rem; color:#93272C; flex-shrink:0;"></i>
+            <span id="alerta-estoque-negativo-texto">Existem produtos com estoque negativo aguardando regularização de entrada.</span>
+        </div>
+        <button type="button" class="erp-btn-secondary" onclick="Estoque.filtrarStatusGeral('negativos')" style="white-space:nowrap; border-color:#EBC3C5; color:#93272C; background:#FFFFFF;">
+            <i class="ph ph-funnel"></i>
+            <span>Ver itens negativos</span>
+        </button>
+    </div>
+
     <!-- 1.2 Tabela Principal de Produtos (Padrão Universal ERP) -->
     <div class="erp-list-card">
         <div class="erp-list-table-wrap">

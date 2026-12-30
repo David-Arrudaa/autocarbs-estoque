@@ -35,6 +35,8 @@ function errorHandler(err, req, res, next) {
     res.status(status).json({
         success: false,
         error: clientMessage,
+        ...(isSafeError && err.code && { code: err.code }),
+        ...(isSafeError && err.detalhes && { detalhes: err.detalhes }),
         // Stack trace APENAS em desenvolvimento — nunca em produção
         ...(process.env.NODE_ENV === 'development' && { stack: err.stack, _internal: err.message })
     });

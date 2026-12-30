@@ -85,7 +85,11 @@ const API = {
             }
 
             if (!response.ok || (data && data.success === false)) {
-                throw new Error((data && (data.error || data.mensagem)) || 'Erro ao processar solicitação.');
+                const apiErr = new Error((data && (data.error || data.mensagem)) || 'Erro ao processar solicitação.');
+                apiErr.status = response.status;
+                if (data && data.code) apiErr.code = data.code;
+                if (data && data.detalhes) apiErr.detalhes = data.detalhes;
+                throw apiErr;
             }
 
             return data;

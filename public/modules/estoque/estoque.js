@@ -406,13 +406,19 @@ const Estoque = {
         const zerados = Array.isArray(this.listaStats.zerados)
             ? this.listaStats.zerados
             : reposicao.filter(p => (Number(p.qtd) || 0) <= 0);
+        const negativos = Array.isArray(this.listaStats.negativos)
+            ? this.listaStats.negativos
+            : zerados.filter(p => (Number(p.qtd) || 0) < 0);
 
         if (this.filtroStatusGeral === 'repor') {
             lista = [...reposicao];
             labelStatus = 'com necessidade de reposição';
         } else if (this.filtroStatusGeral === 'zerados') {
             lista = [...zerados];
-            labelStatus = 'com estoque zerado';
+            labelStatus = 'com estoque zerado ou negativo';
+        } else if (this.filtroStatusGeral === 'negativos') {
+            lista = [...negativos];
+            labelStatus = 'com estoque negativo (aguardando entrada para regularizar)';
         }
 
         if (termo) {
@@ -690,6 +696,27 @@ const Estoque = {
                 ? this.listaStats.zerados.length
                 : baixos.filter(p => (Number(p.qtd) || 0) <= 0).length;
             elChipZerados.innerText = zeradosCount;
+        }
+
+        // Alerta de estoque negativo para regularização de entrada
+        const alertaNeg = document.getElementById('alerta-estoque-negativo');
+        const textoNeg = document.getElementById('alerta-estoque-negativo-texto');
+        if (alertaNeg) {
+            const negativos = Array.isArray(this.listaStats.negativos)
+                ? this.listaStats.negativos
+                : (this.listaStats.zerados || []).filter(p => (Number(p.qtd) || 0) < 0);
+            if (negativos.length > 0) {
+                alertaNeg.classList.remove('hidden');
+                alertaNeg.style.display = 'flex';
+                if (textoNeg) {
+                    textoNeg.textContent = negativos.length === 1
+                        ? '1 produto está com estoque negativo — dê entrada na nota para regularizar o saldo.'
+                        : `${negativos.length} produtos estão com estoque negativo — dê entrada na nota para regularizar os saldos.`;
+                }
+            } else {
+                alertaNeg.classList.add('hidden');
+                alertaNeg.style.display = 'none';
+            }
         }
 
         // Calcula Curva ABC e renderiza tabelas e cards

@@ -296,10 +296,11 @@ class OSService {
 
     /**
      * Aplica baixas e estornos de estoque de forma atômica via RPCs do Supabase Estoque,
-     * com rollback automático em caso de saldo insuficiente em qualquer item.
+     * com rollback automático em caso de erro. Quando `permitirNegativo` é true (após confirmação
+     * do operador), permite que o saldo fique negativo para regularização posterior na entrada.
      */
-    async aplicarMovimentacoesEstoque({ saidas = [], estornos = [] }, contextoOS = {}) {
-        const resumo = { baixados: 0, estornados: 0 };
+    async aplicarMovimentacoesEstoque({ saidas = [], estornos = [] }, contextoOS = {}, { permitirNegativo = false } = {}) {
+        const resumo = { baixados: 0, estornados: 0, negativos: [] };
         if (saidas.length === 0 && estornos.length === 0) return resumo;
 
         const saidasAplicadas = [];
@@ -310,6 +311,8 @@ class OSService {
 
         try {
             for (const s of saidas) {
+                let linha = null;
+
                 const { data, error } = await supabase.rpc('registrar_saida_estoque', {
                     p_produto_id: s.produto_id,
                     p_qtd: s.qtd,
@@ -319,17 +322,54 @@ class OSService {
                 if (error) {
                     const msg = String(error.message || '');
                     if (msg.includes('ESTOQUE_INSUFICIENTE')) {
-                        const saldo = msg.split(':')[1] ?? '0';
-                        const errSaldo = new Error(
-                            `Estoque insuficiente para "${s.nome}" (disponível: ${saldo}, necessário: ${s.qtd}). Ajuste o estoque antes de finalizar a OS.`
-                        );
-                        errSaldo.status = 400;
-                        throw errSaldo;
+                        const saldoAtual = Number(msg.split(':')[1] ?? 0);
+                        const saldoResultante = saldoAtual - s.qtd;
+
+                        if (!permitirNegativo) {
+                            const errSaldo = new Error(
+                                `Estoque insuficiente para "${s.nome}" (atual: ${saldoAtual}, necessário: ${s.qtd}, ficará: ${saldoResultante}).`
+                            );
+                            errSaldo.status = 409;
+                            errSaldo.code = 'ESTOQUE_INSUFICIENTE';
+                            errSaldo.detalhes = {
+                                produto_id: s.produto_id,
+                                produto: s.nome,
+                                saldoAtual,
+                                necessario: s.qtd,
+                                saldoResultante
+                            };
+                            throw errSaldo;
+                        }
+
+                        // Operador confirmou finalizar deixando negativo para regularizar depois
+                        const { data: prodAtual, error: errBusca } = await supabase
+                            .from('produtos')
+                            .select('id, tipo, modelo, marca, codigo, venda, qtd, saidas')
+                            .eq('id', s.produto_id)
+                            .maybeSingle();
+
+                        if (errBusca) throw errBusca;
+                        if (!prodAtual) continue;
+
+                        const novaQtdNegativa = (Number(prodAtual.qtd) || 0) - s.qtd;
+                        const novasSaidas = (Number(prodAtual.saidas) || 0) + s.qtd;
+
+                        const { error: errUpd } = await supabase
+                            .from('produtos')
+                            .update({ qtd: novaQtdNegativa, saidas: novasSaidas })
+                            .eq('id', s.produto_id);
+
+                        if (errUpd) throw errUpd;
+
+                        linha = { ...prodAtual, nova_qtd: novaQtdNegativa };
+                        resumo.negativos.push({ produto_id: s.produto_id, nome: s.nome, nova_qtd: novaQtdNegativa });
+                    } else {
+                        throw error;
                     }
-                    throw error;
+                } else {
+                    linha = Array.isArray(data) ? data[0] : data;
                 }
 
-                const linha = Array.isArray(data) ? data[0] : data;
                 if (!linha) continue; // Produto não existe mais no catálogo
 
                 saidasAplicadas.push(s);
@@ -421,14 +461,15 @@ class OSService {
                 : (dados.laudo_tecnico !== undefined ? dados.laudo_tecnico : (registroAntigo.relatorio_tecnico || registroAntigo.laudo_tecnico || ''));
 
             const statusFinal = statusNormalizado || registroAntigo.status || 'orcamento';
+            const permitirNegativo = Boolean(dados.permitir_estoque_negativo);
             const planoEstoque = calcularMovimentacoesEstoqueOS(statusFinal, itensPecas, registroAntigo.itens_pecas);
             const resumoEstoque = useSupabase
                 ? await this.aplicarMovimentacoesEstoque(planoEstoque, {
                     numero: dados.numero || registroAntigo.numero || registroAntigo.id,
                     placa: dados.veiculo_placa !== undefined ? dados.veiculo_placa : registroAntigo.veiculo_placa,
                     veiculo: dados.veiculo_modelo !== undefined ? dados.veiculo_modelo : registroAntigo.veiculo_modelo
-                })
-                : { baixados: 0, estornados: 0 };
+                }, { permitirNegativo })
+                : { baixados: 0, estornados: 0, negativos: [] };
             const itensPecasMarcados = marcarItensEstoque(itensPecas, planoEstoque.deveEstarBaixado);
 
             const updatePayload = {
@@ -505,14 +546,15 @@ class OSService {
         const nomeCriador = (usuarioNome || respNova).toUpperCase();
         const relatorioTextoNovo = String(dados.relatorio_tecnico !== undefined ? dados.relatorio_tecnico : (dados.laudo_tecnico || '')).trim();
         const statusNovoOS = statusNormalizado || 'orcamento';
+        const permitirNegativoNovo = Boolean(dados.permitir_estoque_negativo);
         const planoEstoqueNovo = calcularMovimentacoesEstoqueOS(statusNovoOS, itensPecas, []);
         const resumoEstoqueNovo = useSupabase
             ? await this.aplicarMovimentacoesEstoque(planoEstoqueNovo, {
                 numero: dados.numero || 'NOVA',
                 placa: dados.veiculo_placa,
                 veiculo: dados.veiculo_modelo
-            })
-            : { baixados: 0, estornados: 0 };
+            }, { permitirNegativo: permitirNegativoNovo })
+            : { baixados: 0, estornados: 0, negativos: [] };
         const itensPecasNovosMarcados = marcarItensEstoque(itensPecas, planoEstoqueNovo.deveEstarBaixado);
 
         const baseNovaOS = {
