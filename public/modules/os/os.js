@@ -1360,6 +1360,7 @@ const OSModule = {
      * Salva a Ordem de Serviço
      */
     async salvar(forcarEstoqueNegativo = false) {
+        const permitirNegativo = forcarEstoqueNegativo === true;
         const clienteNome = this.getInputValue('os_cliente_nome');
         let dataInicial = this.getInputValue('os_data_inicial');
 
@@ -1427,7 +1428,7 @@ const OSModule = {
             valor_pecas: totalPecas,
             valor_desconto: desconto,
             valor_total: totalGeral,
-            permitir_estoque_negativo: Boolean(forcarEstoqueNegativo)
+            permitir_estoque_negativo: permitirNegativo
         };
 
         const btnTopo = document.getElementById('btn-salvar-os-topo');
@@ -1464,19 +1465,19 @@ const OSModule = {
         } catch (err) {
             console.error('Erro ao salvar OS:', err);
             const msgErro = err.message || 'Erro ao salvar Ordem de Serviço.';
-            const ehEstoqueInsuficiente = !forcarEstoqueNegativo && (
+            const ehEstoqueInsuficiente = !permitirNegativo && (
                 err.code === 'ESTOQUE_INSUFICIENTE' ||
                 msgErro.toLowerCase().includes('estoque insuficiente')
             );
 
             if (ehEstoqueInsuficiente && window.DialogModal && typeof DialogModal.confirm === 'function') {
                 const confirmarNegativo = await DialogModal.confirm(
-                    `${msgErro}\n\nDeseja finalizar a OS mesmo assim? O estoque ficará negativo com um alerta vermelho na aba Estoque para você regularizar assim que lançar a entrada.`,
+                    `${msgErro}\n\nDeseja finalizar a OS mesmo assim? O estoque ficará negativo com um alerta na aba Estoque para você regularizar assim que lançar a entrada.`,
                     {
                         title: 'Estoque Insuficiente — Regularizar Depois?',
                         confirmText: 'Finalizar mesmo assim',
                         cancelText: 'Cancelar',
-                        variant: 'warning'
+                        type: 'warning'
                     }
                 );
                 if (confirmarNegativo) {
@@ -1489,7 +1490,7 @@ const OSModule = {
             if (window.DialogModal && typeof DialogModal.alert === 'function') {
                 await DialogModal.alert(msgErro, {
                     title: 'Não foi possível salvar a OS',
-                    variant: 'danger'
+                    type: 'danger'
                 });
             } else if (window.UI) {
                 UI.toast(msgErro, 'error', 6000);
