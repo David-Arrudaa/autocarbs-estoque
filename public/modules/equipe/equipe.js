@@ -45,7 +45,7 @@ const Usuarios = {
 
         try {
             UI.setLoading(true);
-            if (tbody) {
+            if (tbody && this.listaUsuarios.length === 0) {
                 tbody.innerHTML = `
                     <tr>
                         <td colspan="5" class="empty-state-card" style="text-align:center; padding:40px 20px;">
@@ -215,12 +215,13 @@ const Usuarios = {
                             <div class="usr-profile-details">
                                 <div class="usr-nome">
                                     <strong>${UI.escapeHtml(u.nome)}</strong>
-                                    ${isSelf ? '<span class="usr-self-pill">(Você)</span>' : ''}
+                                    ${isSelf ? '<span class="usr-self-pill">Você</span>' : ''}
                                 </div>
-                                <span class="usr-email" style="font-size:0.78rem; color:var(--text-secondary); display:flex; align-items:center; gap:4px; margin-top:2px;">
-                                    <i class="ph ph-envelope-simple" style="color:var(--text-muted);"></i> ${UI.escapeHtml(u.email || 'Sem e-mail')}
-                                </span>
-                                <span class="usr-date" style="font-size:0.7rem; color:var(--text-secondary); margin-top:1px;">Desde: ${dataCriacao}</span>
+                                <div class="usr-meta-line">
+                                    <span class="usr-email"><i class="ph ph-envelope-simple"></i> ${UI.escapeHtml(u.email || 'Sem e-mail')}</span>
+                                    <span class="usr-meta-dot">•</span>
+                                    <span class="usr-date">Desde ${dataCriacao}</span>
+                                </div>
                             </div>
                         </div>
                     </td>
@@ -238,31 +239,29 @@ const Usuarios = {
                     </td>
                     <td data-label="Segurança">
                         <span class="usr-pin-protected">
-                            <i class="ph ph-shield-check"></i> Senha Criptografada
+                            <i class="ph ph-shield-check"></i> Criptografada
                         </span>
                     </td>
-                    <td data-label="Ações Rápidas" style="text-align:right;">
-                        <div class="usr-actions-cell">
+                    <td data-label="Ações" class="col-actions">
+                        <div class="erp-list-actions">
                             ${isAdmin ? `
                                 <button type="button" 
-                                        class="btn-action-usr btn-action-edit" 
+                                        class="erp-action-btn" 
                                         onclick="Usuarios.abrirModalEditar('${UI.escapeHtml(u.id)}')" 
-                                        title="Editar Dados do Colaborador (Exclusivo Admin)">
+                                        title="Editar colaborador">
                                     <i class="ph ph-pencil-simple"></i>
-                                    <span class="action-text">Editar</span>
                                 </button>
                                 <button type="button" 
-                                        class="btn-action-usr btn-action-pin" 
+                                        class="erp-action-btn" 
                                         onclick="Usuarios.abrirModalPinPorId('${UI.escapeHtml(u.id)}')" 
-                                        title="Redefinir Senha de Acesso">
+                                        title="Redefinir senha">
                                     <i class="ph ph-key"></i>
-                                    <span class="action-text">Redefinir Senha</span>
                                 </button>
                                 ${!isSelf ? `
                                     <button type="button" 
-                                            class="btn-action-usr btn-action-delete" 
+                                            class="erp-action-btn erp-action-danger" 
                                             onclick="Usuarios.excluirPorId('${UI.escapeHtml(u.id)}')" 
-                                            title="Excluir Colaborador">
+                                            title="Excluir colaborador">
                                         <i class="ph ph-trash"></i>
                                     </button>
                                 ` : ''}

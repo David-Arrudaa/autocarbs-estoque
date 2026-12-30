@@ -49,18 +49,20 @@
 .usr-cell-profile {
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: 11px;
+    min-width: 0;
 }
 
 .usr-avatar {
-    width: 38px;
-    height: 38px;
+    width: 34px;
+    height: 34px;
     border-radius: 50%;
     display: flex;
     align-items: center;
     justify-content: center;
     font-weight: 800;
-    font-size: 0.85rem;
+    font-size: 0.78rem;
+    letter-spacing: 0.02em;
     flex-shrink: 0;
     border: 1px solid var(--border);
     background: var(--bg-surface-elevated);
@@ -68,50 +70,81 @@
 }
 
 .usr-avatar.admin {
-    background: #EEF2FF;
-    border-color: #C7D2FE;
-    color: #4338CA;
+    background: #FBF6EA;
+    border-color: #E7D4A3;
+    color: #8A6518;
 }
 
-.usr-avatar.supervisor {
-    background: #F0F9FF;
-    border-color: #BAE6FD;
-    color: #0369A1;
+.usr-avatar.supervisor,
+.usr-avatar.gerencia {
+    background: #FDF2F2;
+    border-color: #EBC3C5;
+    color: #93272C;
 }
 
 .usr-avatar.operador {
-    background: #F8FAFC;
-    border-color: #E2E8F0;
-    color: #334155;
+    background: #F3F4F6;
+    border-color: #D9DDE3;
+    color: #10181E;
 }
 
 .usr-profile-details {
     display: flex;
     flex-direction: column;
     gap: 2px;
+    min-width: 0;
 }
 
 .usr-nome {
     display: flex;
     align-items: center;
     gap: 6px;
-    font-size: 0.92rem;
+    font-size: 0.875rem;
+    line-height: 1.25;
     color: var(--text-primary);
     font-weight: 600;
 }
 
-.usr-date {
-    font-size: 0.72rem;
+.usr-meta-line {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.74rem;
+    line-height: 1.2;
+    color: var(--text-secondary);
+    white-space: nowrap;
+}
+
+.usr-email {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
     color: var(--text-secondary);
 }
 
+.usr-email i {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+}
+
+.usr-meta-dot {
+    color: #CBD5E1;
+}
+
+.usr-date {
+    font-size: 0.72rem;
+    color: var(--text-muted);
+}
+
 .usr-self-pill {
-    font-size: 0.68rem;
-    background: var(--primary-bg);
-    color: var(--primary);
-    padding: 1px 6px;
-    border-radius: 10px;
+    font-size: 0.66rem;
+    background: rgba(147, 39, 44, 0.1);
+    color: #93272C;
+    border: 1px solid rgba(147, 39, 44, 0.22);
+    padding: 1px 7px;
+    border-radius: 999px;
     font-weight: 700;
+    letter-spacing: 0.01em;
 }
 
 /* Badges de Cargo (Role) */
@@ -120,28 +153,29 @@
     align-items: center;
     gap: 5px;
     padding: 4px 10px;
-    border-radius: var(--radius-sm);
-    font-size: 0.76rem;
+    border-radius: 6px;
+    font-size: 0.75rem;
     font-weight: 700;
-    letter-spacing: 0.3px;
+    letter-spacing: 0.2px;
+    white-space: nowrap;
 }
 
 .badge-role-admin {
-    background: #EEF2FF;
-    color: #4338CA;
-    border: 1px solid #C7D2FE;
+    background: #FBF6EA;
+    color: #8A6518;
+    border: 1px solid #E7D4A3;
 }
 
 .badge-role-supervisor {
-    background: #F0F9FF;
-    color: #0369A1;
-    border: 1px solid #BAE6FD;
+    background: #FDF2F2;
+    color: #93272C;
+    border: 1px solid #EBC3C5;
 }
 
 .badge-role-operador {
-    background: #F8FAFC;
-    color: #334155;
-    border: 1px solid #E2E8F0;
+    background: #F3F4F6;
+    color: #10181E;
+    border: 1px solid #D9DDE3;
 }
 
 /* Status do Usuário */
@@ -150,11 +184,11 @@
     border: none;
     padding: 0;
     cursor: pointer;
-    transition: opacity 0.2s;
+    transition: opacity 0.18s ease;
 }
 
 .btn-toggle-status:hover:not(:disabled) {
-    opacity: 0.8;
+    opacity: 0.82;
 }
 
 .btn-toggle-status:disabled {
@@ -165,10 +199,11 @@
     display: inline-flex;
     align-items: center;
     gap: 5px;
-    padding: 3px 9px;
-    border-radius: 20px;
+    padding: 3px 10px;
+    border-radius: 999px;
     font-size: 0.74rem;
     font-weight: 700;
+    white-space: nowrap;
 }
 
 .badge-status-usr.ativo {
@@ -188,17 +223,24 @@
     display: inline-flex;
     align-items: center;
     gap: 5px;
-    font-size: 0.78rem;
+    font-size: 0.77rem;
+    font-weight: 500;
     color: var(--text-secondary);
+    white-space: nowrap;
 }
 
 .usr-pin-protected i {
-    color: var(--text-muted);
+    color: #16A34A;
+    font-size: 0.92rem;
 }
 
 /* Linha Inativa */
 .usr-row-inativo td {
-    opacity: 0.65;
+    opacity: 0.72;
+}
+
+.usr-row-inativo td.col-actions {
+    opacity: 1;
 }
 
 /* Ações na Célula */
@@ -255,6 +297,36 @@
 .btn-action-usr.btn-action-delete:hover {
     background: var(--danger-bg);
     border-color: var(--danger);
+}
+
+/* Estados ativos distintos para os filtros de Cargo (Paleta AutoCar BS) */
+.filter-usr-chip.active[data-role="todos"] {
+    background: #10181E !important;
+    color: #FFFFFF !important;
+    border-color: #10181E !important;
+}
+
+.filter-usr-chip.active[data-role="admin"] {
+    background: #8A6518 !important;
+    color: #FFFFFF !important;
+    border-color: #8A6518 !important;
+}
+
+.filter-usr-chip.active[data-role="supervisor"] {
+    background: #93272C !important;
+    color: #FFFFFF !important;
+    border-color: #93272C !important;
+}
+
+.filter-usr-chip.active[data-role="operador"] {
+    background: #334155 !important;
+    color: #FFFFFF !important;
+    border-color: #334155 !important;
+}
+
+.filter-usr-chip.active .chip-count {
+    background: rgba(255, 255, 255, 0.22) !important;
+    color: #FFFFFF !important;
 }
 
 @media (max-width: 768px) {
