@@ -3,54 +3,67 @@
  * AUTOCAR BS - DESIGN SYSTEM DE TABELAS E LISTAGENS (erp-tables.css)
  * =========================================================================
  * Fonte única de verdade visual para TODAS as abas de listagem do ERP:
- * Clientes, Produtos/Estoque, Serviços, Ordens de Serviço e Equipe.
- * Garante mesma largura, altura de linha, tipografia, badges, botões e paginação.
+ * Clientes, Produtos/Estoque, Serviços e Ordens de Serviço.
+ * Usa seletores de alta especificidade (incluindo IDs) para garantir 100%
+ * de uniformidade de espaçamento, alinhamento, altura de linha e tipografia.
  */
 
-/* 1. Containers de Módulos: mesma largura e respiro */
+/* 1. Containers e Subviews: exatamente o mesmo espaçamento (16px) entre Toolbar e Tabela */
 .clientes-module-container,
 .estoque-module-container,
 .servicos-module-container,
 .os-module-container {
-    width: 100%;
-    max-width: 100%;
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    box-sizing: border-box !important;
 }
 
-/* 2. Barra Superior (Toolbar Card) 100% Padronizada */
+.clientes-subview:not(.hidden),
+.servicos-subview:not(.hidden),
+.os-subview:not(.hidden),
+#tab-pane-produtos:not(.hidden) {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 16px !important;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+}
+
+/* 2. Barra Superior (Toolbar Card) 100% Padronizada (sem margin-bottom extra) */
 .clientes-toolbar-card,
 .produtos-toolbar-card,
 .servicos-toolbar-card,
 .os-toolbar-card {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 12px;
-    background: #ffffff;
-    border: 1px solid #e2e8f0;
-    border-radius: 12px;
-    padding: 12px 16px;
-    margin-bottom: 16px;
-    min-height: 64px;
-    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
-    box-sizing: border-box;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    flex-wrap: wrap !important;
+    gap: 12px !important;
+    background: #ffffff !important;
+    border: 1px solid #e2e8f0 !important;
+    border-radius: 12px !important;
+    padding: 12px 16px !important;
+    margin: 0 !important;
+    min-height: 64px !important;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04) !important;
+    box-sizing: border-box !important;
 }
 
 .clientes-toolbar-left,
 .produtos-toolbar-left,
 .servicos-toolbar-left,
 .os-toolbar-left {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    flex-wrap: wrap;
+    display: flex !important;
+    align-items: center !important;
+    gap: 10px !important;
+    flex-wrap: wrap !important;
 }
 
 .os-toolbar-left {
-    flex: 1 1 320px;
+    flex: 1 1 320px !important;
 }
 
 /* Botão Primário Unificado (+ Cliente, + Novo Produto, + Adicionar Serviço, + Nova OS) */
@@ -85,30 +98,24 @@
     box-shadow: 0 3px 8px rgba(37, 99, 235, 0.3) !important;
 }
 
-.btn-novo-cliente-legacy:active,
-.btn-novo-produto-hero:active,
-.btn-novo-servico-hero:active,
-.btn-nova-os-hero:active {
-    transform: translateY(1px);
-}
-
 /* Campo de Pesquisa Unificado */
 .clientes-search-box,
 .produtos-search-box,
 .servicos-search-box,
 .os-search-box {
-    position: relative;
-    display: flex;
-    align-items: center;
-    flex: 1 1 260px;
-    min-width: 220px;
+    position: relative !important;
+    display: flex !important;
+    align-items: center !important;
+    flex: 1 1 260px !important;
+    min-width: 220px !important;
     height: 38px !important;
     background: #f8fafc !important;
     border: 1px solid #cbd5e1 !important;
     border-radius: 8px !important;
     padding: 0 12px !important;
-    gap: 8px;
-    transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+    gap: 8px !important;
+    box-sizing: border-box !important;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease !important;
 }
 
 .clientes-search-box:focus-within,
@@ -124,14 +131,15 @@
 .produtos-search-box input,
 .servicos-search-box input,
 .os-search-box input {
-    width: 100%;
-    height: 100%;
+    width: 100% !important;
+    height: 100% !important;
     border: none !important;
     background: transparent !important;
     font-size: 13.5px !important;
     color: #0f172a !important;
     outline: none !important;
     padding: 0 !important;
+    margin: 0 !important;
     box-shadow: none !important;
 }
 
@@ -139,14 +147,14 @@
 .produtos-search-box i.ph-magnifying-glass,
 .servicos-search-box i.ph-magnifying-glass,
 .os-search-box i.ph-magnifying-glass {
-    color: #64748b;
-    font-size: 16px;
-    flex-shrink: 0;
+    color: #64748b !important;
+    font-size: 16px !important;
+    flex-shrink: 0 !important;
     position: static !important;
     transform: none !important;
 }
 
-/* Botões secundários da Toolbar (Recarregar, Filtros, Select) na mesma altura 38px */
+/* Controles secundários da Toolbar na mesma altura exata de 38px */
 .clientes-toolbar-card .btn-secondary,
 .produtos-toolbar-card .btn-secondary,
 .servicos-toolbar-card .btn-secondary,
@@ -158,7 +166,7 @@
     min-height: 38px !important;
     border-radius: 8px !important;
     font-size: 13px !important;
-    box-sizing: border-box;
+    box-sizing: border-box !important;
 }
 
 /* 3. Card da Tabela Unificado */
@@ -172,32 +180,35 @@
     overflow: hidden !important;
     box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05) !important;
     width: 100% !important;
-    box-sizing: border-box;
+    margin: 0 !important;
+    box-sizing: border-box !important;
 }
 
 .clientes-table-card .table-responsive,
 .produtos-table-card .table-responsive,
 .servicos-table-card .table-responsive,
 .os-table-card .table-responsive {
-    width: 100%;
-    overflow-x: auto;
-    margin: 0;
-    padding: 0;
+    width: 100% !important;
+    overflow-x: auto !important;
+    margin: 0 !important;
+    padding: 0 !important;
 }
 
-/* 4. Tabela Padrão ERP (.erp-modern-table) */
+/* 4. Tabela Padrão ERP — Seletores com ID vencem 100% das regras antigas */
+#tabela-clientes,
+#table-estoque-geral,
+#tabela-servicos-grid,
+#tabela-os-grid,
 .erp-modern-table {
     width: 100% !important;
     border-collapse: collapse !important;
-    table-layout: auto;
     margin: 0 !important;
 }
 
-.erp-modern-table thead tr {
-    background: #f8fafc !important;
-    border-bottom: 1px solid #e2e8f0 !important;
-}
-
+#tabela-clientes thead th,
+#table-estoque-geral thead th,
+#tabela-servicos-grid thead th,
+#tabela-os-grid thead th,
 .erp-modern-table thead th {
     height: 44px !important;
     padding: 10px 16px !important;
@@ -210,50 +221,106 @@
     vertical-align: middle !important;
     background: #f8fafc !important;
     border-bottom: 1px solid #e2e8f0 !important;
+    box-sizing: border-box !important;
 }
 
+/* Alinhamento horizontal IDÊNTICO da 1ª coluna (CÓD. / N° OS) em todas as abas */
+#tabela-clientes thead th:first-child,
+#tabela-clientes tbody td:first-child,
+#table-estoque-geral thead th:first-child,
+#table-estoque-geral tbody td:first-child,
+#tabela-servicos-grid thead th:first-child,
+#tabela-servicos-grid tbody td:first-child,
+#tabela-os-grid thead th:first-child,
+#tabela-os-grid tbody td:first-child {
+    width: 88px !important;
+    min-width: 88px !important;
+    max-width: 88px !important;
+    padding-left: 16px !important;
+    padding-right: 12px !important;
+    text-align: center !important;
+}
+
+/* Alinhamento consistente da última coluna (AÇÕES) */
+#tabela-clientes thead th:last-child,
+#tabela-clientes tbody td:last-child,
+#table-estoque-geral thead th:last-child,
+#table-estoque-geral tbody td:last-child,
+#tabela-servicos-grid thead th:last-child,
+#tabela-servicos-grid tbody td:last-child,
+#tabela-os-grid thead th:last-child,
+#tabela-os-grid tbody td:last-child {
+    padding-right: 16px !important;
+    text-align: right !important;
+    white-space: nowrap !important;
+}
+
+#tabela-clientes tbody tr,
+#table-estoque-geral tbody tr,
+#tabela-servicos-grid tbody tr,
+#tabela-os-grid tbody tr,
 .erp-modern-table tbody tr {
     border-bottom: 1px solid #f1f5f9 !important;
     transition: background-color 0.12s ease !important;
     background: #ffffff;
 }
 
+#tabela-clientes tbody tr:last-child,
+#table-estoque-geral tbody tr:last-child,
+#tabela-servicos-grid tbody tr:last-child,
+#tabela-os-grid tbody tr:last-child,
 .erp-modern-table tbody tr:last-child {
     border-bottom: none !important;
 }
 
+#tabela-clientes tbody tr:hover,
+#table-estoque-geral tbody tr:hover,
+#tabela-servicos-grid tbody tr:hover,
+#tabela-os-grid tbody tr:hover,
 .erp-modern-table tbody tr:hover {
     background: #f8fafc !important;
 }
 
+/* Mesma altura e densidade em TODAS as células */
+#tabela-clientes tbody td,
+#table-estoque-geral tbody td,
+#tabela-servicos-grid tbody td,
+#tabela-os-grid tbody td,
 .erp-modern-table tbody td {
-    padding: 11px 16px !important;
-    min-height: 54px;
-    height: 54px;
+    padding: 10px 16px !important;
+    height: 54px !important;
     font-size: 13.5px !important;
     color: #1e293b !important;
     vertical-align: middle !important;
-    line-height: 1.35;
+    line-height: 1.35 !important;
+    box-sizing: border-box !important;
 }
 
-/* Tipografia do título principal da linha (Nome do Cliente / Produto / Serviço / OS) */
-.erp-modern-table .servico-nome-titulo,
-.erp-modern-table .os-cliente-nome-single,
-.erp-modern-table .produto-nome-principal,
-.erp-modern-table .prod-nome {
+/* Tipografia unificada do texto principal da linha */
+#tabela-clientes .servico-nome-titulo,
+#tabela-servicos-grid .servico-nome-titulo,
+#tabela-os-grid .os-cliente-nome-single,
+#table-estoque-geral .prod-nome,
+#table-estoque-geral .produto-nome-principal,
+#table-estoque-geral td:nth-child(2) strong,
+#table-estoque-geral td:nth-child(2) .product-name {
     font-size: 13.5px !important;
     font-weight: 700 !important;
     color: #0f172a !important;
-    letter-spacing: -0.01em;
+    letter-spacing: -0.01em !important;
 }
 
 /* Badge de Código Unificado (Clientes, Produtos, Serviços e OS) */
+#tabela-clientes .badge-codigo,
+#table-estoque-geral .badge-codigo,
+#tabela-servicos-grid .badge-codigo,
+#tabela-os-grid .badge-codigo-os,
 .erp-modern-table .badge-codigo,
 .erp-modern-table .badge-codigo-os {
     display: inline-flex !important;
     align-items: center !important;
     justify-content: center !important;
-    min-width: 52px !important;
+    min-width: 54px !important;
     height: 28px !important;
     padding: 0 8px !important;
     background: #f8fafc !important;
@@ -264,9 +331,10 @@
     color: #334155 !important;
     font-variant-numeric: tabular-nums !important;
     white-space: nowrap !important;
+    margin: 0 !important;
 }
 
-/* Corrige quebra de linha no badge de estoque ("0 un ZERADO") */
+/* Impede quebra de linha em badges de estoque / placa / status */
 .erp-modern-table .stock-pill,
 .erp-modern-table .badge-estoque,
 .erp-modern-table .status-badge,
@@ -275,10 +343,10 @@
     white-space: nowrap !important;
     display: inline-flex !important;
     align-items: center !important;
-    gap: 5px;
+    gap: 5px !important;
 }
 
-/* 5. Botões de Ação Unificados (32x32, mesmo espaçamento e destaque no Editar) */
+/* 5. Botões de Ação Unificados (32x32, gap 6px, Editar em destaque Teal) */
 .erp-modern-table .actions-wrapper {
     display: inline-flex !important;
     align-items: center !important;
@@ -310,7 +378,6 @@
     color: #0f172a !important;
 }
 
-/* Botão Editar padronizado em destaque (Teal) em TODAS as abas, inclusive OS */
 .erp-modern-table .action-btn.btn-action-edit {
     background: #0d9488 !important;
     border-color: #0d9488 !important;
@@ -323,7 +390,6 @@
     color: #ffffff !important;
 }
 
-/* Hover temático para Excluir, WhatsApp e Imprimir */
 .erp-modern-table .action-btn.btn-action-del:hover {
     background: #fef2f2 !important;
     border-color: #fecaca !important;
@@ -357,7 +423,7 @@
     background: #ffffff !important;
     border-top: 1px solid #e2e8f0 !important;
     margin: 0 !important;
-    box-sizing: border-box;
+    box-sizing: border-box !important;
 }
 
 .clientes-pagination-bar .pagination-info,
@@ -380,8 +446,8 @@
     font-size: 13px !important;
     font-weight: 600 !important;
     color: #334155 !important;
-    min-width: 92px;
-    text-align: center;
+    min-width: 92px !important;
+    text-align: center !important;
 }
 
 .clientes-pagination-bar .btn-sm,
