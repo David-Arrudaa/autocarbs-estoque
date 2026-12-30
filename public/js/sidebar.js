@@ -156,8 +156,16 @@ const Sidebar = {
                     id: 'tab-btn-saidas',
                     titulo: 'Curva ABC (Giro)',
                     subtitulo: 'Classificação estratégica de giro, relevância financeira e controle de ruptura',
-                    moduloBreadcrumb: 'RELATÓRIOS',
+                    moduloBreadcrumb: 'RELATÓRIOS · ESTOQUE',
                     submoduloBreadcrumb: 'CURVA ABC',
+                    mostrarBotaoCadastrar: false
+                },
+                financeiro: {
+                    id: 'tab-btn-financeiro',
+                    titulo: 'Relatório Financeiro',
+                    subtitulo: 'Acompanhamento de receitas, faturamento e indicadores financeiros da oficina',
+                    moduloBreadcrumb: 'RELATÓRIOS',
+                    submoduloBreadcrumb: 'FINANCEIRO',
                     mostrarBotaoCadastrar: false
                 }
             }
@@ -226,7 +234,7 @@ const Sidebar = {
         // Recuperar e aplicar aba ativa salva para evitar qualquer salto de tela no refresh (F5)
         try {
             const hash = window.location.hash ? window.location.hash.replace('#', '') : '';
-            const abasValidas = ['dashboard', 'clientes', 'produtos', 'reposicao', 'servicos', 'os', 'agenda', 'patio', 'cotacao', 'relatorios', 'saidas', 'usuarios'];
+            const abasValidas = ['dashboard', 'clientes', 'produtos', 'reposicao', 'servicos', 'os', 'agenda', 'patio', 'cotacao', 'relatorios', 'saidas', 'financeiro', 'usuarios'];
             const abaSalva = (hash && abasValidas.includes(hash))
                 ? hash
                 : localStorage.getItem('autocar_active_tab');
@@ -340,7 +348,7 @@ const Sidebar = {
      */
     onModuloRelatoriosClick() {
         if (this.collapsed) {
-            const abaRel = ['relatorios', 'reposicao', 'saidas'].includes(this.abaAtiva)
+            const abaRel = ['relatorios', 'reposicao', 'saidas', 'financeiro'].includes(this.abaAtiva)
                 ? this.abaAtiva
                 : 'relatorios';
             if (window.Estoque) Estoque.alternarAba(abaRel);
@@ -348,6 +356,11 @@ const Sidebar = {
         } else {
             this.toggleGrupo('relatorios');
         }
+    },
+
+    toggleSubgrupo(subgrupoId) {
+        const el = document.getElementById(`subgroup-${subgrupoId}`);
+        if (el) el.classList.toggle('open');
     },
 
     // ==========================================
@@ -468,6 +481,12 @@ const Sidebar = {
                 elGrupo.classList.remove('open');
             }
         });
+
+        // Mantém subpasta Relatórios > Estoque aberta quando uma de suas abas estiver ativa
+        const subEst = document.getElementById('subgroup-rel-estoque');
+        if (subEst && ['relatorios', 'reposicao', 'saidas'].includes(aba)) {
+            subEst.classList.add('open');
+        }
 
         // Atualiza destaque no botão da aba clicada
         document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));

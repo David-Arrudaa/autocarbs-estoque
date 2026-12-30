@@ -315,18 +315,37 @@
                         <!-- SUBMÓDULOS DE RELATÓRIOS -->
                         <div class="sidebar-submodules" id="submodules-relatorios">
                             <div class="submodules-flyout-header">RELATÓRIOS</div>
-                            <button class="tab-btn sub-tab-btn" id="tab-btn-relatorios" onclick="Estoque.alternarAba('relatorios')">
-                                <i class="ph ph-chart-pie-slice"></i>
-                                <span>Relatório de Estoque</span>
-                            </button>
-                            <button class="tab-btn sub-tab-btn" id="tab-btn-reposicao" onclick="Estoque.alternarAba('reposicao')">
-                                <i class="ph ph-warning-circle"></i>
-                                <span>Reposição</span>
-                                <span class="tab-badge" id="badge-count-reposicao" style="display:none;">0</span>
-                            </button>
-                            <button class="tab-btn sub-tab-btn" id="tab-btn-saidas" onclick="Estoque.alternarAba('saidas')">
-                                <i class="ph ph-chart-bar"></i>
-                                <span>Curva ABC (Giro)</span>
+
+                            <!-- Subpasta: Estoque -->
+                            <div class="sidebar-subgroup open" id="subgroup-rel-estoque">
+                                <button type="button" class="sidebar-subgroup-btn" onclick="Sidebar.toggleSubgrupo('rel-estoque')">
+                                    <span class="subgroup-btn-left">
+                                        <i class="ph ph-package"></i>
+                                        <span>Estoque</span>
+                                    </span>
+                                    <i class="ph ph-caret-down subgroup-caret"></i>
+                                </button>
+                                <div class="sidebar-subgroup-items">
+                                    <button class="tab-btn sub-tab-btn" id="tab-btn-relatorios" onclick="Estoque.alternarAba('relatorios')">
+                                        <i class="ph ph-chart-pie-slice"></i>
+                                        <span>Relatório de Estoque</span>
+                                    </button>
+                                    <button class="tab-btn sub-tab-btn" id="tab-btn-reposicao" onclick="Estoque.alternarAba('reposicao')">
+                                        <i class="ph ph-warning-circle"></i>
+                                        <span>Reposição</span>
+                                        <span class="tab-badge" id="badge-count-reposicao" style="display:none;">0</span>
+                                    </button>
+                                    <button class="tab-btn sub-tab-btn" id="tab-btn-saidas" onclick="Estoque.alternarAba('saidas')">
+                                        <i class="ph ph-chart-bar"></i>
+                                        <span>Curva ABC (Giro)</span>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Subpasta: Financeiro -->
+                            <button class="tab-btn sub-tab-btn" id="tab-btn-financeiro" onclick="Estoque.alternarAba('financeiro')">
+                                <i class="ph ph-currency-circle-dollar"></i>
+                                <span>Financeiro</span>
                             </button>
                         </div>
                     </div>
@@ -586,6 +605,9 @@
                 <div class="tab-pane hidden" id="tab-pane-relatorios" data-module="relatorios">
                     <!-- Injetado dinamicamente via ViewLoader (modules/relatorios/relatorios.view.html) -->
                 </div>
+
+                <!-- 7.1 ABA RELATÓRIO FINANCEIRO (Pronta para futuras implementações) -->
+                <div class="tab-pane hidden" id="tab-pane-financeiro"></div>
 
                 <!-- 8. ABA GESTÃO DE EQUIPE & ACESSOS (Módulo Modular RBAC) -->
                 <div class="tab-pane hidden" id="tab-pane-usuarios" data-module="equipe">
