@@ -590,8 +590,17 @@
                     <!-- Injetado dinamicamente via ViewLoader (modules/os/os.view.html) -->
                 </div>
 
-                <!-- 5.1 ABA AGENDA (Pronta para futuras implementações) -->
-                <div class="tab-pane hidden" id="tab-pane-agenda"></div>
+                <!-- 5.1 ABA AGENDA (NexTime embutido e protegido pelo login do ERP) -->
+                <div class="tab-pane hidden" id="tab-pane-agenda">
+                    <div class="agenda-embed-shell">
+                        <iframe
+                            id="iframe-agenda-nextime"
+                            class="agenda-embed-frame"
+                            title="Agenda AutoCar BS (NexTime)"
+                            loading="lazy"
+                        ></iframe>
+                    </div>
+                </div>
 
                 <!-- 5.2 ABA PÁTIO (Pronta para futuras implementações) -->
                 <div class="tab-pane hidden" id="tab-pane-patio"></div>

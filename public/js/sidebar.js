@@ -547,6 +547,11 @@ const Sidebar = {
             }
             if (aba === 'dashboard' && window.Dashboard && typeof Dashboard.carregar === 'function') {
                 Dashboard.carregar();
+            } else if (aba === 'agenda') {
+                const iframeAgenda = document.getElementById('iframe-agenda-nextime');
+                if (iframeAgenda && !iframeAgenda.getAttribute('src')) {
+                    iframeAgenda.setAttribute('src', '/agenda-app/');
+                }
             } else if (aba === 'clientes' && window.Clientes) {
                 if (typeof Clientes.aoClicarMenu === 'function') {
                     Clientes.aoClicarMenu();

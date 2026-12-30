@@ -15,7 +15,7 @@ const esbuild = require('esbuild');
 const ROOT = path.resolve(__dirname, '..');
 const PUBLIC_DIR = path.join(ROOT, 'public');
 const DIST_DIR = path.join(PUBLIC_DIR, 'dist');
-const IGNORE_DIRS = new Set(['dist', 'assets', 'node_modules']);
+const IGNORE_DIRS = new Set(['dist', 'assets', 'agenda-app', 'node_modules']);
 
 function coletarAssets(dir, acc = []) {
     if (!fs.existsSync(dir)) return acc;
