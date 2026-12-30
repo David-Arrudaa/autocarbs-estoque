@@ -2068,6 +2068,9 @@ const Estoque = {
             UI.toast('Entrada registrada com sucesso!', 'success');
             this.fecharModal('modal-entrada');
             await this.carregarTudo();
+            if (window.Dashboard && typeof Dashboard.carregar === 'function') {
+                Dashboard.carregar(true);
+            }
             if (this.filtroStatusGeral && this.filtroStatusGeral !== 'todos') {
                 const restamNeg = (this.listaStats.negativos || []).length;
                 if (this.filtroStatusGeral === 'negativos' && restamNeg === 0) {
@@ -2122,6 +2125,9 @@ const Estoque = {
             UI.toast('Saída realizada com sucesso!', 'success');
             this.fecharModal('modal-saida');
             await this.carregarTudo();
+            if (window.Dashboard && typeof Dashboard.carregar === 'function') {
+                Dashboard.carregar(true);
+            }
             if (this.filtroStatusGeral && this.filtroStatusGeral !== 'todos') {
                 this.aplicarFiltroStatusGeral();
             }

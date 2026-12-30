@@ -121,6 +121,9 @@ document.addEventListener('DOMContentLoaded', async () => {
                 if (ac) ac.style.opacity = '1';
             }
             await Estoque.carregarTudo();
+            if (window.Dashboard && typeof Dashboard.carregar === 'function') {
+                Dashboard.carregar();
+            }
             return;
         }
     } catch {

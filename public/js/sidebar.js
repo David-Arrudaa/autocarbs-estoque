@@ -496,7 +496,9 @@ const Sidebar = {
             if (paneAtivo.dataset.module && window.ViewLoader) {
                 await ViewLoader.loadView(paneAtivo.dataset.module, paneAtivo.id);
             }
-            if (aba === 'clientes' && window.Clientes) {
+            if (aba === 'dashboard' && window.Dashboard && typeof Dashboard.carregar === 'function') {
+                Dashboard.carregar();
+            } else if (aba === 'clientes' && window.Clientes) {
                 if (typeof Clientes.aoClicarMenu === 'function') {
                     Clientes.aoClicarMenu();
                 } else if (typeof Clientes.iniciar === 'function') {

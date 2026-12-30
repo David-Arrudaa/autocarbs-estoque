@@ -785,3 +785,357 @@ body,
         grid-template-columns: 1fr !important;
     }
 }
+
+
+/* =========================================================
+   DASHBOARD EXECUTIVO — INDICADORES REAIS AUTOCAR BS
+   ========================================================= */
+.autocar-hub-banner {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    flex-wrap: wrap !important;
+    gap: 14px !important;
+}
+
+.autocar-hub-banner-meta {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.dash-updated-pill {
+    font-size: 0.76rem;
+    color: rgba(255, 255, 255, 0.72);
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    padding: 5px 10px;
+    border-radius: 999px;
+}
+
+.dash-refresh-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 32px;
+    padding: 0 12px;
+    border-radius: 8px;
+    border: 1px solid rgba(202, 161, 81, 0.45);
+    background: rgba(202, 161, 81, 0.14);
+    color: #F6F6F6;
+    font-size: 0.78rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+}
+
+.dash-refresh-btn:hover {
+    background: rgba(202, 161, 81, 0.28);
+}
+
+.dash-kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+}
+
+.dash-kpi-card {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+    padding: 16px 18px;
+    background: #FFFFFF;
+    border: 1px solid #E5E7EB;
+    border-radius: 12px;
+    text-align: left;
+    cursor: pointer;
+    transition: border-color 0.15s ease, transform 0.12s ease, box-shadow 0.15s ease;
+}
+
+.dash-kpi-card:hover {
+    border-color: #10181E;
+    box-shadow: 0 4px 12px rgba(16, 24, 30, 0.07);
+    transform: translateY(-1px);
+}
+
+.dash-kpi-card.is-alert {
+    background: #FDF2F2;
+    border-color: #EBC3C5;
+}
+
+.dash-kpi-top {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.dash-kpi-label {
+    font-size: 0.76rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: #64748B;
+}
+
+.dash-kpi-icon {
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+    background: #F6F6F6;
+    color: #10181E;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1rem;
+}
+
+.dash-kpi-icon.is-gold {
+    background: #FBF6EA;
+    color: #8A6518;
+}
+
+.dash-kpi-icon.is-danger {
+    background: #FDF2F2;
+    color: #93272C;
+}
+
+.dash-kpi-value {
+    font-size: 1.55rem;
+    font-weight: 800;
+    color: #10181E;
+    line-height: 1.15;
+    font-variant-numeric: tabular-nums;
+}
+
+.dash-kpi-card.is-alert .dash-kpi-value {
+    color: #93272C;
+}
+
+.dash-kpi-sub {
+    font-size: 0.76rem;
+    color: #64748B;
+    font-weight: 500;
+}
+
+.dash-panels-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+}
+
+.dash-panel-card {
+    background: #FFFFFF;
+    border: 1px solid #E5E7EB;
+    border-radius: 12px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+}
+
+.dash-panel-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 13px 16px;
+    background: #FAFAFA;
+    border-bottom: 1px solid #E5E7EB;
+}
+
+.dash-panel-header h3 {
+    margin: 0;
+    font-size: 0.88rem;
+    font-weight: 700;
+    color: #10181E;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+}
+
+.dash-panel-header h3 i {
+    color: #93272C;
+}
+
+.dash-panel-link {
+    background: none;
+    border: none;
+    color: #93272C;
+    font-size: 0.78rem;
+    font-weight: 700;
+    cursor: pointer;
+    padding: 0;
+}
+
+.dash-panel-link:hover {
+    text-decoration: underline;
+}
+
+.dash-list {
+    display: flex;
+    flex-direction: column;
+}
+
+.dash-list-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 11px 16px;
+    border: none;
+    border-bottom: 1px solid #F1F5F9;
+    background: #FFFFFF;
+    width: 100%;
+    text-align: left;
+    cursor: pointer;
+    transition: background-color 0.12s ease;
+}
+
+.dash-list-item:last-child {
+    border-bottom: none;
+}
+
+.dash-list-item:hover:not(.is-static) {
+    background: #F8FAFC;
+}
+
+.dash-list-item.is-static {
+    cursor: default;
+}
+
+.dash-list-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+}
+
+.dash-os-num {
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: #10181E;
+    background: #F6F6F6;
+    border: 1px solid #D9DDE3;
+    border-radius: 6px;
+    padding: 3px 7px;
+    flex-shrink: 0;
+    font-variant-numeric: tabular-nums;
+}
+
+.dash-list-texts {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.dash-list-texts strong {
+    font-size: 0.83rem;
+    font-weight: 600;
+    color: #10181E;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.dash-list-texts span {
+    font-size: 0.74rem;
+    color: #64748B;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.dash-list-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+}
+
+.dash-money {
+    font-size: 0.83rem;
+    font-weight: 700;
+    color: #10181E;
+    font-variant-numeric: tabular-nums;
+}
+
+.dash-st-pill {
+    font-size: 0.68rem;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 999px;
+    white-space: nowrap;
+}
+
+.dash-st-pill.st-orcamento { background: #FBF6EA; color: #8A6518; }
+.dash-st-pill.st-aberto,
+.dash-st-pill.st-andamento { background: #EEF2FF; color: #3730A3; }
+.dash-st-pill.st-aguardando { background: #FEF3C7; color: #92400E; }
+.dash-st-pill.st-finalizado { background: #ECFDF5; color: #15803D; }
+.dash-st-pill.st-cancelado { background: #F1F5F9; color: #64748B; }
+
+.dash-stock-badge {
+    font-size: 0.72rem;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 6px;
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+
+.dash-stock-badge.is-neg { background: #93272C; color: #FFFFFF; }
+.dash-stock-badge.is-zero { background: #FDF2F2; color: #93272C; border: 1px solid #EBC3C5; }
+.dash-stock-badge.is-low { background: #FFFBEB; color: #9A6B16; border: 1px solid #FDE68A; }
+
+.dash-quick-entry {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    height: 28px;
+    padding: 0 10px;
+    border-radius: 6px;
+    border: 1px solid #D9DDE3;
+    background: #FFFFFF;
+    color: #10181E;
+    font-size: 0.74rem;
+    font-weight: 600;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: all 0.14s ease;
+}
+
+.dash-quick-entry:hover {
+    background: #ECFDF5;
+    border-color: #86EFAC;
+    color: #15803D;
+}
+
+.dash-empty {
+    padding: 20px 16px;
+    text-align: center;
+    font-size: 0.82rem;
+    color: #64748B;
+}
+
+@media (max-width: 1100px) {
+    .dash-kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .dash-panels-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 640px) {
+    .dash-kpi-grid {
+        grid-template-columns: 1fr;
+        gap: 10px;
+    }
+    .dash-kpi-card {
+        padding: 13px 14px;
+    }
+    .dash-list-item {
+        padding: 10px 12px;
+    }
+}
