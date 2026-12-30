@@ -1,0 +1,201 @@
+/**
+ * =========================================================================
+ * AUTOCAR BS - IDENTIDADE VISUAL OFICIAL DO ERP (brand-theme.css)
+ * =========================================================================
+ * Aplica a paleta oficial do Manual da Marca com leveza editorial:
+ * - Quase Branco  (#F6F6F6) 50% — Base e respiro
+ * - Preto Asfalto (#10181E) 25% — Sidebar, tipografia e botões estruturais
+ * - Bordô Fechado (#93272C) 10% — Acento de hierarquia, ativo, foco e status
+ * - Areia         (#CAA151)  5% — Micro-detalhes de cerimônia (badge/cargo)
+ */
+
+body,
+.main-content,
+.content-area {
+    background-color: var(--brand-quase-branco) !important;
+    color: var(--brand-asfalto);
+}
+
+/* 1. TOPBAR CLARA E LEVE (remove o bloco escuro pesado do topo) */
+.top-header {
+    background: #FFFFFF !important;
+    border-bottom: 1px solid #E5E5E3 !important;
+    box-shadow: 0 1px 2px rgba(16, 24, 30, 0.03) !important;
+}
+
+.page-title {
+    color: var(--brand-asfalto) !important;
+    font-weight: 700 !important;
+    font-size: 1.18rem !important;
+    letter-spacing: -0.02em !important;
+}
+
+.breadcrumb-module {
+    color: #7A828A !important;
+    font-weight: 600 !important;
+}
+
+.breadcrumb-separator {
+    color: #B5BBC0 !important;
+}
+
+.breadcrumb-submodule {
+    color: var(--brand-bordo) !important;
+    font-weight: 700 !important;
+}
+
+.sidebar-toggle-btn {
+    color: var(--brand-asfalto) !important;
+    border-color: #E5E5E3 !important;
+    background: #FFFFFF !important;
+}
+
+.sidebar-toggle-btn:hover {
+    background: #F6F6F6 !important;
+    border-color: #C8C8C4 !important;
+    color: var(--brand-bordo) !important;
+}
+
+/* 2. SIDEBAR EM PRETO ASFALTO (#10181E) — 25% DA MARCA */
+.sidebar,
+#app-sidebar {
+    background: var(--brand-asfalto) !important;
+    border-right: 1px solid rgba(255, 255, 255, 0.06) !important;
+}
+
+.sidebar-footer {
+    background: #0B1115 !important;
+    border-top: 1px solid rgba(255, 255, 255, 0.07) !important;
+}
+
+/* Logo na Sidebar: AUTOCAR branco + BS em Areia (#CAA151) */
+.sidebar-brand .brand {
+    color: #F6F6F6 !important;
+    letter-spacing: 0.02em !important;
+}
+
+.sidebar-brand .brand span {
+    color: var(--brand-areia) !important;
+}
+
+.sidebar-brand .module-badge {
+    background: var(--brand-areia-bg) !important;
+    color: var(--brand-areia) !important;
+    border: 1px solid var(--brand-areia-border) !important;
+    letter-spacing: 0.08em !important;
+}
+
+/* Itens de menu na Sidebar */
+.sidebar .module-standalone-btn,
+.sidebar .module-group-header,
+.sidebar .sub-tab-btn {
+    color: #B9C0C7 !important;
+    font-weight: 500 !important;
+}
+
+.sidebar .module-standalone-btn i,
+.sidebar .module-group-header i,
+.sidebar .sub-tab-btn i {
+    color: #7E8891 !important;
+}
+
+.sidebar .module-standalone-btn:hover,
+.sidebar .module-group-header:hover,
+.sidebar .sub-tab-btn:hover {
+    background: rgba(255, 255, 255, 0.05) !important;
+    color: #F6F6F6 !important;
+}
+
+.sidebar .module-standalone-btn:hover i,
+.sidebar .module-group-header:hover i,
+.sidebar .sub-tab-btn:hover i {
+    color: var(--brand-areia) !important;
+}
+
+/* Item Ativo: Bordô Fechado como marcador hierárquico + ícone Areia */
+.sidebar .tab-btn.active,
+.sidebar .sub-tab-btn.active,
+.sidebar .module-standalone-btn.active,
+.sidebar-module-group.is-active-module > .module-group-header {
+    background: rgba(147, 39, 44, 0.18) !important;
+    color: #FFFFFF !important;
+    font-weight: 600 !important;
+    border: 1px solid rgba(147, 39, 44, 0.36) !important;
+    border-left: 3px solid var(--brand-bordo) !important;
+    box-shadow: none !important;
+}
+
+.sidebar .tab-btn.active i,
+.sidebar .sub-tab-btn.active i,
+.sidebar .module-standalone-btn.active i,
+.sidebar-module-group.open .group-caret {
+    color: var(--brand-areia) !important;
+}
+
+/* Cargo do usuário no rodapé da Sidebar em Areia (5% detalhe de cerimônia) */
+#user-display-role {
+    color: var(--brand-areia) !important;
+    font-weight: 600 !important;
+}
+
+/* 3. REFINAMENTO LEVE DE CHIPS E BOTÕES GLOBAIS */
+.filter-chips {
+    background: #F6F6F6 !important;
+    border: 1px solid #E5E5E3 !important;
+    padding: 3px !important;
+    border-radius: 8px !important;
+}
+
+.filter-chips .chip-pill {
+    color: #5A626A !important;
+    font-weight: 500 !important;
+    border-radius: 6px !important;
+}
+
+.filter-chips .chip-pill.active {
+    background: #FFFFFF !important;
+    color: var(--brand-asfalto) !important;
+    font-weight: 600 !important;
+    box-shadow: 0 1px 2px rgba(16, 24, 30, 0.08) !important;
+}
+
+.filter-chips .chip-pill.active .chip-count {
+    background: var(--brand-bordo-bg) !important;
+    color: var(--brand-bordo) !important;
+}
+
+/* Badges de status suaves (menos saturadas, mais leves para leitura) */
+.stock-pill.pill-ok {
+    background: #F2FAF6 !important;
+    color: #1F7A4D !important;
+    border: 1px solid #C6EBD8 !important;
+}
+
+.stock-pill.pill-zero {
+    background: #FDF4F4 !important;
+    color: var(--brand-bordo) !important;
+    border: 1px solid #F2C9CB !important;
+}
+
+.stock-pill.pill-low {
+    background: #FDF9EE !important;
+    color: #9A6B16 !important;
+    border: 1px solid #EFE0B8 !important;
+}
+
+/* Barra de carregamento superior em Bordô Fechado */
+#load-bar {
+    background: linear-gradient(90deg, var(--brand-bordo), var(--brand-areia)) !important;
+}
+
+/* Botões primários em formulários e modais */
+.btn-primary {
+    background: var(--brand-asfalto) !important;
+    border-color: var(--brand-asfalto) !important;
+    color: #FFFFFF !important;
+}
+
+.btn-primary:hover {
+    background: var(--brand-bordo) !important;
+    border-color: var(--brand-bordo) !important;
+}

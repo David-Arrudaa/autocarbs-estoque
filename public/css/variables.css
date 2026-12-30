@@ -1,98 +1,113 @@
 /**
  * =========================================================
  * AUTOCAR BS - ERP OFICINA
- * Sistema de Design: Tokens, Cores e Variáveis Globais
- * Tema: Platina Ardósia ERP — Claro com Profundidade v90.0
+ * Sistema de Design: Tokens Oficiais da Marca AutoCar BS
  * =========================================================
- * IMPORTANTE: Este arquivo contém APENAS tokens de design
- * (variáveis CSS em :root). Regras de componentes devem
- * estar em style.css, cotacao.css etc.
+ * Paleta oficial do Manual da Marca:
+ * - Quase Branco  (#F6F6F6) — 50% Base • Respiro • Disciplina
+ * - Preto Asfalto (#10181E) — 25% Estrutura • Tipografia • Contraste
+ * - Bordô Fechado (#93272C) — 10% Hierarquia • Marcador • Status
+ * - Areia         (#CAA151) —  5% Ritual • Detalhe • Cerimônia
  * =========================================================
  */
 
 :root {
     /* =========================================================
-       SUPERFÍCIES E FUNDOS ENTERPRISE (SÓBRIOS & PROFISSIONAIS)
+       TOKENS OFICIAIS DA MARCA AUTOCAR BS
        ========================================================= */
-    --bg-body: #EEF2F6;                   /* Fundo neutro com contraste nítido contra cards brancos */
-    --bg-card: #FFFFFF;                   /* Cards brancos puros com separação nítida */
-    --bg-sidebar: #0F172A;                /* Fundo azul ardósia profundo (Slate 900 / Navy do login) */
-    --bg-sidebar-footer: #080D1A;         /* Rodapé escuro sutil (Slate 950) */
-    --bg-header: #0F172A;                 /* Topbar dark navy corporativo integrado */
-    --bg-input: #FFFFFF;                  /* Fundo branco de caixas de entrada de texto */
-    --bg-surface-elevated: #FFFFFF;       /* Modais e painéis elevados */
-    --bg-surface-active: #FFFFFF;         /* Superfície ativa limpa elevada (cards, abas) */
-    --bg-hover: #F1F5F9;                  /* Hover neutro suave */
-    --bg-table-th: #E2E8F0;              /* Cabeçalho de tabela nítido e estruturado */
-    --bg-table-hover: #F8FAFC;            /* Hover de linha suave */
+    --brand-quase-branco: #F6F6F6;
+    --brand-asfalto: #10181E;
+    --brand-asfalto-soft: #1B252E;
+    --brand-bordo: #93272C;
+    --brand-bordo-hover: #7A1F23;
+    --brand-bordo-bg: rgba(147, 39, 44, 0.08);
+    --brand-bordo-border: rgba(147, 39, 44, 0.24);
+    --brand-areia: #CAA151;
+    --brand-areia-bg: rgba(202, 161, 81, 0.14);
+    --brand-areia-border: rgba(202, 161, 81, 0.38);
 
     /* =========================================================
-       BORDAS CIRÚRGICAS DE 1PX (PADRÃO LINEAR / STRIPE)
+       SUPERFÍCIES E FUNDOS LEVES & EDITORIAL
        ========================================================= */
-    --border: #CBD5E1;                    /* Borda nítida e bem definida */
-    --border-hover: #94A3B8;              /* Foco interativo evidente */
-    --border-subtle: #E2E8F0;             /* Divisórias com boa visibilidade */
+    --bg-body: #F6F6F6;                   /* Quase Branco (50% base acolhedora) */
+    --bg-card: #FFFFFF;                   /* Cards brancos limpos */
+    --bg-sidebar: #10181E;                /* Preto Asfalto (25% estrutura) */
+    --bg-sidebar-footer: #0B1115;         /* Rodapé discreto da sidebar */
+    --bg-header: #FFFFFF;                 /* Topbar clara e leve */
+    --bg-input: #FFFFFF;
+    --bg-surface-elevated: #FFFFFF;
+    --bg-surface-active: #FFFFFF;
+    --bg-hover: #F6F6F6;
+    --bg-table-th: #FAFAFA;
+    --bg-table-hover: #FAFAFA;
+
+    /* =========================================================
+       BORDAS CIRÚRGICAS SUAVES
+       ========================================================= */
+    --border: #E5E5E3;
+    --border-hover: #C8C8C4;
+    --border-subtle: #EFEFED;
 
     /* =========================================================
        TIPOGRAFIA E TEXTOS
        ========================================================= */
-    --text-primary: #0F172A;              /* Preto-ardósia profundo */
-    --text-heading: #0F172A;              /* Títulos principais e marcas */
-    --text-secondary: #475569;            /* Rótulos e dados de apoio */
-    --text-muted: #94A3B8;                /* Textos suavizados e placeholders */
-    --text-inverse: #FFFFFF;              /* Texto branco para botões coloridos */
+    --text-primary: #10181E;              /* Preto Asfalto */
+    --text-heading: #10181E;
+    --text-secondary: #5A626A;
+    --text-muted: #8C939A;
+    --text-inverse: #FFFFFF;
 
     /* =========================================================
-       PALETA CORPORATIVA SÉRIA (BLUE SLATE ENTERPRISE)
+       ACENTOS DE MARCA
        ========================================================= */
-    --primary: #2563EB;                   /* Azul Corporativo Seguro (Stripe / Linear / SAP) */
-    --primary-hover: #1D4ED8;             /* Azul mais escuro no hover */
-    --primary-bg: #EFF6FF;                /* Fundo azul ultra-suave */
-    --primary-border: #BFDBFE;
+    --primary: #10181E;                   /* Estrutura primária: Preto Asfalto */
+    --primary-hover: #93272C;             /* Interação de destaque: Bordô Fechado */
+    --primary-bg: rgba(147, 39, 44, 0.08);
+    --primary-border: rgba(147, 39, 44, 0.25);
 
-    --carmim: #2563EB;                    /* Redirecionado para azul corporativo */
-    --carmim-bg: #EFF6FF;
-    --black-pantone: #0F172A;
+    --carmim: #93272C;
+    --carmim-bg: rgba(147, 39, 44, 0.08);
+    --black-pantone: #10181E;
 
-    --gold: #475569;                      /* Substituído por ardósia neutra elegante */
-    --gold-hover: #334155;
-    --gold-dark: #1E293B;
-    --gold-bg: #F1F5F9;
-    --gold-bg-hover: #E2E8F0;
-    --gold-border: #CBD5E1;
+    --gold: #CAA151;                      /* Areia oficial */
+    --gold-hover: #B88E3F;
+    --gold-dark: #8F6D2B;
+    --gold-bg: rgba(202, 161, 81, 0.14);
+    --gold-bg-hover: rgba(202, 161, 81, 0.22);
+    --gold-border: rgba(202, 161, 81, 0.38);
 
-    --accent: #2563EB;
+    --accent: #93272C;
 
     /* =========================================================
-       STATUS SEMÂNTICOS SÓBRIOS (PADRÃO B2B SAAS)
+       STATUS SEMÂNTICOS SÓBRIOS (BAIXA SATURAÇÃO)
        ========================================================= */
-    --success: #16A34A;
-    --success-hover: #15803D;
-    --success-bg: #F0FDF4;
-    --success-border: #BBF7D0;
+    --success: #1F7A4D;
+    --success-hover: #17613C;
+    --success-bg: #F2FAF6;
+    --success-border: #C6EBD8;
 
-    --danger: #DC2626;
-    --danger-hover: #B91C1C;
-    --danger-bg: #FEF2F2;
-    --danger-border: #FECACA;
+    --danger: #93272C;
+    --danger-hover: #7A1F23;
+    --danger-bg: #FDF4F4;
+    --danger-border: #F2C9CB;
 
-    --warning: #D97706;
-    --warning-hover: #B45309;
-    --warning-bg: #FFFBEB;
-    --warning-border: #FDE68A;
+    --warning: #9A6B16;
+    --warning-hover: #7C5510;
+    --warning-bg: #FDF9EE;
+    --warning-border: #EFE0B8;
 
-    --info: #0284C7;
-    --info-hover: #0369A1;
-    --info-bg: #F0F9FF;
-    --info-border: #BAE6FD;
+    --info: #334E68;
+    --info-hover: #243B53;
+    --info-bg: #F2F6FA;
+    --info-border: #D0DDE9;
 
     /* =========================================================
-       TIPOGRAFIA, BORDAS E SOMBRAS NEUTRAS (SEM BRILHO COLORIDO)
+       TIPOGRAFIA, BORDAS E SOMBRAS LEVES
        ========================================================= */
     --font-main: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif;
     --radius-sm: 6px;
     --radius-md: 8px;
     --radius-lg: 12px;
-    --shadow-card: 0 1px 3px 0 rgba(15, 23, 42, 0.05), 0 1px 2px -1px rgba(15, 23, 42, 0.05);
-    --shadow-elevated: 0 10px 15px -3px rgba(15, 23, 42, 0.08), 0 4px 6px -4px rgba(15, 23, 42, 0.04);
+    --shadow-card: 0 1px 2px rgba(16, 24, 30, 0.04);
+    --shadow-elevated: 0 8px 24px rgba(16, 24, 30, 0.08);
 }
