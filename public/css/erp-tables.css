@@ -233,12 +233,25 @@
 #tabela-servicos-grid tbody td:first-child,
 #tabela-os-grid thead th:first-child,
 #tabela-os-grid tbody td:first-child {
-    width: 88px !important;
-    min-width: 88px !important;
-    max-width: 88px !important;
-    padding-left: 16px !important;
-    padding-right: 12px !important;
+    width: 84px !important;
+    min-width: 84px !important;
+    max-width: 84px !important;
+    padding: 0 12px 0 16px !important;
     text-align: center !important;
+}
+
+/* A 2ª coluna (Nome / Produto / Serviço / Cliente) absorve o espaço restante,
+   impedindo que tabelas com menos colunas (ex: Serviços) estiquem a coluna CÓD. */
+#tabela-clientes thead th:nth-child(2),
+#tabela-clientes tbody td:nth-child(2),
+#table-estoque-geral thead th:nth-child(2),
+#table-estoque-geral tbody td:nth-child(2),
+#tabela-servicos-grid thead th:nth-child(2),
+#tabela-servicos-grid tbody td:nth-child(2),
+#tabela-os-grid thead th:nth-child(2),
+#tabela-os-grid tbody td:nth-child(2) {
+    width: 45% !important;
+    min-width: 240px !important;
 }
 
 /* Alinhamento consistente da última coluna (AÇÕES) */
@@ -250,6 +263,7 @@
 #tabela-servicos-grid tbody td:last-child,
 #tabela-os-grid thead th:last-child,
 #tabela-os-grid tbody td:last-child {
+    width: 1% !important;
     padding-right: 16px !important;
     text-align: right !important;
     white-space: nowrap !important;
@@ -260,6 +274,7 @@
 #tabela-servicos-grid tbody tr,
 #tabela-os-grid tbody tr,
 .erp-modern-table tbody tr {
+    height: 52px !important;
     border-bottom: 1px solid #f1f5f9 !important;
     transition: background-color 0.12s ease !important;
     background: #ffffff;
@@ -281,19 +296,30 @@
     background: #f8fafc !important;
 }
 
-/* Mesma altura e densidade em TODAS as células */
+/* Mesma altura EXATA (52px) em TODAS as células — 1 linha ou 2 linhas (Produtos) ficam idênticas */
 #tabela-clientes tbody td,
 #table-estoque-geral tbody td,
 #tabela-servicos-grid tbody td,
 #tabela-os-grid tbody td,
 .erp-modern-table tbody td {
-    padding: 10px 16px !important;
-    height: 54px !important;
-    font-size: 13.5px !important;
+    padding: 0 16px !important;
+    height: 52px !important;
+    font-size: 13px !important;
     color: #1e293b !important;
     vertical-align: middle !important;
-    line-height: 1.35 !important;
+    line-height: 1.25 !important;
+    font-variant-numeric: tabular-nums !important;
     box-sizing: border-box !important;
+}
+
+/* Subtítulos dentro de células (ex: marca/cód. barras em Produtos) compactos para manter exatamente 52px */
+#table-estoque-geral tbody td small,
+#table-estoque-geral tbody td .prod-meta,
+#table-estoque-geral tbody td .produto-subinfo,
+#table-estoque-geral tbody td .margem-lucro {
+    font-size: 11px !important;
+    line-height: 1.15 !important;
+    margin-top: 2px !important;
 }
 
 /* Tipografia unificada do texto principal da linha */
@@ -304,9 +330,10 @@
 #table-estoque-geral .produto-nome-principal,
 #table-estoque-geral td:nth-child(2) strong,
 #table-estoque-geral td:nth-child(2) .product-name {
-    font-size: 13.5px !important;
+    font-size: 13px !important;
     font-weight: 700 !important;
     color: #0f172a !important;
+    line-height: 1.2 !important;
     letter-spacing: -0.01em !important;
 }
 
