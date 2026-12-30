@@ -587,9 +587,10 @@ table.erp-list-table .os-placa-badge {
         flex-direction: column !important;
         flex-wrap: nowrap !important;
         align-items: stretch !important;
-        gap: 10px !important;
-        padding: 12px 14px !important;
+        gap: 8px !important;
+        padding: 10px 12px !important;
         height: auto !important;
+        min-height: 0 !important;
     }
 
     .erp-list-toolbar-start,
@@ -598,7 +599,7 @@ table.erp-list-table .os-placa-badge {
         width: 100% !important;
         flex-wrap: wrap !important;
         justify-content: flex-start !important;
-        gap: 8px !important;
+        gap: 6px !important;
     }
 
     .erp-list-search {
@@ -606,7 +607,7 @@ table.erp-list-table .os-placa-badge {
         width: 100% !important;
         max-width: 100% !important;
         min-width: 0 !important;
-        height: 40px !important;
+        height: 36px !important;
     }
 
     .erp-list-toolbar .filter-chips {
@@ -625,11 +626,12 @@ table.erp-list-table .os-placa-badge {
 
 @media (max-width: 768px) {
     .erp-list-view {
-        gap: 12px !important;
+        gap: 10px !important;
     }
 
     .erp-list-toolbar-start .erp-btn-primary {
         width: 100% !important;
+        height: 36px !important;
         justify-content: center !important;
     }
 
@@ -645,7 +647,7 @@ table.erp-list-table .os-placa-badge {
         max-width: 100% !important;
     }
 
-    /* Transforma TODAS as tabelas ERP em cards responsivos limpos no celular (zero scroll lateral) */
+    /* Transforma TODAS as tabelas ERP em cards compactos no celular (zero corte / zero scroll lateral) */
     #app-container table.erp-list-table {
         display: block !important;
         width: 100% !important;
@@ -659,30 +661,32 @@ table.erp-list-table .os-placa-badge {
     #app-container table.erp-list-table tbody {
         display: flex !important;
         flex-direction: column !important;
-        gap: 10px !important;
+        gap: 8px !important;
         width: 100% !important;
     }
 
     #app-container table.erp-list-table tbody tr {
         display: flex !important;
         flex-wrap: wrap !important;
+        flex-direction: row !important;
         align-items: center !important;
         justify-content: space-between !important;
-        gap: 8px 12px !important;
+        gap: 5px 10px !important;
         height: auto !important;
         min-height: 0 !important;
-        padding: 13px 14px !important;
+        padding: 10px 12px !important;
         margin: 0 !important;
         background: #ffffff !important;
         border: 1px solid var(--erp-border) !important;
-        border-radius: 12px !important;
-        box-shadow: 0 1px 3px rgba(16, 24, 30, 0.05) !important;
+        border-radius: 10px !important;
+        box-shadow: 0 1px 2px rgba(16, 24, 30, 0.04) !important;
         box-sizing: border-box !important;
     }
 
     #app-container table.erp-list-table tbody td {
         display: flex !important;
         align-items: center !important;
+        justify-content: flex-start !important;
         height: auto !important;
         min-height: 0 !important;
         padding: 0 !important;
@@ -692,6 +696,7 @@ table.erp-list-table .os-placa-badge {
         max-width: 100% !important;
         white-space: normal !important;
         text-align: left !important;
+        font-size: 12.5px !important;
     }
 
     #app-container table.erp-list-table tbody td::before {
@@ -699,49 +704,80 @@ table.erp-list-table .os-placa-badge {
         display: none !important;
     }
 
-    /* Ordem visual semântica dentro do card mobile */
-    #app-container table.erp-list-table tbody td.col-code {
+    /* Sobrescreve regras legadas de #table-estoque-geral / #table-usuarios */
+    #app-container #table-estoque-geral tbody td,
+    #app-container #table-usuarios tbody td {
+        width: auto !important;
+        justify-content: flex-start !important;
+        padding: 0 !important;
+        border: none !important;
+    }
+
+    /* Ordem visual compacta dentro do card mobile */
+    #app-container table.erp-list-table tbody td.col-code,
+    #app-container #table-estoque-geral tbody td.col-code {
         order: 1 !important;
         flex: 0 0 auto !important;
         width: auto !important;
         min-width: 0 !important;
         max-width: none !important;
+        padding: 0 !important;
+        justify-content: flex-start !important;
     }
 
-    #app-container table.erp-list-table tbody td.col-status {
+    #app-container table.erp-list-table .erp-code-badge {
+        height: 23px !important;
+        min-width: 42px !important;
+        padding: 0 7px !important;
+        font-size: 11px !important;
+    }
+
+    #app-container table.erp-list-table tbody td.col-status,
+    #app-container #table-estoque-geral tbody td.col-status {
         order: 2 !important;
         margin-left: auto !important;
         flex: 0 0 auto !important;
         width: auto !important;
+        justify-content: flex-end !important;
     }
 
     #app-container table.erp-list-table tbody td.col-main,
+    #app-container #table-estoque-geral tbody td.col-main,
     #app-container table.erp-list-table tbody td[data-label="Colaborador"] {
         order: 3 !important;
         flex: 1 1 100% !important;
         width: 100% !important;
         min-width: 0 !important;
-        padding: 2px 0 !important;
+        padding: 1px 0 !important;
     }
 
     #app-container table.erp-list-table tbody td.col-meta,
     #app-container table.erp-list-table tbody td.col-center,
     #app-container table.erp-list-table tbody td.col-money,
+    #app-container #table-estoque-geral tbody td.col-money,
     #app-container table.erp-list-table tbody td[data-label="Cargo"],
     #app-container table.erp-list-table tbody td[data-label="Status"],
     #app-container table.erp-list-table tbody td[data-label="Segurança"] {
         order: 4 !important;
-        flex: 0 1 auto !important;
+        flex: 0 0 auto !important;
         width: auto !important;
     }
 
-    #app-container table.erp-list-table tbody td.col-actions {
+    #app-container table.erp-list-table tbody td.col-money > div {
+        flex-direction: row !important;
+        align-items: center !important;
+        gap: 6px !important;
+    }
+
+    #app-container table.erp-list-table tbody td.col-actions,
+    #app-container #table-estoque-geral tbody td.col-actions,
+    #app-container #table-usuarios tbody td.col-actions {
         order: 5 !important;
         flex: 1 1 100% !important;
         width: 100% !important;
         min-width: 0 !important;
-        padding-top: 10px !important;
-        margin-top: 4px !important;
+        padding-top: 7px !important;
+        margin-top: 2px !important;
         border-top: 1px solid #f1f5f9 !important;
         justify-content: flex-end !important;
     }
@@ -750,7 +786,7 @@ table.erp-list-table .os-placa-badge {
     #app-container table.erp-list-table tbody td.col-actions .erp-list-actions {
         width: 100% !important;
         justify-content: flex-end !important;
-        gap: 8px !important;
+        gap: 6px !important;
     }
 
     #app-container table.erp-list-table tbody td[colspan] {
@@ -761,11 +797,12 @@ table.erp-list-table .os-placa-badge {
     }
 
     .erp-list-footer {
-        margin-top: 10px !important;
-        padding: 12px 14px !important;
+        margin-top: 8px !important;
+        padding: 10px 12px !important;
+        min-height: 0 !important;
         background: #ffffff !important;
         border: 1px solid var(--erp-border) !important;
-        border-radius: 12px !important;
+        border-radius: 10px !important;
         justify-content: center !important;
         flex-direction: column !important;
         text-align: center !important;
