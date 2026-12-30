@@ -252,7 +252,7 @@ const Estoque = {
         } else if (aba === 'relatorios') {
             this.carregarRelatorio();
         } else if (aba === 'cotacao') {
-            if (window.Cotacao) Cotacao.iniciar();
+            if (window.Cotacao && typeof Cotacao.iniciar === 'function') Cotacao.iniciar();
         } else if (aba === 'usuarios') {
             if (window.Usuarios) Usuarios.carregarLista();
         }

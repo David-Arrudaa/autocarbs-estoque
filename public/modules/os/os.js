@@ -1462,8 +1462,14 @@ const OSModule = {
             }
         } catch (err) {
             console.error('Erro ao salvar OS:', err);
-            if (window.UI) {
-                UI.toast(err.message || 'Erro ao salvar Ordem de Serviço.', 'error');
+            const msgErro = err.message || 'Erro ao salvar Ordem de Serviço.';
+            if (window.DialogModal && typeof DialogModal.alert === 'function') {
+                await DialogModal.alert(msgErro, {
+                    title: 'Não foi possível salvar a OS',
+                    variant: 'danger'
+                });
+            } else if (window.UI) {
+                UI.toast(msgErro, 'error', 6000);
             }
             return false;
         } finally {

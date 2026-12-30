@@ -92,7 +92,7 @@ function obterHashesAssets() {
     }
 
     const hashes = {};
-    if (fs.existsSync(MANIFEST_PATH)) {
+    if (config.nodeEnv === 'production' && fs.existsSync(MANIFEST_PATH)) {
         try {
             const manifest = JSON.parse(fs.readFileSync(MANIFEST_PATH, 'utf-8'));
             if (manifest && manifest.files) {
@@ -146,7 +146,7 @@ function enviarIndexHtml(req, res) {
 app.get(['/', '/index.html'], enviarIndexHtml);
 
 // Em produção com build `public/dist/`, serve assets minificados com cache imutável
-if (fs.existsSync(DIST_DIR)) {
+if (config.nodeEnv === 'production' && fs.existsSync(DIST_DIR)) {
     app.use(express.static(DIST_DIR, {
         index: false,
         setHeaders: (res, filePath) => {
