@@ -1976,3 +1976,91 @@
     color: #0F172A;
 }
 
+
+
+/* =========================================================
+   RESPONSIVIDADE MOBILE & TELAS PEQUENAS — MÓDULO OS
+   ========================================================= */
+@media (max-width: 900px) {
+    .os-quick-add-bar {
+        display: grid !important;
+        grid-template-columns: 1fr 1fr !important;
+        align-items: end !important;
+        gap: 10px !important;
+        padding: 12px !important;
+    }
+
+    .os-quick-add-bar > div:first-child,
+    .os-quick-add-bar .os-quick-field-search {
+        grid-column: 1 / -1 !important;
+        width: 100% !important;
+        min-width: 0 !important;
+    }
+
+    .os-quick-add-bar > div {
+        width: 100% !important;
+        min-width: 0 !important;
+        flex: none !important;
+    }
+
+    .os-quick-add-bar .btn-quick-add,
+    .os-quick-add-bar > button {
+        grid-column: 1 / -1 !important;
+        width: 100% !important;
+        justify-content: center !important;
+    }
+
+    .os-form-tabs-nav {
+        gap: 4px !important;
+        overflow-x: auto !important;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+    }
+
+    .os-form-tabs-nav::-webkit-scrollbar {
+        display: none;
+    }
+
+    .os-form-tab-btn {
+        flex-shrink: 0 !important;
+        white-space: nowrap !important;
+        padding: 10px 12px !important;
+        font-size: 0.82rem !important;
+    }
+}
+
+@media (max-width: 768px) {
+    .os-form-header,
+    .os-form-topbar,
+    .os-view-header,
+    .os-form-footer,
+    .os-step-actions {
+        flex-direction: column !important;
+        align-items: stretch !important;
+        gap: 10px !important;
+    }
+
+    .os-form-header button,
+    .os-form-footer button,
+    .os-step-actions button {
+        width: 100% !important;
+        justify-content: center !important;
+    }
+
+    .os-card,
+    .os-section-card {
+        padding: 14px !important;
+    }
+
+    .os-table-container,
+    .os-items-wrap {
+        overflow-x: auto !important;
+        -webkit-overflow-scrolling: touch;
+        max-width: 100% !important;
+    }
+
+    .os-table-container table,
+    .os-items-wrap table {
+        min-width: 520px;
+    }
+}

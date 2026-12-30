@@ -581,9 +581,71 @@ table.erp-list-table .os-placa-badge {
     cursor: not-allowed !important;
 }
 
+@media (max-width: 992px) {
+    .erp-list-toolbar {
+        flex-direction: column !important;
+        align-items: stretch !important;
+        gap: 10px !important;
+        padding: 12px 14px !important;
+    }
+
+    .erp-list-toolbar-start,
+    .erp-list-toolbar-end {
+        width: 100% !important;
+        flex-wrap: wrap !important;
+        justify-content: space-between !important;
+        gap: 8px !important;
+    }
+
+    .erp-list-search {
+        width: 100% !important;
+        max-width: 100% !important;
+        min-width: 0 !important;
+        flex: 1 1 100% !important;
+    }
+
+    .erp-list-toolbar .filter-chips {
+        max-width: 100% !important;
+        overflow-x: auto !important;
+        -webkit-overflow-scrolling: touch;
+        flex-wrap: nowrap !important;
+        scrollbar-width: none;
+    }
+
+    .erp-list-toolbar .filter-chips::-webkit-scrollbar {
+        display: none;
+    }
+}
+
 @media (max-width: 768px) {
+    .erp-list-view {
+        gap: 12px !important;
+    }
+
+    .erp-list-toolbar-start .erp-btn-primary {
+        width: 100% !important;
+        justify-content: center !important;
+    }
+
+    .erp-list-table-wrap {
+        overflow-x: auto !important;
+        -webkit-overflow-scrolling: touch;
+        max-width: 100% !important;
+    }
+
+    #app-container table.erp-list-table {
+        min-width: 640px !important;
+    }
+
+    #app-container table.erp-list-table thead th,
+    #app-container table.erp-list-table tbody td {
+        padding: 0 10px !important;
+    }
+
     .erp-list-footer {
         padding: 12px 14px !important;
         justify-content: center !important;
+        flex-direction: column !important;
+        text-align: center !important;
     }
 }
