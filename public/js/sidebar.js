@@ -86,6 +86,36 @@ const Sidebar = {
                 }
             }
         },
+        agenda: {
+            id: 'group-agenda',
+            nome: 'Agenda',
+            tipo: 'standalone',
+            submodulos: {
+                agenda: {
+                    id: 'tab-btn-agenda',
+                    titulo: 'Agenda da Oficina',
+                    subtitulo: 'Agendamentos, previsões de entrada e organização diária dos boxes',
+                    moduloBreadcrumb: 'OFICINA',
+                    submoduloBreadcrumb: 'AGENDA',
+                    mostrarBotaoCadastrar: false
+                }
+            }
+        },
+        patio: {
+            id: 'group-patio',
+            nome: 'Pátio',
+            tipo: 'standalone',
+            submodulos: {
+                patio: {
+                    id: 'tab-btn-patio',
+                    titulo: 'Controle de Pátio',
+                    subtitulo: 'Acompanhamento visual dos veículos na oficina e status de execução',
+                    moduloBreadcrumb: 'OFICINA',
+                    submoduloBreadcrumb: 'PÁTIO',
+                    mostrarBotaoCadastrar: false
+                }
+            }
+        },
         cotacao: {
             id: 'group-cotacao',
             nome: 'Cotação de Peças',
@@ -196,7 +226,7 @@ const Sidebar = {
         // Recuperar e aplicar aba ativa salva para evitar qualquer salto de tela no refresh (F5)
         try {
             const hash = window.location.hash ? window.location.hash.replace('#', '') : '';
-            const abasValidas = ['dashboard', 'clientes', 'produtos', 'reposicao', 'servicos', 'os', 'cotacao', 'relatorios', 'saidas', 'usuarios'];
+            const abasValidas = ['dashboard', 'clientes', 'produtos', 'reposicao', 'servicos', 'os', 'agenda', 'patio', 'cotacao', 'relatorios', 'saidas', 'usuarios'];
             const abaSalva = (hash && abasValidas.includes(hash))
                 ? hash
                 : localStorage.getItem('autocar_active_tab');

@@ -276,6 +276,22 @@
                         </button>
                     </div>
 
+                    <!-- 5.1 AGENDA -->
+                    <div class="sidebar-module-group" id="group-agenda">
+                        <button class="tab-btn module-standalone-btn" id="tab-btn-agenda" onclick="Estoque.alternarAba('agenda')" data-tooltip="Agenda">
+                            <i class="ph ph-calendar-check"></i>
+                            <span>Agenda</span>
+                        </button>
+                    </div>
+
+                    <!-- 5.2 PÁTIO -->
+                    <div class="sidebar-module-group" id="group-patio">
+                        <button class="tab-btn module-standalone-btn" id="tab-btn-patio" onclick="Estoque.alternarAba('patio')" data-tooltip="Pátio">
+                            <i class="ph ph-car-profile"></i>
+                            <span>Pátio</span>
+                        </button>
+                    </div>
+
                     <!-- 6. COTAÇÃO DE PEÇAS -->
                     <div class="sidebar-module-group" id="group-cotacao">
                         <button class="tab-btn module-standalone-btn" id="tab-btn-cotacao" onclick="Estoque.alternarAba('cotacao')" data-tooltip="Cotação de Peças">
@@ -554,6 +570,12 @@
                 <div class="tab-pane hidden" id="tab-pane-os" data-module="os">
                     <!-- Injetado dinamicamente via ViewLoader (modules/os/os.view.html) -->
                 </div>
+
+                <!-- 5.1 ABA AGENDA (Pronta para futuras implementações) -->
+                <div class="tab-pane hidden" id="tab-pane-agenda"></div>
+
+                <!-- 5.2 ABA PÁTIO (Pronta para futuras implementações) -->
+                <div class="tab-pane hidden" id="tab-pane-patio"></div>
 
                 <!-- 6. ABA COTAÇÃO DE PEÇAS & ORÇAMENTOS (Módulo Modular) -->
                 <div class="tab-pane hidden" id="tab-pane-cotacao" data-module="cotacao">
