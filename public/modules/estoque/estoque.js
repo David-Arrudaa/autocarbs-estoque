@@ -59,7 +59,7 @@ const Estoque = {
 
     init() {
         this.ajustarItensPorPagina();
-        this.iniciarLeitorTecladoUSB();
+        // Leitor USB agora é gerenciado exclusivamente pelo ScannerModule (evita registro triplicado)
         window.addEventListener('resize', () => {
             const novo = window.innerWidth < 768 ? 10 : 20;
             if (novo !== this.itemsPerPage) {
@@ -4116,6 +4116,7 @@ const Estoque = {
                 badgeTitulo.innerHTML = '<i class="ph ph-x-circle"></i> NÃO ENCONTRADO';
             }
 
+            this._ultimoCodigoEscaneado = codigoBuscado;
             container.innerHTML = `
                 <div class="scan-card-prod" style="border-color: rgba(239, 68, 68, 0.35);">
                     <div style="display:flex; align-items:center; gap:8px; color:#ef4444; font-weight:700; margin-bottom:8px;">
@@ -4131,7 +4132,7 @@ const Estoque = {
                 </div>
 
                 <div style="display:flex; flex-direction:column; gap:8px;">
-                    <button type="button" class="btn btn-primary" onclick="Estoque.fecharModal('modal-scan-resultado'); Estoque.abrirModalCadastroComCodigo('${UI.escapeHtml(codigoBuscado)}')">
+                    <button type="button" class="btn btn-primary" onclick="Estoque.fecharModal('modal-scan-resultado'); Estoque.abrirModalCadastroComCodigo(Estoque._ultimoCodigoEscaneado)">
                         <i class="ph ph-plus-circle"></i>
                         <span>+ Cadastrar Produto com este Código</span>
                     </button>
@@ -4193,7 +4194,7 @@ window.addEventListener('beforeprint', () => {
             Estoque.imprimirCurvaABC(false);
         } else if (Estoque.abaAtiva === 'reposicao' && Estoque.listaStats?.reposicao?.length) {
             Estoque.imprimirReposicao();
-        } else if (Estoque.dadosRelatorio) {
+        } else if (Estoque.abaAtiva === 'relatorios' && Estoque.dadosRelatorio) {
             Estoque.gerarDocumentoImpressao();
         }
     }

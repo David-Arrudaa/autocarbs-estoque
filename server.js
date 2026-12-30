@@ -15,6 +15,7 @@ const cotacoesRoutes = require('./src/modules/cotacoes/cotacoes.routes');
 const usuariosRoutes = require('./src/modules/usuarios/usuarios.routes');
 const servicosRoutes = require('./src/modules/servicos/servicos.routes');
 const osRoutes = require('./src/modules/os/os.routes');
+const integracoesRoutes = require('./src/modules/integracoes/integracoes.routes');
 
 const app = express();
 
@@ -35,7 +36,7 @@ app.use(helmet({
             styleSrc:      ["'self'", "'unsafe-inline'", "https://cdn.jsdelivr.net", "https://fonts.googleapis.com"],
             fontSrc:       ["'self'", "https://unpkg.com", "https://cdn.jsdelivr.net", "https://fonts.gstatic.com", "data:"],
             imgSrc:        ["'self'", "data:", "blob:"],
-            connectSrc:    ["'self'", "https://*.supabase.co", "https://*.vercel.app", "https://viacep.com.br", "https://corsproxy.io", "https://placas.app.br"],
+            connectSrc:    ["'self'", "https://*.supabase.co", "https://viacep.com.br"],
             frameSrc:      ["'none'"],
             objectSrc:     ["'none'"]
         }
@@ -44,15 +45,24 @@ app.use(helmet({
     crossOriginResourcePolicy: { policy: 'same-origin' }
 }));
 
-// ─── 2. CORS: origens explícitas em vez de wildcard ───────────────────────────
+// ─── 2. CORS: origens explícitas (sem wildcard *.vercel.app ou substring localhost) ──
+const VERCEL_PROJECT_ORIGIN_RE = /^https:\/\/autocarbs-estoque(?:-[a-z0-9-]+)?\.vercel\.app$/i;
+const LOCALHOST_ORIGIN_RE = /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i;
+
 app.use(cors({
     origin: (origin, callback) => {
-        // Permite requisições sem origin (navegação direta, mesmo domínio ou Postman)
+        // Permite requisições sem origin (navegação direta, mesmo domínio ou server-to-server)
         if (!origin) return callback(null, true);
-        if (config.allowedOrigins.includes(origin) || origin.endsWith('.vercel.app') || origin.includes('localhost')) {
+        const isAllowedExplicit = config.allowedOrigins.includes(origin);
+        const isProjectVercel = VERCEL_PROJECT_ORIGIN_RE.test(origin);
+        const isLocalDev = config.nodeEnv !== 'production' && LOCALHOST_ORIGIN_RE.test(origin);
+
+        if (isAllowedExplicit || isProjectVercel || isLocalDev) {
             return callback(null, true);
         }
-        return callback(new Error(`Origem não autorizada: ${origin}`));
+        const err = new Error(`Origem não autorizada: ${origin}`);
+        err.status = 403;
+        return callback(err);
     },
     methods:     ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
     allowedHeaders: ['Content-Type', 'Authorization'],
@@ -73,8 +83,9 @@ app.use('/api/clientes', clientesRoutes);
 app.use('/api/estoque',  estoqueRoutes);
 app.use('/api/cotacoes', cotacoesRoutes);
 app.use('/api/usuarios', usuariosRoutes);
-app.use('/api/servicos', servicosRoutes);
-app.use('/api/os',       osRoutes);
+app.use('/api/servicos',    servicosRoutes);
+app.use('/api/os',          osRoutes);
+app.use('/api/integracoes', integracoesRoutes);
 
 // ─── 6. Health check — protegido, retorna apenas status ──────────────────────
 // Não expõe módulos internos; usa require do middleware auth para proteger
@@ -86,9 +97,15 @@ app.get('/api/health', verificarToken, (req, res) => {
     });
 });
 
-// ─── 7. Fallback SPA ─────────────────────────────────────────────────────────
-app.get('*', (req, res, next) => {
-    if (req.path.startsWith('/api')) return next();
+// ─── 7. 404 JSON para rotas /api/* inexistentes + Fallback SPA ───────────────
+app.all('/api/*', (req, res) => {
+    return res.status(404).json({
+        success: false,
+        error: `Endpoint não encontrado: ${req.method} ${req.path}`
+    });
+});
+
+app.get('*', (req, res) => {
     res.sendFile(path.join(__dirname, 'public', 'index.html'));
 });
 

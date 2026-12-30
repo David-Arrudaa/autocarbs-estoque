@@ -317,7 +317,7 @@ const Clientes = {
                     <tr>
                         <td colspan="5" style="text-align: center; padding: 35px; color: #ef4444;">
                             <i class="ph ph-warning-circle" style="font-size: 1.8rem; display: block; margin-bottom: 8px;"></i>
-                            Erro ao carregar clientes: ${err.message}
+                            Erro ao carregar clientes: ${UI.escapeHtml(err.message)}
                         </td>
                     </tr>
                 `;
@@ -336,15 +336,17 @@ const Clientes = {
             tbody.innerHTML = `
                 <tr>
                     <td colspan="5" style="text-align: center; padding: 40px; color: var(--text-secondary);">
-                        Nenhum cliente encontrado ${this.termoBusca ? `para "${this.termoBusca}"` : ''}.
+                        Nenhum cliente encontrado ${this.termoBusca ? `para "${UI.escapeHtml(this.termoBusca)}"` : ''}.
                     </td>
                 </tr>
             `;
             return;
         }
 
+        this._mapaClientesLista = new Map(clientes.map(c => [String(c.id), c]));
+
         const linhas = clientes.map(cliente => {
-            const cod = `<span class="badge-codigo">${cliente.id}</span>`;
+            const cod = `<span class="badge-codigo">${UI.escapeHtml(cliente.id)}</span>`;
             const nome = UI.escapeHtml((cliente.nome || 'SEM NOME').toUpperCase());
             const cpf = UI.escapeHtml(cliente.cpf || '-');
             const telefone = UI.escapeHtml(cliente.telefone || '-');
@@ -376,13 +378,13 @@ const Clientes = {
                     <td>${telefone}</td>
                     <td style="text-align: right;">
                         <div class="actions-wrapper" style="justify-content: flex-end;">
-                            <button type="button" class="action-btn btn-action-view" onclick="Clientes.abrirFicha(${cliente.id})" title="Visualizar Ficha">
+                            <button type="button" class="action-btn btn-action-view" onclick="Clientes.abrirFicha(${Number(cliente.id)})" title="Visualizar Ficha">
                                 <i class="ph ph-eye"></i>
                             </button>
-                            <button type="button" class="action-btn btn-action-edit" onclick="Clientes.abrirEdicao(${cliente.id})" title="Editar">
+                            <button type="button" class="action-btn btn-action-edit" onclick="Clientes.abrirEdicao(${Number(cliente.id)})" title="Editar">
                                 <i class="ph ph-pencil-simple"></i>
                             </button>
-                            <button type="button" class="action-btn btn-action-del" onclick="Clientes.abrirModalExcluir(${cliente.id}, '${nome.replace(/'/g, "\\'")}')" title="Excluir">
+                            <button type="button" class="action-btn btn-action-del" onclick="Clientes.abrirModalExcluirPorId(${Number(cliente.id)})" title="Excluir">
                                 <i class="ph ph-trash"></i>
                             </button>
                         </div>
@@ -392,6 +394,11 @@ const Clientes = {
         }).join('');
 
         tbody.innerHTML = linhas;
+    },
+
+    abrirModalExcluirPorId(id) {
+        const c = this._mapaClientesLista && this._mapaClientesLista.get(String(id));
+        this.abrirModalExcluir(id, c ? (c.nome || 'SEM NOME') : '');
     },
 
     atualizarControlesPaginacao(pag) {
@@ -1121,31 +1128,15 @@ const Clientes = {
         if (iconLoading) iconLoading.className = 'ph ph-spinner ph-spin';
 
         try {
-            const tokenPlacas = localStorage.getItem('autocar_placas_token') || 'COLE_SEU_TOKEN_AQUI';
-            if (tokenPlacas && tokenPlacas !== 'COLE_SEU_TOKEN_AQUI') {
-                const urlApiOriginal = 'https://placas.app.br/api/v1/placas/numero';
-                const urlProxy = 'https://corsproxy.io/?' + encodeURIComponent(urlApiOriginal);
-
-                const resp = await fetch(urlProxy, {
-                    method: 'POST',
-                    headers: {
-                        'Authorization': `Bearer ${tokenPlacas}`,
-                        'Content-Type': 'application/json'
-                    },
-                    body: JSON.stringify({ placa: limpa })
-                });
-
-                if (resp.ok) {
-                    const dados = await resp.json();
-                    if (dados) {
-                        if (dados.marca) document.getElementById('temp_marca').value = dados.marca.toUpperCase();
-                        if (dados.modelo) document.getElementById('temp_modelo').value = dados.modelo.toUpperCase();
-                        if (dados.cor) document.getElementById('temp_cor').value = dados.cor.toUpperCase();
-                        if (dados.chassi) document.getElementById('temp_chassi').value = dados.chassi.toUpperCase();
-                        if (dados.anoFabricacao && dados.anoModelo) {
-                            document.getElementById('temp_ano').value = `${dados.anoFabricacao}/${dados.anoModelo}`;
-                        }
-                    }
+            const resp = await API.consultarPlaca(limpa);
+            const dados = resp && resp.dados;
+            if (dados) {
+                if (dados.marca) document.getElementById('temp_marca').value = String(dados.marca).toUpperCase();
+                if (dados.modelo) document.getElementById('temp_modelo').value = String(dados.modelo).toUpperCase();
+                if (dados.cor) document.getElementById('temp_cor').value = String(dados.cor).toUpperCase();
+                if (dados.chassi) document.getElementById('temp_chassi').value = String(dados.chassi).toUpperCase();
+                if (dados.anoFabricacao && dados.anoModelo) {
+                    document.getElementById('temp_ano').value = `${dados.anoFabricacao}/${dados.anoModelo}`;
                 }
             }
         } catch (err) {

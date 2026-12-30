@@ -28,6 +28,8 @@ const API = {
         }
     },
 
+    _authExpiredDispatchedAt: 0,
+
     async request(endpoint, options = {}, retentativas = 1) {
         const url = `${this.BASE_URL}${endpoint}`;
         const headers = {
@@ -35,34 +37,68 @@ const API = {
             ...(options.headers || {})
         };
 
-        // Bearer header como fallback para compatibilidade com tokens legados
-        const legacyToken = localStorage.getItem('autocar_token');
-        if (legacyToken) {
-            headers['Authorization'] = `Bearer ${legacyToken}`;
+        const timeoutMs = options.timeoutMs || 15000;
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
+
+        // Permite sinal externo combinado com timeout
+        if (options.signal) {
+            if (options.signal.aborted) {
+                clearTimeout(timeoutId);
+                controller.abort();
+            } else {
+                options.signal.addEventListener('abort', () => controller.abort(), { once: true });
+            }
         }
 
         try {
             const response = await fetch(url, {
                 ...options,
                 headers,
+                signal: controller.signal,
                 credentials: 'include' // OBRIGATÓRIO: envia o cookie HttpOnly em cada request
             });
+
+            clearTimeout(timeoutId);
 
             // Se a sessão expirou no servidor (exceto tentativa de login e verificação de sessão inicial)
             if (response.status === 401 && !endpoint.includes('/auth/login') && !endpoint.includes('/auth/me')) {
                 this.setToken(null);
-                window.dispatchEvent(new CustomEvent('auth:expired'));
+                const agora = Date.now();
+                if (agora - this._authExpiredDispatchedAt > 2000) {
+                    this._authExpiredDispatchedAt = agora;
+                    window.dispatchEvent(new CustomEvent('auth:expired'));
+                }
                 throw new Error('Sessão expirada. Faça login novamente.');
             }
 
-            const data = await response.json();
+            const contentType = response.headers.get('content-type') || '';
+            let data = null;
+            if (contentType.includes('application/json')) {
+                data = await response.json();
+            } else {
+                const texto = await response.text();
+                if (!response.ok) {
+                    throw new Error(`Erro HTTP ${response.status} ao comunicar com o servidor.`);
+                }
+                data = { success: true, raw: texto };
+            }
 
-            if (!response.ok || data.success === false) {
-                throw new Error(data.error || 'Erro ao processar solicitação.');
+            if (!response.ok || (data && data.success === false)) {
+                throw new Error((data && (data.error || data.mensagem)) || 'Erro ao processar solicitação.');
             }
 
             return data;
         } catch (err) {
+            clearTimeout(timeoutId);
+
+            if (err.name === 'AbortError') {
+                if (options.signal && options.signal.aborted) {
+                    throw err; // Cancelado intencionalmente por nova busca
+                }
+                throw new Error('Tempo limite esgotado ao aguardar resposta do servidor.');
+            }
+
             // Se for falha de rede/conexão transitória em requisição GET ou segura, tenta mais 1 vez após 400ms
             const ehMetodoSeguro = !options.method || options.method === 'GET';
             const ehErroConexao = err.name === 'TypeError' || (err.message && err.message.toLowerCase().includes('failed to fetch'));
@@ -74,6 +110,10 @@ const API = {
             console.error(`Erro na requisição [${endpoint}]:`, err);
             throw err;
         }
+    },
+
+    async consultarPlaca(placa) {
+        return this.request(`/integracoes/placa/${encodeURIComponent(placa)}`, { method: 'GET' }, 0);
     },
 
     // --- AUTENTICAÇÃO ---

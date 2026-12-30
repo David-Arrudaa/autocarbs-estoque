@@ -65,22 +65,27 @@ function gerarTokenSessao(usuario = {}) {
  * Valida o token de sessão enviado no cabeçalho Authorization
  */
 function validarTokenSessao(token) {
-    if (!token) return false;
+    if (!token || typeof token !== 'string') return false;
     const parts = token.split('.');
     if (parts.length !== 2) return false;
 
     const [str, signature] = parts;
+    if (!str || !signature) return false;
+
     const expectedSignature = crypto.createHmac('sha256', config.sessionSecret).update(str).digest('hex');
 
-    // Comparação segura contra timing attacks
-    if (!crypto.timingSafeEqual(Buffer.from(signature), Buffer.from(expectedSignature))) {
-        return false;
-    }
-
     try {
+        const sigBuf = Buffer.from(signature, 'utf8');
+        const expBuf = Buffer.from(expectedSignature, 'utf8');
+
+        // Valida tamanho antes de timingSafeEqual para evitar RangeError (HTTP 500)
+        if (sigBuf.length !== expBuf.length || !crypto.timingSafeEqual(sigBuf, expBuf)) {
+            return false;
+        }
+
         const payload = JSON.parse(Buffer.from(str, 'base64').toString('utf8'));
-        if (payload.exp < Date.now()) {
-            return false; // Expirado
+        if (!payload || typeof payload.exp !== 'number' || payload.exp < Date.now()) {
+            return false; // Inválido ou expirado
         }
         return payload;
     } catch {

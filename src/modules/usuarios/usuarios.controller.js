@@ -154,10 +154,17 @@ class UsuariosController {
             };
 
             if (['operador', 'supervisor', 'gerencia', 'admin'].includes(role)) {
-                updateData.role = role === 'gerencia' ? 'supervisor' : role;
+                const novaRole = role === 'gerencia' ? 'supervisor' : role;
+                if (String(req.user?.id) === String(id) && novaRole !== 'admin') {
+                    return res.status(400).json({ success: false, error: 'Você não pode rebaixar o próprio perfil de administrador.' });
+                }
+                updateData.role = novaRole;
             }
 
             if (ativo !== undefined) {
+                if (String(req.user?.id) === String(id) && !Boolean(ativo)) {
+                    return res.status(400).json({ success: false, error: 'Você não pode desativar a própria conta.' });
+                }
                 updateData.ativo = Boolean(ativo);
             }
 
@@ -201,6 +208,10 @@ class UsuariosController {
         try {
             const { id } = req.params;
             const { ativo } = req.body;
+
+            if (String(req.user?.id) === String(id) && !Boolean(ativo)) {
+                return res.status(400).json({ success: false, error: 'Você não pode desativar a própria conta.' });
+            }
 
             const { data, error } = await supabase
                 .from('usuarios')

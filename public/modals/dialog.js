@@ -152,7 +152,7 @@ const DialogModal = {
 
         // Captura atalhos Enter e Escape
         if (this.activeKeyDownHandler) {
-            document.removeEventListener('keydown', this.activeKeyDownHandler);
+            document.removeEventListener('keydown', this.activeKeyDownHandler, true);
         }
         this.activeKeyDownHandler = (e) => {
             if (e.key === 'Escape') {
@@ -191,18 +191,12 @@ window.DialogModal = DialogModal;
 window.Modal = DialogModal;
 window.Dialog = DialogModal;
 
-// Override transparente do alert e confirm nativos do navegador
-// para que qualquer chamada involuntária seja apresentada no modal elegante
+// Override apenas do alert; window.confirm nativo é preservado para não quebrar chamadas síncronas (if (confirm(...)))
 window._nativeAlert = window.alert;
 window._nativeConfirm = window.confirm;
 
 window.alert = function (message) {
     return DialogModal.alert(String(message));
-};
-
-window.confirm = function (message) {
-    // Para chamadas síncronas que esperam retorno imediato, exibe o modal
-    return DialogModal.confirm(String(message));
 };
 
 // Auto-inicialização quando o DOM estiver pronto

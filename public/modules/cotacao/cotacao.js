@@ -249,8 +249,8 @@ const Cotacao = {
     },
 
     updateManualSellPrice(id, vendor, val) {
-        let cleanVal = String(val).replace(',', '.');
-        let num = parseFloat(cleanVal);
+        const vazio = val === null || val === undefined || String(val).trim() === '';
+        let num = vazio ? NaN : (window.UI ? UI.parseMoeda(val) : parseFloat(String(val).replace(/\./g, '').replace(',', '.')));
 
         const p = this.state.pecas.find(x => x.id === id);
         if (p && p.precos[vendor]) {

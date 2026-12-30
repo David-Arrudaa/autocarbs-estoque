@@ -172,18 +172,29 @@ const AuthModule = {
                 <span>E-mails Recentes</span>
                 <i class="ph ph-clock-counter-clockwise"></i>
             </div>
-            ${matches.map(email => `
-                <div class="auth-autocomplete-item" data-email="${email}">
+            ${matches.map(email => {
+                const emailEsc = window.UI ? UI.escapeHtml(email) : email;
+                return `
+                <div class="auth-autocomplete-item" data-email="${emailEsc}">
                     <i class="ph ph-user-circle auth-ac-icon"></i>
                     <span class="auth-autocomplete-text">${this.destacarMatch(email, val)}</span>
-                    <button type="button" class="auth-autocomplete-del" title="Remover este e-mail do histórico" onclick="AuthModule.removerEmailHistorico('${email}', event)">
+                    <button type="button" class="auth-autocomplete-del" title="Remover este e-mail do histórico" data-del-email="${emailEsc}">
                         <i class="ph ph-x"></i>
                     </button>
                 </div>
-            `).join('')}
+            `;
+            }).join('')}
         `;
 
         dropdown.style.display = 'block';
+
+        // Vincula evento de remoção seguro (sem onclick inline)
+        dropdown.querySelectorAll('.auth-autocomplete-del').forEach(btn => {
+            btn.addEventListener('click', (ev) => {
+                const email = btn.getAttribute('data-del-email');
+                if (email) this.removerEmailHistorico(email, ev);
+            });
+        });
 
         // Vincula evento de seleção em cada item
         dropdown.querySelectorAll('.auth-autocomplete-item').forEach(item => {
@@ -244,12 +255,13 @@ const AuthModule = {
      * Destaca em negrito as letras que o usuário já digitou
      */
     destacarMatch(email, query) {
-        if (!query) return email;
+        const esc = (s) => (window.UI ? UI.escapeHtml(s) : String(s || ''));
+        if (!query) return esc(email);
         const idx = email.toLowerCase().indexOf(query.toLowerCase());
-        if (idx === -1) return email;
-        const before = email.slice(0, idx);
-        const match = email.slice(idx, idx + query.length);
-        const after = email.slice(idx + query.length);
+        if (idx === -1) return esc(email);
+        const before = esc(email.slice(0, idx));
+        const match = esc(email.slice(idx, idx + query.length));
+        const after = esc(email.slice(idx + query.length));
         return `${before}<strong>${match}</strong>${after}`;
     },
 
@@ -449,6 +461,8 @@ const AuthModule = {
             try {
                 localStorage.removeItem('autocar_token');
                 localStorage.removeItem('autocar_has_session');
+                localStorage.removeItem('autocar_usuario_logado');
+                localStorage.removeItem('autocar_active_tab');
                 document.documentElement.classList.remove('has-active-session');
                 sessionStorage.clear();
             } catch (_) {}

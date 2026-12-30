@@ -6,12 +6,17 @@
  * Integração com a base de dados dedicada de clientes (Supabase 2).
  */
 
-const { supabase, supabaseClientes } = require('../../config/supabase');
+const { supabaseClientes } = require('../../config/supabase');
 const auditoriaService = require('../auditoria/auditoria.service');
 const osService = require('../os/os.service');
 
+const COLUNAS_ORDENACAO_CLIENTES = new Set(['id', 'nome', 'cpf', 'telefone', 'created_at']);
+
 function escaparIlike(valor) {
-    return String(valor).replace(/[\\%_]/g, (c) => `\\${c}`);
+    // Escapa caracteres especiais de ILIKE e remove metacaracteres de filtro PostgREST (, ( ) *)
+    return String(valor)
+        .replace(/[,()*]/g, '')
+        .replace(/[\\%_]/g, (c) => `\\${c}`);
 }
 
 class ClientesService {
@@ -23,14 +28,15 @@ class ClientesService {
         const page = Math.max(1, parseInt(pagina) || 1);
         const limit = Math.min(100, Math.max(1, parseInt(limite) || 15));
         const offset = (page - 1) * limit;
+        const colunaOrdenacao = COLUNAS_ORDENACAO_CLIENTES.has(ordenarPor) ? ordenarPor : 'nome';
 
         // 1. Navegação padrão sem filtro de busca: consulta ultra-rápida e enxuta (sem joins pesados)
         if (!termoBusca) {
-            const ascending = ordem.toLowerCase() === 'asc';
+            const ascending = String(ordem || 'asc').toLowerCase() === 'asc';
             const { data, count, error } = await supabaseClientes
                 .from('clientes')
                 .select('id, nome, cpf, telefone', { count: 'exact' })
-                .order(ordenarPor, { ascending })
+                .order(colunaOrdenacao, { ascending })
                 .range(offset, offset + limit - 1);
 
             if (error) throw error;
@@ -48,14 +54,14 @@ class ClientesService {
 
         // 2. Quando há termo de busca: pesquisa inteligente por Nome, CPF, Telefone E Placa de Veículo!
         const safe = escaparIlike(termoBusca);
-        const ascending = ordem.toLowerCase() === 'asc';
+        const ascending = String(ordem || 'asc').toLowerCase() === 'asc';
 
         // Busca nos clientes por nome, CPF ou telefone
         let queryClientes = supabaseClientes
             .from('clientes')
             .select('id, nome, cpf, telefone, veiculos(id, placa, modelo, marca)', { count: 'exact' })
             .or(`nome.ilike.%${safe}%,cpf.ilike.%${safe}%,telefone.ilike.%${safe}%`)
-            .order(ordenarPor, { ascending })
+            .order(colunaOrdenacao, { ascending })
             .range(offset, offset + limit - 1);
 
         const { data, count, error } = await queryClientes;
@@ -184,12 +190,10 @@ class ClientesService {
                 if (os.cliente_id && String(os.cliente_id) === clienteIdStr) {
                     return true;
                 }
-                // Match por nome do cliente
+                // Match por nome exato do cliente (evita vazamento entre homônimos como "JOSE" e "MARIA JOSE")
                 const osNome = (os.cliente_nome || '').trim().toUpperCase();
-                if (osNome && nomeClienteNorm) {
-                    if (osNome.includes(nomeClienteNorm) || nomeClienteNorm.includes(osNome)) {
-                        return true;
-                    }
+                if (osNome && nomeClienteNorm && osNome === nomeClienteNorm) {
+                    return true;
                 }
                 // Match por placa vinculada aos veículos do cliente
                 const placaOs = (os.veiculo_placa || '').replace(/[^a-zA-Z0-9]/g, '').toUpperCase();
@@ -223,7 +227,16 @@ class ClientesService {
      * Cria ou atualiza um cliente com seus veículos
      */
     async salvar(dados, usuarioSessao) {
-        const id = dados.id ? parseInt(dados.id) : null;
+        let id = null;
+        if (dados.id !== undefined && dados.id !== null && String(dados.id).trim() !== '') {
+            const parsedId = Number(dados.id);
+            if (!Number.isInteger(parsedId) || parsedId <= 0) {
+                const erro = new Error('ID de cliente inválido.');
+                erro.status = 400;
+                throw erro;
+            }
+            id = parsedId;
+        }
         const nome = (dados.nome || '').trim().toUpperCase();
         const cpf = (dados.cpf || '').trim();
         const telefone = (dados.telefone || '').trim();
@@ -233,7 +246,8 @@ class ClientesService {
         const bairro = (dados.bairro || '').trim().toUpperCase();
         const cidade = (dados.cidade || '').trim().toUpperCase();
         const uf = (dados.uf || '').trim().toUpperCase();
-        const veiculos = Array.isArray(dados.veiculos) ? dados.veiculos : [];
+        const atualizarVeiculos = Array.isArray(dados.veiculos);
+        const veiculos = atualizarVeiculos ? dados.veiculos : [];
 
         if (!nome) {
             const erro = new Error('Nome do cliente é obrigatório.');
@@ -276,7 +290,7 @@ class ClientesService {
             try {
                 auditoriaService.registrar({
                     usuario: usuarioSessao,
-                    acao: 'CRIAR_CLIENTE',
+                    acao: 'CRIACAO',
                     tabela: 'clientes',
                     registroId: clienteIdFinal,
                     detalhes: { nome, cpf, telefone }
@@ -291,16 +305,18 @@ class ClientesService {
 
             if (errUpdate) throw errUpdate;
 
-            // Remove veículos antigos para reinserir lista atualizada
-            await supabaseClientes
-                .from('veiculos')
-                .delete()
-                .eq('cliente_id', clienteIdFinal);
+            // Só substitui veículos se a lista foi explicitamente enviada no payload
+            if (atualizarVeiculos) {
+                await supabaseClientes
+                    .from('veiculos')
+                    .delete()
+                    .eq('cliente_id', clienteIdFinal);
+            }
 
             try {
                 auditoriaService.registrar({
                     usuario: usuarioSessao,
-                    acao: 'ATUALIZAR_CLIENTE',
+                    acao: 'EDICAO',
                     tabela: 'clientes',
                     registroId: clienteIdFinal,
                     detalhes: { nome, cpf, telefone }
@@ -308,8 +324,8 @@ class ClientesService {
             } catch (_) {}
         }
 
-        // Insere veículos vinculados
-        if (veiculos.length > 0) {
+        // Insere veículos vinculados apenas quando enviados
+        if (atualizarVeiculos && veiculos.length > 0) {
             const veiculosFormatados = veiculos.map(v => ({
                 cliente_id: clienteIdFinal,
                 placa: (v.placa || '').toUpperCase().trim(),
@@ -357,7 +373,7 @@ class ClientesService {
         try {
             auditoriaService.registrar({
                 usuario: usuarioSessao,
-                acao: 'EXCLUIR_CLIENTE',
+                acao: 'EXCLUSAO',
                 tabela: 'clientes',
                 registroId: id,
                 detalhes: { nome: cliente.nome, cpf: cliente.cpf }

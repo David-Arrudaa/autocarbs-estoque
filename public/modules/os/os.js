@@ -558,15 +558,20 @@ const OSModule = {
             this.idEdicao = os.id;
             this.itensPecas = Array.isArray(os.itens_pecas) ? JSON.parse(JSON.stringify(os.itens_pecas)) : [];
             this.itensServicos = Array.isArray(os.itens_servicos) 
-                ? os.itens_servicos.map(s => ({
-                    servico_id: s.servico_id || null,
-                    codigo: s.codigo || '',
-                    nome: s.nome || '',
-                    preco: Number(s.preco) || 0,
-                    subtotal: Number(s.subtotal !== undefined ? s.subtotal : s.preco) || 0,
-                    descricao: s.descricao || '',
-                    mostrarDescricao: !!(s.descricao && s.descricao.trim()) || !!s.servico_id
-                }))
+                ? os.itens_servicos.map(s => {
+                    const qtd = Math.max(1, Number(s.qtd) || 1);
+                    const preco = Number(s.preco) || 0;
+                    return {
+                        servico_id: s.servico_id || null,
+                        codigo: s.codigo || '',
+                        nome: s.nome || '',
+                        qtd,
+                        preco,
+                        subtotal: Number(s.subtotal !== undefined ? s.subtotal : (qtd * preco)) || 0,
+                        descricao: s.descricao || '',
+                        mostrarDescricao: !!(s.descricao && s.descricao.trim()) || !!s.servico_id
+                    };
+                })
                 : [];
 
             const tituloEl = document.getElementById('os-form-titulo');
@@ -719,24 +724,26 @@ const OSModule = {
             return;
         }
 
+        this._listaProdutosRapido = lista;
         dd.innerHTML = lista.map((p, idx) => {
+            const esc = (v) => (window.UI ? UI.escapeHtml(v) : String(v || ''));
             const tipo = p.tipo || '';
             const modelo = p.modelo || '';
             const marca = p.marca || '';
             const nomeCompleto = `${tipo} ${modelo} ${marca}`.trim() || p.nome || 'PRODUTO';
-            const cod = p.codigo ? `[${p.codigo}] ` : '';
+            const cod = p.codigo ? `[${esc(p.codigo)}] ` : '';
             const precoVenda = Number(p.venda || p.vendaUnit || p.precoVenda || p.preco || 0);
             const estoqueQtd = Number(p.qtd || p.estoque || 0);
 
             return `
                 <div 
                     class="os-quick-dropdown-item ${idx === 0 ? 'highlighted' : ''}"
-                    onclick="OSModule.selecionarProdutoRapido(${JSON.stringify(p).replace(/"/g, '&quot;')})"
+                    onclick="OSModule.selecionarProdutoRapido(OSModule._listaProdutosRapido[${idx}])"
                     data-index="${idx}"
                 >
                     <div class="item-main">
-                        <div class="item-title">${cod}${window.UI ? UI.escapeHtml(nomeCompleto) : nomeCompleto}</div>
-                        <div class="item-subtitle">${p.marca ? p.marca + ' • ' : ''}Estoque: ${estoqueQtd} un.</div>
+                        <div class="item-title">${cod}${esc(nomeCompleto)}</div>
+                        <div class="item-subtitle">${p.marca ? esc(p.marca) + ' • ' : ''}Estoque: ${estoqueQtd} un.</div>
                     </div>
                     <div class="item-price">R$ ${precoVenda.toFixed(2).replace('.', ',')}</div>
                 </div>
@@ -827,7 +834,7 @@ const OSModule = {
         }
 
         const precoStr = (inpPreco ? inpPreco.value : '').trim();
-        const preco = parseFloat(precoStr.replace(/\./g, '').replace(',', '.')) || 0;
+        const preco = window.UI ? UI.parseMoeda(precoStr) : (parseFloat(precoStr.replace(/\./g, '').replace(',', '.')) || 0);
         const qtd = Math.max(1, parseInt(inpQtd ? inpQtd.value : 1, 10) || 1);
         const subtotal = qtd * preco;
 
@@ -880,7 +887,7 @@ const OSModule = {
             this.itensPecas[index].qtd = qtd;
             this.itensPecas[index].subtotal = qtd * (Number(this.itensPecas[index].preco) || 0);
         } else if (campo === 'preco') {
-            const preco = parseFloat(String(valor).replace(/\./g, '').replace(',', '.')) || 0;
+            const preco = window.UI ? UI.parseMoeda(valor) : (parseFloat(String(valor).replace(/\./g, '').replace(',', '.')) || 0);
             this.itensPecas[index].preco = preco;
             this.itensPecas[index].subtotal = (Number(this.itensPecas[index].qtd) || 1) * preco;
         }
@@ -1059,20 +1066,22 @@ const OSModule = {
             return;
         }
 
+        this._listaServicosRapido = lista;
         dd.innerHTML = lista.map((s, idx) => {
+            const esc = (v) => (window.UI ? UI.escapeHtml(v) : String(v || ''));
             const nome = s.nome || 'SERVIÇO';
-            const cod = s.codigo ? `[${s.codigo}] ` : '';
+            const cod = s.codigo ? `[${esc(s.codigo)}] ` : '';
             const preco = Number(s.preco || 0);
 
             return `
                 <div 
                     class="os-quick-dropdown-item ${idx === 0 ? 'highlighted' : ''}"
-                    onclick="OSModule.selecionarServicoRapido(${JSON.stringify(s).replace(/"/g, '&quot;')})"
+                    onclick="OSModule.selecionarServicoRapido(OSModule._listaServicosRapido[${idx}])"
                     data-index="${idx}"
                 >
                     <div class="item-main">
-                        <div class="item-title">${cod}${window.UI ? UI.escapeHtml(nome) : nome}</div>
-                        ${s.categoria ? `<div class="item-subtitle">${s.categoria}</div>` : ''}
+                        <div class="item-title">${cod}${esc(nome)}</div>
+                        ${s.categoria ? `<div class="item-subtitle">${esc(s.categoria)}</div>` : ''}
                     </div>
                     <div class="item-price">R$ ${preco.toFixed(2).replace('.', ',')}</div>
                 </div>
@@ -1161,7 +1170,7 @@ const OSModule = {
         }
 
         const precoStr = (inpPreco ? inpPreco.value : '').trim();
-        const preco = parseFloat(precoStr.replace(/\./g, '').replace(',', '.')) || 0;
+        const preco = window.UI ? UI.parseMoeda(precoStr) : (parseFloat(precoStr.replace(/\./g, '').replace(',', '.')) || 0);
         const qtd = Math.max(1, parseInt(inpQtd ? inpQtd.value : 1, 10) || 1);
         const subtotal = qtd * preco;
 
@@ -1215,7 +1224,7 @@ const OSModule = {
             this.itensServicos[index].qtd = qtd;
             this.itensServicos[index].subtotal = qtd * (Number(this.itensServicos[index].preco) || 0);
         } else if (campo === 'preco') {
-            const preco = parseFloat(String(valor).replace(/\./g, '').replace(',', '.')) || 0;
+            const preco = window.UI ? UI.parseMoeda(valor) : (parseFloat(String(valor).replace(/\./g, '').replace(',', '.')) || 0);
             this.itensServicos[index].preco = preco;
             this.itensServicos[index].subtotal = (Number(this.itensServicos[index].qtd) || 1) * preco;
         }
@@ -1327,7 +1336,7 @@ const OSModule = {
         const totalPecas = this.itensPecas.reduce((acc, p) => acc + ((Number(p.qtd) || 1) * (Number(p.preco) || 0)), 0);
 
         const descStr = this.getInputValue('os_valor_desconto');
-        const desconto = parseFloat(descStr.replace(/\./g, '').replace(',', '.')) || 0;
+        const desconto = window.UI ? UI.parseMoeda(descStr) : (parseFloat(descStr.replace(/\./g, '').replace(',', '.')) || 0);
         const totalGeral = Math.max(0, (totalServicos + totalPecas) - desconto);
 
         const elTotServicos = document.getElementById('display-total-servicos');
@@ -1367,10 +1376,10 @@ const OSModule = {
             this.setInputValue('os_data_inicial', dataInicial);
         }
 
-        const totalServicos = this.itensServicos.reduce((acc, s) => acc + (Number(s.preco) || 0), 0);
+        const totalServicos = this.itensServicos.reduce((acc, s) => acc + ((Number(s.qtd) || 1) * (Number(s.preco) || 0)), 0);
         const totalPecas = this.itensPecas.reduce((acc, p) => acc + ((Number(p.qtd) || 1) * (Number(p.preco) || 0)), 0);
         const descStr = this.getInputValue('os_valor_desconto');
-        const desconto = parseFloat(descStr.replace(/\./g, '').replace(',', '.')) || 0;
+        const desconto = window.UI ? UI.parseMoeda(descStr) : (parseFloat(descStr.replace(/\./g, '').replace(',', '.')) || 0);
         const totalGeral = Math.max(0, (totalServicos + totalPecas) - desconto);
 
         const uLogado = (window.obterUsuarioLogado && window.obterUsuarioLogado()) || window.usuarioLogado || {};
@@ -1776,34 +1785,34 @@ const OSModule = {
             <div class="os-doc-grid-dupla" style="display: flex !important; flex-direction: row !important; justify-content: space-between !important; gap: 20px !important; width: 100% !important; margin-bottom: 12px;">
                 <div class="os-doc-col-info" style="flex: 1 1 50%; max-width: 50%; font-size: 10.5px; line-height: 1.45;">
                     <div class="os-doc-col-titulo" style="font-weight: 800; font-size: 10px; color: #64748B; letter-spacing: 0.5px; margin-bottom: 3px; text-transform: uppercase;">CLIENTE</div>
-                    <div class="cli-nome" style="font-weight: 800; font-size: 12px; color: #0F172A;">${cliNome}</div>
-                    ${cliEndereco && cliEndereco !== 'Não informado' ? `<div style="color: #475569; margin-top: 2px;">${cliEndereco}</div>` : ''}
-                    <div style="color: #334155; margin-top: 2px;"><strong>Celular:</strong> ${tel}</div>
+                    <div class="cli-nome" style="font-weight: 800; font-size: 12px; color: #0F172A;">${window.UI ? UI.escapeHtml(cliNome) : cliNome}</div>
+                    ${cliEndereco && cliEndereco !== 'Não informado' ? `<div style="color: #475569; margin-top: 2px;">${window.UI ? UI.escapeHtml(cliEndereco) : cliEndereco}</div>` : ''}
+                    <div style="color: #334155; margin-top: 2px;"><strong>Celular:</strong> ${window.UI ? UI.escapeHtml(tel) : tel}</div>
                 </div>
 
                 <div class="os-doc-col-info" style="flex: 1 1 50%; max-width: 50%; font-size: 10.5px; line-height: 1.45;">
                     <div class="os-doc-col-titulo" style="font-weight: 800; font-size: 10px; color: #64748B; letter-spacing: 0.5px; margin-bottom: 3px; text-transform: uppercase;">RESPONSÁVEL</div>
-                    <div class="cli-nome" style="font-weight: 800; font-size: 12px; color: #0F172A;">${responsavelNome}</div>
+                    <div class="cli-nome" style="font-weight: 800; font-size: 12px; color: #0F172A;">${window.UI ? UI.escapeHtml(responsavelNome) : responsavelNome}</div>
                 </div>
             </div>
 
             <!-- 3. Parâmetros da OS (Faixa Estilizada) -->
             <div class="os-doc-info-strip" style="display: flex !important; flex-direction: row !important; justify-content: space-between !important; align-items: center !important; width: 100% !important; font-size: 10px; background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 6px; padding: 6px 12px; margin-bottom: 10px;">
-                <div><strong style="color: #64748B; font-weight: 700;">STATUS OS:</strong> <span style="font-weight: 700; color: #0F172A; text-transform: uppercase;">${statusLabel}</span></div>
-                <div><strong style="color: #64748B; font-weight: 700;">DATA INICIAL:</strong> <span style="font-weight: 600; color: #0F172A;">${dataIni}</span></div>
-                <div><strong style="color: #64748B; font-weight: 700;">DATA FINAL:</strong> <span style="font-weight: 600; color: #0F172A;">${dataFim}</span></div>
-                <div><strong style="color: #64748B; font-weight: 700;">GARANTIA:</strong> <span style="font-weight: 600; color: #0F172A;">${garantia}</span></div>
+                <div><strong style="color: #64748B; font-weight: 700;">STATUS OS:</strong> <span style="font-weight: 700; color: #0F172A; text-transform: uppercase;">${window.UI ? UI.escapeHtml(statusLabel) : statusLabel}</span></div>
+                <div><strong style="color: #64748B; font-weight: 700;">DATA INICIAL:</strong> <span style="font-weight: 600; color: #0F172A;">${window.UI ? UI.escapeHtml(dataIni) : dataIni}</span></div>
+                <div><strong style="color: #64748B; font-weight: 700;">DATA FINAL:</strong> <span style="font-weight: 600; color: #0F172A;">${window.UI ? UI.escapeHtml(dataFim) : dataFim}</span></div>
+                <div><strong style="color: #64748B; font-weight: 700;">GARANTIA:</strong> <span style="font-weight: 600; color: #0F172A;">${window.UI ? UI.escapeHtml(garantia) : garantia}</span></div>
             </div>
 
             <!-- Card dos Dados do Veículo -->
             <div class="os-doc-veiculo-bloco" style="font-size: 10px; line-height: 1.45; background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 6px; padding: 7px 12px; margin-bottom: 12px;">
                 <div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 4px;">
-                    <div><span style="color: #64748B; font-weight: 700;">VEÍCULO:</span> <strong style="font-size: 11.5px; color: #0F172A;">${mod}${os.veiculo_ano ? ` (${os.veiculo_ano})` : ''}</strong></div>
-                    <div><span style="color: #64748B; font-weight: 700;">PLACA:</span> <strong style="font-size: 11.5px; color: #0F172A; letter-spacing: 0.5px;">${placa}</strong></div>
+                    <div><span style="color: #64748B; font-weight: 700;">VEÍCULO:</span> <strong style="font-size: 11.5px; color: #0F172A;">${window.UI ? UI.escapeHtml(mod) : mod}${os.veiculo_ano ? ` (${window.UI ? UI.escapeHtml(os.veiculo_ano) : os.veiculo_ano})` : ''}</strong></div>
+                    <div><span style="color: #64748B; font-weight: 700;">PLACA:</span> <strong style="font-size: 11.5px; color: #0F172A; letter-spacing: 0.5px;">${window.UI ? UI.escapeHtml(placa) : placa}</strong></div>
                 </div>
                 <div style="display: flex; gap: 24px; color: #475569;">
-                    <div><strong>KM:</strong> ${km}</div>
-                    <div><strong>CHASSI:</strong> ${chassi}</div>
+                    <div><strong>KM:</strong> ${window.UI ? UI.escapeHtml(km) : km}</div>
+                    <div><strong>CHASSI:</strong> ${window.UI ? UI.escapeHtml(chassi) : chassi}</div>
                 </div>
             </div>
 

@@ -99,16 +99,27 @@ class CotacoesController {
 
             let resultado = null;
 
-            // Se id UUID válido foi fornecido, tenta atualizar
+            // Se id UUID válido foi fornecido, tenta atualizar (restringindo por dono se não for admin)
             if (id && String(id).length === 36) {
-                const { data, error } = await supabase
+                const isAdmin = req.user?.role === 'admin';
+                let updateQuery = supabase
                     .from('cotacoes')
                     .update(payload)
-                    .eq('id', id)
-                    .select();
+                    .eq('id', id);
+
+                if (!isAdmin) {
+                    updateQuery = updateQuery.eq('usuario_id', req.user?.id);
+                }
+
+                const { data, error } = await updateQuery.select();
 
                 if (!error && data && data.length > 0) {
                     resultado = data[0];
+                } else if (!error && (!data || data.length === 0) && !isAdmin) {
+                    return res.status(403).json({
+                        success: false,
+                        error: 'Você não tem permissão para alterar este orçamento.'
+                    });
                 }
             }
 
@@ -163,7 +174,7 @@ class CotacoesController {
 
             let deleteQuery = supabase
                 .from('cotacoes')
-                .delete()
+                .delete({ count: 'exact' })
                 .eq('id', id);
 
             // Operadores e supervisores só podem deletar suas próprias cotações

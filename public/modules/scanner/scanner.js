@@ -14,11 +14,14 @@ const ScannerModule = {
     scannerTorchLigada: false,
     scannerAudioCtx: null,
     scannerContexto: 'busca', // 'busca' ou 'cadastro'
+    _usbListenerRegistered: false,
 
     /**
-     * Inicializa eventos e listeners físicos
+     * Inicializa eventos e listeners físicos (idempotente)
      */
     init() {
+        if (this._usbListenerRegistered) return;
+        this._usbListenerRegistered = true;
         this.iniciarLeitorTecladoUSB();
     },
 
@@ -363,6 +366,7 @@ if (window.Estoque) {
     Estoque.tocarBeepScanner = () => ScannerModule.tocarBeepScanner();
 }
 
+// Inicialização garantida apenas uma vez (idempotente via _usbListenerRegistered)
 document.addEventListener('DOMContentLoaded', () => {
     ScannerModule.init();
 });

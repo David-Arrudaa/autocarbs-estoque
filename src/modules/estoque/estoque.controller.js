@@ -14,18 +14,18 @@ const estoqueService = require('./estoque.service');
  * Sem isso, uma busca com "%" retorna todos os registros.
  */
 function escaparIlike(valor) {
-    return String(valor).replace(/[\\%_]/g, (c) => `\\${c}`);
+    return String(valor)
+        .replace(/[,()*]/g, '')
+        .replace(/[\\%_]/g, (c) => `\\${c}`);
 }
 
 /**
- * Comparação de PIN em tempo constante (proteção contra timing attacks).
+ * Comparação de PIN em tempo constante (proteção contra timing attacks, sem truncamento).
  */
 function comparadorSeguro(pinFornecido, pinCorreto) {
-    const bufA = Buffer.alloc(64);
-    const bufB = Buffer.alloc(64);
-    Buffer.from(String(pinFornecido).trim()).copy(bufA);
-    Buffer.from(String(pinCorreto).trim()).copy(bufB);
-    return crypto.timingSafeEqual(bufA, bufB);
+    const hashA = crypto.createHash('sha256').update(String(pinFornecido || '').trim()).digest();
+    const hashB = crypto.createHash('sha256').update(String(pinCorreto || '').trim()).digest();
+    return crypto.timingSafeEqual(hashA, hashB);
 }
 
 class EstoqueController {
@@ -364,7 +364,7 @@ class EstoqueController {
 
             // Verifica se produto existe antes de operar
             const { data: prod, error: errBusca } = await supabase
-                .from('produtos').select('id, qtd, saidas').eq('id', id).single();
+                .from('produtos').select('id, tipo, modelo, qtd, saidas').eq('id', id).single();
 
             if (errBusca || !prod) {
                 return res.status(404).json({ success: false, error: 'Produto não encontrado.' });

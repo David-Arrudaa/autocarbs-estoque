@@ -197,11 +197,19 @@ class OSService {
 
         if (!this.usarFallback) {
             try {
-                const { data, error } = await supabase
-                    .from('ordens_servico')
-                    .select('*')
-                    .or(`id.eq.${id},numero.eq.${id}`)
-                    .maybeSingle();
+                // Valida o ID para evitar injeção na cláusula .or() do PostgREST
+                const idLimpo = idStr.replace(/[^a-zA-Z0-9_-]/g, '');
+                if (!idLimpo) return null;
+
+                const isNumeric = /^\d+$/.test(idLimpo);
+                let query = supabase.from('ordens_servico').select('*');
+                if (isNumeric) {
+                    query = query.or(`id.eq.${idLimpo},numero.eq.${idLimpo}`);
+                } else {
+                    query = query.eq('numero', idLimpo);
+                }
+
+                const { data, error } = await query.maybeSingle();
 
                 if (!error && data) return this.normalizarRegistro(data);
             } catch (_) {}
@@ -220,14 +228,37 @@ class OSService {
         const usuarioId = (usuarioInfo && usuarioInfo.id) ? usuarioInfo.id : (typeof usuarioInfo === 'string' || typeof usuarioInfo === 'number' ? usuarioInfo : null);
         const usuarioNome = (usuarioInfo && usuarioInfo.nome) ? usuarioInfo.nome.trim().toUpperCase() : null;
 
-        // Cálculo de totais
-        const itensPecas = Array.isArray(dados.itens_pecas) ? dados.itens_pecas : [];
-        const itensServicos = Array.isArray(dados.itens_servicos) ? dados.itens_servicos : [];
+        // Cálculo autoritativo de totais no servidor (nunca confia em subtotal/valor_total do cliente)
+        const itensPecas = (Array.isArray(dados.itens_pecas) ? dados.itens_pecas : []).map(p => {
+            const qtd = Math.max(1, Number(p.qtd) || 1);
+            const preco = Math.max(0, Number(p.preco) || 0);
+            return {
+                ...p,
+                qtd,
+                preco,
+                subtotal: Number((qtd * preco).toFixed(2))
+            };
+        });
+        const itensServicos = (Array.isArray(dados.itens_servicos) ? dados.itens_servicos : []).map(s => {
+            const qtd = Math.max(1, Number(s.qtd) || 1);
+            const preco = Math.max(0, Number(s.preco) || 0);
+            return {
+                ...s,
+                qtd,
+                preco,
+                subtotal: Number((qtd * preco).toFixed(2))
+            };
+        });
 
-        const valorPecas = itensPecas.reduce((acc, p) => acc + (Number(p.subtotal) || (Number(p.qtd || 1) * Number(p.preco || 0))), 0);
-        const valorServicos = itensServicos.reduce((acc, s) => acc + (Number(s.subtotal) || Number(s.preco || 0)), 0);
+        const valorPecas = Number(itensPecas.reduce((acc, p) => acc + p.subtotal, 0).toFixed(2));
+        const valorServicos = Number(itensServicos.reduce((acc, s) => acc + s.subtotal, 0).toFixed(2));
         const valorDesconto = Math.max(0, Number(dados.valor_desconto) || 0);
-        const valorTotal = Math.max(0, (Number(dados.valor_total) || (valorPecas + valorServicos)) - valorDesconto);
+        const valorTotal = Number(Math.max(0, (valorPecas + valorServicos) - valorDesconto).toFixed(2));
+
+        const STATUS_PERMITIDOS = new Set(['orcamento', 'aberta', 'em_andamento', 'aguardando_peca', 'finalizada', 'faturada', 'cancelada']);
+        const statusNormalizado = STATUS_PERMITIDOS.has(String(dados.status || '').toLowerCase())
+            ? String(dados.status).toLowerCase()
+            : null;
 
         if (dados.id) {
             // Edição: PRESERVA permanentemente quem criou a OS originalmente
@@ -246,17 +277,35 @@ class OSService {
             }
 
             if (!registroAntigo) {
-                throw new Error('Ordem de serviço não encontrada para edição.');
+                const erro = new Error('Ordem de serviço não encontrada para edição.');
+                erro.status = 404;
+                throw erro;
             }
 
             const criadorOriginal = (registroAntigo.criado_por || registroAntigo.usuario_criacao || registroAntigo.responsavel || usuarioNome || 'AUTOCAR BS').trim().toUpperCase();
-
             const relatorioTextoEdicao = dados.relatorio_tecnico !== undefined ? dados.relatorio_tecnico : (dados.laudo_tecnico !== undefined ? dados.laudo_tecnico : (registroAntigo.relatorio_tecnico || registroAntigo.laudo_tecnico || ''));
+
+            // Whitelist explícita de campos editáveis (evita Mass Assignment)
             const atualizado = {
                 ...registroAntigo,
-                ...dados,
                 id: registroAntigo.id,
                 numero: String(dados.numero || registroAntigo.numero || registroAntigo.id),
+                cliente_id: dados.cliente_id !== undefined ? (dados.cliente_id ? Number(dados.cliente_id) : null) : registroAntigo.cliente_id,
+                cliente_nome: dados.cliente_nome !== undefined ? String(dados.cliente_nome || 'CLIENTE NÃO IDENTIFICADO').trim().toUpperCase() : registroAntigo.cliente_nome,
+                cliente_telefone: dados.cliente_telefone !== undefined ? String(dados.cliente_telefone || '').trim() : registroAntigo.cliente_telefone,
+                veiculo_modelo: dados.veiculo_modelo !== undefined ? String(dados.veiculo_modelo || '').trim().toUpperCase() : registroAntigo.veiculo_modelo,
+                veiculo_ano: dados.veiculo_ano !== undefined ? String(dados.veiculo_ano || '').trim() : registroAntigo.veiculo_ano,
+                veiculo_placa: dados.veiculo_placa !== undefined ? String(dados.veiculo_placa || '').trim().toUpperCase() : registroAntigo.veiculo_placa,
+                veiculo_km: dados.veiculo_km !== undefined ? String(dados.veiculo_km || '').trim() : registroAntigo.veiculo_km,
+                veiculo_chassi: dados.veiculo_chassi !== undefined ? String(dados.veiculo_chassi || '').trim().toUpperCase() : registroAntigo.veiculo_chassi,
+                data_inicial: dados.data_inicial !== undefined ? String(dados.data_inicial || '') : registroAntigo.data_inicial,
+                data_final: dados.data_final !== undefined ? String(dados.data_final || '') : registroAntigo.data_final,
+                status: statusNormalizado || registroAntigo.status || 'orcamento',
+                termo_garantia: dados.termo_garantia !== undefined ? String(dados.termo_garantia || '90 dias') : registroAntigo.termo_garantia,
+                descricao_problema: dados.descricao_problema !== undefined ? String(dados.descricao_problema || '').trim() : registroAntigo.descricao_problema,
+                observacoes: dados.observacoes !== undefined ? String(dados.observacoes || '').trim() : registroAntigo.observacoes,
+                itens_pecas: itensPecas,
+                itens_servicos: itensServicos,
                 criado_por: criadorOriginal,
                 usuario_criacao: criadorOriginal,
                 responsavel: criadorOriginal,

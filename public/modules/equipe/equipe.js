@@ -166,8 +166,9 @@ const Usuarios = {
             return;
         }
 
-        const usuarioLogado = window.usuarioLogado || {};
-        const isAdmin = true;
+        const usuarioLogado = (window.obterUsuarioLogado && window.obterUsuarioLogado()) || window.usuarioLogado || {};
+        const isAdmin = usuarioLogado.role === 'admin';
+        this._mapaUsuarios = new Map(filtrados.map(u => [String(u.id), u]));
 
         tbody.innerHTML = filtrados.map(u => {
             const isSelf = usuarioLogado.id && usuarioLogado.id === u.id;
@@ -229,9 +230,9 @@ const Usuarios = {
                     <td data-label="Status">
                         <button type="button" 
                                 class="btn-toggle-status ${u.ativo ? 'ativo' : 'inativo'}" 
-                                onclick="Usuarios.alternarStatus('${u.id}', ${u.ativo}, '${UI.escapeHtml(u.nome)}')"
+                                onclick="Usuarios.alternarStatusPorId('${UI.escapeHtml(u.id)}')"
                                 title="Clique para ${u.ativo ? 'desativar' : 'ativar'} colaborador"
-                                ${isSelf ? 'disabled' : ''}>
+                                ${isSelf || !isAdmin ? 'disabled' : ''}>
                             ${statusBadge}
                         </button>
                     </td>
@@ -245,32 +246,47 @@ const Usuarios = {
                             ${isAdmin ? `
                                 <button type="button" 
                                         class="btn-action-usr btn-action-edit" 
-                                        onclick="Usuarios.abrirModalEditar('${u.id}')" 
+                                        onclick="Usuarios.abrirModalEditar('${UI.escapeHtml(u.id)}')" 
                                         title="Editar Dados do Colaborador (Exclusivo Admin)">
                                     <i class="ph ph-pencil-simple"></i>
                                     <span class="action-text">Editar</span>
                                 </button>
-                            ` : ''}
-                            <button type="button" 
-                                    class="btn-action-usr btn-action-pin" 
-                                    onclick="Usuarios.abrirModalPin('${u.id}', '${UI.escapeHtml(u.nome)}', '${UI.escapeHtml(u.email || '')}')" 
-                                    title="Redefinir Senha de Acesso">
-                                <i class="ph ph-key"></i>
-                                <span class="action-text">Redefinir Senha</span>
-                            </button>
-                            ${!isSelf ? `
                                 <button type="button" 
-                                        class="btn-action-usr btn-action-delete" 
-                                        onclick="Usuarios.excluir('${u.id}', '${UI.escapeHtml(u.nome)}')" 
-                                        title="Excluir Colaborador">
-                                    <i class="ph ph-trash"></i>
+                                        class="btn-action-usr btn-action-pin" 
+                                        onclick="Usuarios.abrirModalPinPorId('${UI.escapeHtml(u.id)}')" 
+                                        title="Redefinir Senha de Acesso">
+                                    <i class="ph ph-key"></i>
+                                    <span class="action-text">Redefinir Senha</span>
                                 </button>
+                                ${!isSelf ? `
+                                    <button type="button" 
+                                            class="btn-action-usr btn-action-delete" 
+                                            onclick="Usuarios.excluirPorId('${UI.escapeHtml(u.id)}')" 
+                                            title="Excluir Colaborador">
+                                        <i class="ph ph-trash"></i>
+                                    </button>
+                                ` : ''}
                             ` : ''}
                         </div>
                     </td>
                 </tr>
             `;
         }).join('');
+    },
+
+    alternarStatusPorId(id) {
+        const u = this._mapaUsuarios && this._mapaUsuarios.get(String(id));
+        if (u) this.alternarStatus(u.id, u.ativo, u.nome);
+    },
+
+    abrirModalPinPorId(id) {
+        const u = this._mapaUsuarios && this._mapaUsuarios.get(String(id));
+        if (u) this.abrirModalPin(u.id, u.nome, u.email || '');
+    },
+
+    excluirPorId(id) {
+        const u = this._mapaUsuarios && this._mapaUsuarios.get(String(id));
+        if (u) this.excluir(u.id, u.nome);
     },
 
     /**

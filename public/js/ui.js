@@ -49,12 +49,37 @@ const UI = {
     },
 
     /**
-     * Converte o texto com máscara de moeda de volta para float
+     * Converte texto de moeda (pt-BR ou decimal com ponto) para número float seguro.
+     * Exemplos: "1.234,56" -> 1234.56 | "30,50" -> 30.5 | "30.50" -> 30.5
+     */
+    parseMoeda(str) {
+        if (str === null || str === undefined || str === '') return 0;
+        if (typeof str === 'number') return Number.isFinite(str) ? str : 0;
+        let limpo = String(str).replace(/[^\d.,-]/g, '').trim();
+        if (!limpo) return 0;
+
+        if (limpo.includes(',')) {
+            // Padrão brasileiro: pontos são milhares, vírgula é decimal
+            limpo = limpo.replace(/\./g, '').replace(',', '.');
+        } else if ((limpo.match(/\./g) || []).length === 1) {
+            // Um único ponto: se tiver 1 ou 2 dígitos após o ponto, trata como decimal (ex: 30.50)
+            const partes = limpo.split('.');
+            if (partes[1].length > 2) {
+                limpo = limpo.replace(/\./g, '');
+            }
+        } else {
+            // Múltiplos pontos sem vírgula: separadores de milhar
+            limpo = limpo.replace(/\./g, '');
+        }
+        const num = parseFloat(limpo);
+        return Number.isFinite(num) ? num : 0;
+    },
+
+    /**
+     * Alias de compatibilidade para parseMoeda
      */
     lerMoeda(str) {
-        if (!str) return 0;
-        const limpo = String(str).replace(/\./g, '').replace(',', '.');
-        return parseFloat(limpo) || 0;
+        return this.parseMoeda(str);
     },
 
     /**
@@ -112,13 +137,36 @@ const UI = {
      * @param {'success'|'error'|'warning'|'info'} tipo - Tipo do toast
      * @param {number} duracao - Tempo em ms
      */
-    toast(mensagem, tipo = 'info', duracao = 3500) {
+    toast(mensagem, tipo = 'info', duracao = 4000) {
         if (tipo === 'error') {
             console.error(`[Aviso ${tipo}]:`, mensagem);
         } else {
             console.log(`[Aviso ${tipo}]:`, mensagem);
         }
-        return;
+
+        // Mantém avisos de sucesso/info silenciosos, mas exibe alertas visuais discretos para erros e avisos
+        if (tipo !== 'error' && tipo !== 'warning') return;
+
+        let container = document.getElementById('ui-toast-container');
+        if (!container) {
+            container = document.createElement('div');
+            container.id = 'ui-toast-container';
+            container.style.cssText = 'position:fixed;bottom:20px;right:20px;z-index:99999;display:flex;flex-direction:column;gap:8px;max-width:360px;pointer-events:none;';
+            document.body.appendChild(container);
+        }
+
+        const item = document.createElement('div');
+        const bg = tipo === 'error' ? '#fef2f2' : '#fffbeb';
+        const border = tipo === 'error' ? '#fecaca' : '#fde68a';
+        const color = tipo === 'error' ? '#991b1b' : '#92400e';
+        item.style.cssText = `background:${bg};border:1px solid ${border};color:${color};padding:10px 14px;border-radius:8px;font-size:0.875rem;font-weight:600;box-shadow:0 8px 20px rgba(0,0,0,0.12);pointer-events:auto;transition:opacity 0.2s ease;`;
+        item.textContent = String(mensagem || '');
+        container.appendChild(item);
+
+        setTimeout(() => {
+            item.style.opacity = '0';
+            setTimeout(() => item.remove(), 220);
+        }, duracao);
     },
 
     /**
@@ -148,6 +196,10 @@ const UI = {
 // ─── Atalho global da tecla ESC para fechar qualquer modal ativo ─────────────
 document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {
+        const modalScanner = document.getElementById('modal-scanner');
+        if (modalScanner && !modalScanner.classList.contains('hidden') && window.ScannerModule && typeof ScannerModule.fecharCameraScanner === 'function') {
+            ScannerModule.fecharCameraScanner();
+        }
         const modais = document.querySelectorAll('.modal-overlay:not(.hidden)');
         modais.forEach(modal => {
             if (modal.style.display !== 'none') {
@@ -158,8 +210,8 @@ document.addEventListener('keydown', (e) => {
         // Fecha sidebar no mobile se estiver aberta
         const sidebar = document.getElementById('app-sidebar');
         const backdrop = document.querySelector('.sidebar-backdrop');
-        if (sidebar && sidebar.classList.contains('mobile-open')) {
-            sidebar.classList.remove('mobile-open');
+        if (sidebar) {
+            sidebar.classList.remove('mobile-open', 'open');
         }
         if (backdrop && backdrop.classList.contains('active')) {
             backdrop.classList.remove('active');

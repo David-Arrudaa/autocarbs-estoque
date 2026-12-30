@@ -31,29 +31,8 @@ document.addEventListener('DOMContentLoaded', async () => {
         mostrarTelaLogin();
     });
 
-    // Enter nos inputs de login
-    const inputEmail = document.getElementById('login-email');
-    const inputSenha = document.getElementById('login-senha');
+    // Enter no input legado (inputs principais de login são gerenciados pelo AuthModule)
     const inputLegado = document.getElementById('senha-acesso');
-
-    if (inputEmail) {
-        inputEmail.addEventListener('keydown', (e) => {
-            if (e.key === 'Enter') {
-                if (inputSenha && !inputSenha.value) {
-                    inputSenha.focus();
-                } else {
-                    fazerLogin();
-                }
-            }
-        });
-    }
-
-    if (inputSenha) {
-        inputSenha.addEventListener('keydown', (e) => {
-            if (e.key === 'Enter') fazerLogin();
-        });
-    }
-
     if (inputLegado) {
         inputLegado.addEventListener('keydown', (e) => {
             if (e.key === 'Enter') fazerLogin();
@@ -133,7 +112,7 @@ function atualizarPerfilUsuario(usuario) {
     // Apenas o Administrador tem acesso ao módulo Equipe & Acessos
     const elGroupUsuarios = document.getElementById('group-usuarios');
     if (elGroupUsuarios) {
-        elGroupUsuarios.style.display = 'block';
+        elGroupUsuarios.style.display = usuario.role === 'admin' ? 'block' : 'none';
     }
 }
 

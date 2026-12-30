@@ -181,17 +181,21 @@ class ServicosService {
         const limit = Math.min(100, Math.max(1, parseInt(limite) || 15));
         const termoBusca = (busca || '').trim().toLowerCase();
 
+        const COLUNAS_ORDENACAO_SERVICOS = new Set(['id', 'codigo', 'nome', 'categoria', 'preco', 'tempo_estimado', 'created_at']);
+        const colunaOrdenacao = COLUNAS_ORDENACAO_SERVICOS.has(ordenarPor) ? ordenarPor : 'codigo';
+        const termoSeguro = termoBusca.replace(/[,()*]/g, '').replace(/[\\%_]/g, (c) => `\\${c}`);
+
         if (useSupabase) {
             try {
                 let query = supabase.from('servicos').select('*', { count: 'exact' });
-                if (termoBusca) {
-                    query = query.or(`nome.ilike.%${termoBusca}%,codigo.ilike.%${termoBusca}%,descricao.ilike.%${termoBusca}%`);
+                if (termoSeguro) {
+                    query = query.or(`nome.ilike.%${termoSeguro}%,codigo.ilike.%${termoSeguro}%,descricao.ilike.%${termoSeguro}%`);
                 }
                 if (categoria && categoria !== 'todos') {
                     query = query.eq('categoria', categoria);
                 }
-                const ascending = ordem.toLowerCase() === 'asc';
-                query = query.order(ordenarPor, { ascending });
+                const ascending = String(ordem || 'desc').toLowerCase() === 'asc';
+                query = query.order(colunaOrdenacao, { ascending });
                 const offset = (page - 1) * limit;
                 query = query.range(offset, offset + limit - 1);
 
