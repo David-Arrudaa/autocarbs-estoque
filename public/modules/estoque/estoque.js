@@ -533,7 +533,7 @@ const Estoque = {
             return;
         }
 
-        produtos.forEach(p => {
+        tbody.innerHTML = produtos.map(p => {
             const qtd = Number(p.qtd) || 0;
             const minimo = Number(p.minimo) || 0;
             const isLow = qtd < minimo;
@@ -551,7 +551,7 @@ const Estoque = {
             let markupBadge = '';
             if (compraNum > 0 && vendaNum > compraNum) {
                 const markup = Math.round(((vendaNum - compraNum) / compraNum) * 100);
-                markupBadge = `<span style="font-size:0.68rem; font-weight:700; color:#16A34A; line-height:1; margin-top:2px;">+${markup}%</span>`;
+                markupBadge = `<span class="erp-money-sub">+${markup}%</span>`;
             }
 
             let stockPillHtml = '';
@@ -577,51 +577,47 @@ const Estoque = {
                     </span>`;
             }
 
-            tbody.innerHTML += `
+            return `
                 <tr>
-                    <td style="width:7%; text-align:center;">
-                        <span class="product-id-badge" title="Código Interno: #${p.id}">${p.id}</span>
+                    <td class="col-code">
+                        <span class="erp-code-badge" title="Código Interno: #${p.id}">${p.id}</span>
                     </td>
-                    <td style="width:35%;">
-                        <span class="mobile-label">PRODUTO:</span>
-                        <div style="padding: 1px 0;">
-                            <span class="servico-nome-titulo" style="display:block; margin-bottom:2px;">${tipo} ${modelo}</span>
-                            <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
-                                ${marca ? `<span style="font-size:0.72rem; color:#64748B; font-weight:600;"><i class="ph ph-tag" style="font-size:0.72rem;"></i> ${marca}</span>` : ''}
-                                ${codigo ? `<span style="font-size:0.68rem; font-family:monospace; background:#F8FAFC; color:#334155; border:1px solid #CBD5E1; padding:1px 5px; border-radius:4px; font-weight:600; display:inline-flex; align-items:center; gap:3px;" title="Código de Barras / Ref"><i class="ph ph-barcode"></i> ${codigo}</span>` : '<span style="font-size:0.68rem; color:#94A3B8; font-style:italic;">Sem cód. barras</span>'}
+                    <td class="col-main">
+                        <div class="erp-cell-stack">
+                            <span class="erp-cell-primary">${tipo} ${modelo}</span>
+                            <div class="erp-cell-secondary">
+                                ${marca ? `<span><i class="ph ph-tag"></i> ${marca}</span>` : ''}
+                                ${codigo ? `<span style="font-family:monospace; background:#F8FAFC; color:#334155; border:1px solid #CBD5E1; padding:0 5px; border-radius:4px; font-weight:600; display:inline-flex; align-items:center; gap:3px;" title="Código de Barras / Ref"><i class="ph ph-barcode"></i> ${codigo}</span>` : '<span style="color:#94A3B8; font-style:italic;">Sem cód. barras</span>'}
                             </div>
                         </div>
                     </td>
-                    <td style="width:13%; text-align:right;" class="cell-financial">
-                        <span class="mobile-label">CUSTO:</span>
-                        <span style="color:#64748B; font-size:0.82rem; font-weight:600; font-variant-numeric:tabular-nums;">R$ ${compra}</span>
+                    <td class="col-money">
+                        <span class="erp-money">R$ ${compra}</span>
                     </td>
-                    <td style="width:13%; text-align:right;" class="cell-financial">
-                        <span class="mobile-label">VENDA:</span>
+                    <td class="col-money">
                         <div style="display:inline-flex; flex-direction:column; align-items:flex-end;">
-                            <span style="color:#0F172A; font-size:0.86rem; font-weight:700; font-variant-numeric:tabular-nums;">R$ ${venda}</span>
+                            <span class="erp-money-strong">R$ ${venda}</span>
                             ${markupBadge}
                         </div>
                     </td>
-                    <td style="width:14%; text-align:center;">
-                        <span class="mobile-label">ESTOQUE:</span>
+                    <td class="col-status">
                         ${stockPillHtml}
                     </td>
-                    <td style="width:14%; text-align:right;">
-                        <div class="actions-wrapper" style="justify-content:flex-end;">
-                            <button class="action-btn btn-action-view" onclick="Estoque.abrirFichaProduto(${p.id})" title="Visualizar Ficha Técnica & Movimentação (👁️)">
+                    <td class="col-actions">
+                        <div class="erp-actions">
+                            <button type="button" class="erp-action-btn is-view" onclick="Estoque.abrirFichaProduto(${p.id})" title="Visualizar Ficha Técnica & Movimentação">
                                 <i class="ph ph-eye"></i>
                             </button>
-                            <button class="action-btn btn-action-edit" onclick="Estoque.editarProduto(${p.id})" title="Editar Produto">
+                            <button type="button" class="erp-action-btn is-edit" onclick="Estoque.editarProduto(${p.id})" title="Editar Produto">
                                 <i class="ph ph-pencil-simple"></i>
                             </button>
-                            <button class="action-btn btn-action-del" onclick="Estoque.pedirSenhaExclusao(${p.id})" title="Excluir Produto">
+                            <button type="button" class="erp-action-btn is-delete" onclick="Estoque.pedirSenhaExclusao(${p.id})" title="Excluir Produto">
                                 <i class="ph ph-trash"></i>
                             </button>
                         </div>
                     </td>
                 </tr>`;
-        });
+        }).join('');
     },
 
     renderizarPaginacao() {

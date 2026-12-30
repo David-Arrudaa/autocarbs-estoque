@@ -1,18 +1,54 @@
 /**
  * =========================================================================
- * AUTOCAR BS - DESIGN SYSTEM DE TABELAS E LISTAGENS (erp-tables.css)
+ * AUTOCAR BS - COMPONENTE UNIVERSAL DE LISTAGENS E TABELAS (erp-tables.css)
  * =========================================================================
- * Fonte única de verdade visual para TODAS as abas de listagem do ERP:
- * Clientes, Produtos/Estoque, Serviços e Ordens de Serviço.
- * Usa seletores de alta especificidade (incluindo IDs) para garantir 100%
- * de uniformidade de espaçamento, alinhamento, altura de linha e tipografia.
+ * Sistema reutilizável (Design System) para TODAS as abas de listagem do ERP:
+ * - Clientes, Produtos/Estoque, Serviços, Ordens de Serviço e futuras abas.
+ *
+ * Estrutura padrão para qualquer nova aba:
+ *   .erp-list-view
+ *     ├── .erp-list-toolbar
+ *     │     ├── .erp-list-toolbar-start  (.erp-btn-primary, badges)
+ *     │     ├── .erp-list-search         (input + limpar/scanner)
+ *     │     └── .erp-list-toolbar-end    (filtros + .erp-btn-icon)
+ *     └── .erp-list-card
+ *           ├── .erp-list-table-wrap > table.erp-list-table
+ *           │     ├── th.col-code / td.col-code       (.erp-code-badge)
+ *           │     ├── th.col-main / td.col-main       (.erp-cell-primary + .erp-cell-secondary)
+ *           │     ├── th.col-meta / td.col-meta       (texto secundário / CPF / Tel / Data / Placa)
+ *           │     ├── th.col-money / td.col-money     (.erp-money / .erp-money-accent)
+ *           │     ├── th.col-status / td.col-status   (badges de status/estoque)
+ *           │     └── th.col-actions / td.col-actions (.erp-actions > .erp-action-btn)
+ *           └── .erp-list-footer
+ *                 ├── .erp-list-count
+ *                 └── .erp-list-pagination (.erp-page-btn + .erp-page-indicator)
  */
 
-/* 1. Containers e Subviews: exatamente o mesmo espaçamento (16px) entre Toolbar e Tabela */
-.clientes-module-container,
-.estoque-module-container,
-.servicos-module-container,
-.os-module-container {
+:root {
+    --erp-surface: #ffffff;
+    --erp-surface-subtle: #f8fafc;
+    --erp-border: #e2e8f0;
+    --erp-border-strong: #cbd5e1;
+    --erp-text: #0f172a;
+    --erp-text-body: #334155;
+    --erp-text-muted: #64748b;
+    --erp-primary: #2563eb;
+    --erp-primary-hover: #1d4ed8;
+    --erp-edit: #0d9488;
+    --erp-edit-hover: #0f766e;
+    --erp-radius-card: 12px;
+    --erp-radius-ctrl: 8px;
+    --erp-ctrl-height: 38px;
+    --erp-row-height: 54px;
+    --erp-thead-height: 42px;
+    --erp-gap: 14px;
+}
+
+/* 1. Container principal da listagem */
+.erp-list-view {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: var(--erp-gap) !important;
     width: 100% !important;
     max-width: 100% !important;
     margin: 0 !important;
@@ -20,163 +56,195 @@
     box-sizing: border-box !important;
 }
 
-.clientes-subview:not(.hidden),
-.servicos-subview:not(.hidden),
-.os-subview:not(.hidden),
-#tab-pane-produtos:not(.hidden) {
-    display: flex !important;
-    flex-direction: column !important;
-    gap: 16px !important;
-    width: 100% !important;
-    margin: 0 !important;
-    padding: 0 !important;
+.erp-list-view.hidden {
+    display: none !important;
 }
 
-/* 2. Barra Superior (Toolbar Card) 100% Padronizada (sem margin-bottom extra) */
-.clientes-toolbar-card,
-.produtos-toolbar-card,
-.servicos-toolbar-card,
-.os-toolbar-card {
+/* 2. Barra Superior (Toolbar) */
+.erp-list-toolbar {
     display: flex !important;
     align-items: center !important;
     justify-content: space-between !important;
     flex-wrap: wrap !important;
-    gap: 12px !important;
-    background: #ffffff !important;
-    border: 1px solid #e2e8f0 !important;
-    border-radius: 12px !important;
-    padding: 12px 16px !important;
+    gap: 10px !important;
+    background: var(--erp-surface) !important;
+    border: 1px solid var(--erp-border) !important;
+    border-radius: var(--erp-radius-card) !important;
+    padding: 11px 16px !important;
     margin: 0 !important;
-    min-height: 64px !important;
-    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04) !important;
+    min-height: 62px !important;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04) !important;
     box-sizing: border-box !important;
 }
 
-.clientes-toolbar-left,
-.produtos-toolbar-left,
-.servicos-toolbar-left,
-.os-toolbar-left {
+.erp-list-toolbar-start,
+.erp-list-toolbar-end {
     display: flex !important;
     align-items: center !important;
-    gap: 10px !important;
+    gap: 8px !important;
     flex-wrap: wrap !important;
 }
 
-.os-toolbar-left {
-    flex: 1 1 320px !important;
-}
-
-/* Botão Primário Unificado (+ Cliente, + Novo Produto, + Adicionar Serviço, + Nova OS) */
-.btn-novo-cliente-legacy,
-.btn-novo-produto-hero,
-.btn-novo-servico-hero,
-.btn-nova-os-hero {
+/* Botão Primário Unificado */
+.erp-btn-primary {
     display: inline-flex !important;
     align-items: center !important;
     justify-content: center !important;
-    gap: 8px !important;
-    height: 38px !important;
-    padding: 0 16px !important;
-    border-radius: 8px !important;
+    gap: 7px !important;
+    height: var(--erp-ctrl-height) !important;
+    padding: 0 15px !important;
+    border-radius: var(--erp-radius-ctrl) !important;
     border: none !important;
-    background: #2563eb !important;
+    background: var(--erp-primary) !important;
     color: #ffffff !important;
     font-size: 13.5px !important;
     font-weight: 600 !important;
     letter-spacing: -0.01em !important;
     white-space: nowrap !important;
     cursor: pointer !important;
-    box-shadow: 0 1px 2px rgba(37, 99, 235, 0.25) !important;
-    transition: background-color 0.15s ease, transform 0.1s ease, box-shadow 0.15s ease !important;
+    box-shadow: 0 1px 2px rgba(37, 99, 235, 0.22) !important;
+    transition: background-color 0.14s ease, transform 0.1s ease, box-shadow 0.14s ease !important;
 }
 
-.btn-novo-cliente-legacy:hover,
-.btn-novo-produto-hero:hover,
-.btn-novo-servico-hero:hover,
-.btn-nova-os-hero:hover {
-    background: #1d4ed8 !important;
-    box-shadow: 0 3px 8px rgba(37, 99, 235, 0.3) !important;
+.erp-btn-primary:hover {
+    background: var(--erp-primary-hover) !important;
+    box-shadow: 0 3px 8px rgba(37, 99, 235, 0.28) !important;
 }
 
-/* Campo de Pesquisa Unificado */
-.clientes-search-box,
-.produtos-search-box,
-.servicos-search-box,
-.os-search-box {
+.erp-btn-primary:active {
+    transform: translateY(1px);
+}
+
+/* Botão Secundário / Ícone (Recarregar, Etiquetas, etc.) */
+.erp-btn-secondary,
+.erp-btn-icon {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 6px !important;
+    height: var(--erp-ctrl-height) !important;
+    padding: 0 12px !important;
+    border-radius: var(--erp-radius-ctrl) !important;
+    border: 1px solid var(--erp-border-strong) !important;
+    background: var(--erp-surface) !important;
+    color: var(--erp-text-body) !important;
+    font-size: 13px !important;
+    font-weight: 600 !important;
+    white-space: nowrap !important;
+    cursor: pointer !important;
+    transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease !important;
+}
+
+.erp-btn-icon {
+    width: var(--erp-ctrl-height) !important;
+    padding: 0 !important;
+    font-size: 16px !important;
+}
+
+.erp-btn-secondary:hover,
+.erp-btn-icon:hover {
+    background: var(--erp-surface-subtle) !important;
+    border-color: #94a3b8 !important;
+    color: var(--erp-text) !important;
+}
+
+/* Badge de Contador na Toolbar (ex: Clientes 268) */
+.erp-toolbar-pill {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 7px !important;
+    height: var(--erp-ctrl-height) !important;
+    padding: 0 12px !important;
+    border-radius: var(--erp-radius-ctrl) !important;
+    border: 1px solid var(--erp-border) !important;
+    background: var(--erp-surface-subtle) !important;
+    color: var(--erp-text-body) !important;
+    font-size: 13px !important;
+    font-weight: 600 !important;
+    white-space: nowrap !important;
+}
+
+.erp-toolbar-pill .erp-pill-count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 24px;
+    height: 20px;
+    padding: 0 7px;
+    border-radius: 999px;
+    background: #eff6ff;
+    color: var(--erp-primary);
+    font-size: 11.5px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+
+/* Barra de Pesquisa Unificada */
+.erp-list-search {
     position: relative !important;
     display: flex !important;
     align-items: center !important;
-    flex: 1 1 260px !important;
-    min-width: 220px !important;
-    height: 38px !important;
-    background: #f8fafc !important;
-    border: 1px solid #cbd5e1 !important;
-    border-radius: 8px !important;
+    flex: 1 1 240px !important;
+    min-width: 200px !important;
+    height: var(--erp-ctrl-height) !important;
+    background: var(--erp-surface-subtle) !important;
+    border: 1px solid var(--erp-border-strong) !important;
+    border-radius: var(--erp-radius-ctrl) !important;
     padding: 0 12px !important;
     gap: 8px !important;
     box-sizing: border-box !important;
-    transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease !important;
+    transition: border-color 0.14s ease, box-shadow 0.14s ease, background-color 0.14s ease !important;
 }
 
-.clientes-search-box:focus-within,
-.produtos-search-box:focus-within,
-.servicos-search-box:focus-within,
-.os-search-box:focus-within {
-    background: #ffffff !important;
-    border-color: #2563eb !important;
+.erp-list-search:focus-within {
+    background: var(--erp-surface) !important;
+    border-color: var(--erp-primary) !important;
     box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12) !important;
 }
 
-.clientes-search-box input,
-.produtos-search-box input,
-.servicos-search-box input,
-.os-search-box input {
-    width: 100% !important;
-    height: 100% !important;
-    border: none !important;
-    background: transparent !important;
-    font-size: 13.5px !important;
-    color: #0f172a !important;
-    outline: none !important;
-    padding: 0 !important;
-    margin: 0 !important;
-    box-shadow: none !important;
-}
-
-.clientes-search-box i.ph-magnifying-glass,
-.produtos-search-box i.ph-magnifying-glass,
-.servicos-search-box i.ph-magnifying-glass,
-.os-search-box i.ph-magnifying-glass {
-    color: #64748b !important;
+.erp-list-search > i.ph-magnifying-glass {
+    color: var(--erp-text-muted) !important;
     font-size: 16px !important;
     flex-shrink: 0 !important;
     position: static !important;
     transform: none !important;
 }
 
-/* Controles secundários da Toolbar na mesma altura exata de 38px */
-.clientes-toolbar-card .btn-secondary,
-.produtos-toolbar-card .btn-secondary,
-.servicos-toolbar-card .btn-secondary,
-.os-toolbar-card .btn-secondary,
-.os-toolbar-card .select-filtro-os,
-.os-toolbar-card .input-filtro-data,
-.clientes-badge-header {
-    height: 38px !important;
-    min-height: 38px !important;
-    border-radius: 8px !important;
+.erp-list-search input {
+    width: 100% !important;
+    height: 100% !important;
+    border: none !important;
+    background: transparent !important;
+    font-size: 13.5px !important;
+    color: var(--erp-text) !important;
+    outline: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    box-shadow: none !important;
+}
+
+.erp-list-search input::placeholder {
+    color: #94a3b8 !important;
+}
+
+/* Selects e inputs de data na toolbar */
+.erp-list-toolbar select,
+.erp-list-toolbar input[type="date"] {
+    height: var(--erp-ctrl-height) !important;
+    border: 1px solid var(--erp-border-strong) !important;
+    border-radius: var(--erp-radius-ctrl) !important;
+    background: var(--erp-surface) !important;
+    color: var(--erp-text) !important;
     font-size: 13px !important;
+    padding: 0 10px !important;
     box-sizing: border-box !important;
 }
 
-/* 3. Card da Tabela Unificado */
-.clientes-table-card,
-.produtos-table-card,
-.servicos-table-card,
-.os-table-card {
-    background: #ffffff !important;
-    border: 1px solid #e2e8f0 !important;
-    border-radius: 12px !important;
+/* 3. Card da Tabela */
+.erp-list-card {
+    background: var(--erp-surface) !important;
+    border: 1px solid var(--erp-border) !important;
+    border-radius: var(--erp-radius-card) !important;
     overflow: hidden !important;
     box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05) !important;
     width: 100% !important;
@@ -184,34 +252,30 @@
     box-sizing: border-box !important;
 }
 
-.clientes-table-card .table-responsive,
-.produtos-table-card .table-responsive,
-.servicos-table-card .table-responsive,
-.os-table-card .table-responsive {
+.erp-list-table-wrap {
     width: 100% !important;
     overflow-x: auto !important;
     margin: 0 !important;
     padding: 0 !important;
 }
 
-/* 4. Tabela Padrão ERP — Seletores com ID vencem 100% das regras antigas */
-#tabela-clientes,
-#table-estoque-geral,
-#tabela-servicos-grid,
-#tabela-os-grid,
-.erp-modern-table {
+/* 4. Tabela Padrão (.erp-list-table) */
+table.erp-list-table {
     width: 100% !important;
     border-collapse: collapse !important;
+    border-spacing: 0 !important;
     margin: 0 !important;
+    table-layout: auto !important;
 }
 
-#tabela-clientes thead th,
-#table-estoque-geral thead th,
-#tabela-servicos-grid thead th,
-#tabela-os-grid thead th,
-.erp-modern-table thead th {
-    height: 44px !important;
-    padding: 10px 16px !important;
+table.erp-list-table thead tr {
+    background: var(--erp-surface-subtle) !important;
+    border-bottom: 1px solid var(--erp-border) !important;
+}
+
+table.erp-list-table thead th {
+    height: var(--erp-thead-height) !important;
+    padding: 0 16px !important;
     font-size: 11.5px !important;
     font-weight: 700 !important;
     color: #475569 !important;
@@ -219,162 +283,180 @@
     letter-spacing: 0.04em !important;
     white-space: nowrap !important;
     vertical-align: middle !important;
-    background: #f8fafc !important;
-    border-bottom: 1px solid #e2e8f0 !important;
+    text-align: left;
+    background: var(--erp-surface-subtle) !important;
+    border-bottom: 1px solid var(--erp-border) !important;
     box-sizing: border-box !important;
 }
 
-/* Alinhamento horizontal IDÊNTICO da 1ª coluna (CÓD. / N° OS) em todas as abas */
-#tabela-clientes thead th:first-child,
-#tabela-clientes tbody td:first-child,
-#table-estoque-geral thead th:first-child,
-#table-estoque-geral tbody td:first-child,
-#tabela-servicos-grid thead th:first-child,
-#tabela-servicos-grid tbody td:first-child,
-#tabela-os-grid thead th:first-child,
-#tabela-os-grid tbody td:first-child {
-    width: 84px !important;
-    min-width: 84px !important;
-    max-width: 84px !important;
-    padding: 0 12px 0 16px !important;
-    text-align: center !important;
-}
-
-/* A 2ª coluna (Nome / Produto / Serviço / Cliente) absorve o espaço restante,
-   impedindo que tabelas com menos colunas (ex: Serviços) estiquem a coluna CÓD. */
-#tabela-clientes thead th:nth-child(2),
-#tabela-clientes tbody td:nth-child(2),
-#table-estoque-geral thead th:nth-child(2),
-#table-estoque-geral tbody td:nth-child(2),
-#tabela-servicos-grid thead th:nth-child(2),
-#tabela-servicos-grid tbody td:nth-child(2),
-#tabela-os-grid thead th:nth-child(2),
-#tabela-os-grid tbody td:nth-child(2) {
-    width: 45% !important;
-    min-width: 240px !important;
-}
-
-/* Alinhamento consistente da última coluna (AÇÕES) */
-#tabela-clientes thead th:last-child,
-#tabela-clientes tbody td:last-child,
-#table-estoque-geral thead th:last-child,
-#table-estoque-geral tbody td:last-child,
-#tabela-servicos-grid thead th:last-child,
-#tabela-servicos-grid tbody td:last-child,
-#tabela-os-grid thead th:last-child,
-#tabela-os-grid tbody td:last-child {
-    width: 1% !important;
-    padding-right: 16px !important;
-    text-align: right !important;
-    white-space: nowrap !important;
-}
-
-#tabela-clientes tbody tr,
-#table-estoque-geral tbody tr,
-#tabela-servicos-grid tbody tr,
-#tabela-os-grid tbody tr,
-.erp-modern-table tbody tr {
-    height: 52px !important;
+table.erp-list-table tbody tr {
+    height: var(--erp-row-height) !important;
+    background: var(--erp-surface) !important;
     border-bottom: 1px solid #f1f5f9 !important;
     transition: background-color 0.12s ease !important;
-    background: #ffffff;
 }
 
-#tabela-clientes tbody tr:last-child,
-#table-estoque-geral tbody tr:last-child,
-#tabela-servicos-grid tbody tr:last-child,
-#tabela-os-grid tbody tr:last-child,
-.erp-modern-table tbody tr:last-child {
+table.erp-list-table tbody tr:last-child {
     border-bottom: none !important;
 }
 
-#tabela-clientes tbody tr:hover,
-#table-estoque-geral tbody tr:hover,
-#tabela-servicos-grid tbody tr:hover,
-#tabela-os-grid tbody tr:hover,
-.erp-modern-table tbody tr:hover {
-    background: #f8fafc !important;
+table.erp-list-table tbody tr:hover {
+    background: var(--erp-surface-subtle) !important;
 }
 
-/* Mesma altura EXATA (52px) em TODAS as células — 1 linha ou 2 linhas (Produtos) ficam idênticas */
-#tabela-clientes tbody td,
-#table-estoque-geral tbody td,
-#tabela-servicos-grid tbody td,
-#tabela-os-grid tbody td,
-.erp-modern-table tbody td {
+table.erp-list-table tbody td {
+    height: var(--erp-row-height) !important;
     padding: 0 16px !important;
-    height: 52px !important;
     font-size: 13px !important;
-    color: #1e293b !important;
+    color: var(--erp-text-body) !important;
     vertical-align: middle !important;
     line-height: 1.25 !important;
     font-variant-numeric: tabular-nums !important;
     box-sizing: border-box !important;
 }
 
-/* Subtítulos dentro de células (ex: marca/cód. barras em Produtos) compactos para manter exatamente 52px */
-#table-estoque-geral tbody td small,
-#table-estoque-geral tbody td .prod-meta,
-#table-estoque-geral tbody td .produto-subinfo,
-#table-estoque-geral tbody td .margem-lucro {
-    font-size: 11px !important;
-    line-height: 1.15 !important;
-    margin-top: 2px !important;
+/* 5. Colunas Semânticas — Alinhamento IDÊNTICO em todas as abas */
+table.erp-list-table th.col-code,
+table.erp-list-table td.col-code {
+    width: 84px !important;
+    min-width: 84px !important;
+    max-width: 84px !important;
+    padding: 0 12px 0 16px !important;
+    text-align: center !important;
+    white-space: nowrap !important;
 }
 
-/* Tipografia unificada do texto principal da linha */
-#tabela-clientes .servico-nome-titulo,
-#tabela-servicos-grid .servico-nome-titulo,
-#tabela-os-grid .os-cliente-nome-single,
-#table-estoque-geral .prod-nome,
-#table-estoque-geral .produto-nome-principal,
-#table-estoque-geral td:nth-child(2) strong,
-#table-estoque-geral td:nth-child(2) .product-name {
-    font-size: 13px !important;
-    font-weight: 700 !important;
-    color: #0f172a !important;
-    line-height: 1.2 !important;
-    letter-spacing: -0.01em !important;
+table.erp-list-table th.col-main,
+table.erp-list-table td.col-main {
+    width: 44% !important;
+    min-width: 240px !important;
+    text-align: left !important;
 }
 
-/* Badge de Código Unificado (Clientes, Produtos, Serviços e OS) */
-#tabela-clientes .badge-codigo,
-#table-estoque-geral .badge-codigo,
-#tabela-servicos-grid .badge-codigo,
-#tabela-os-grid .badge-codigo-os,
-.erp-modern-table .badge-codigo,
-.erp-modern-table .badge-codigo-os {
+table.erp-list-table th.col-meta,
+table.erp-list-table td.col-meta {
+    white-space: nowrap !important;
+    text-align: left !important;
+}
+
+table.erp-list-table th.col-center,
+table.erp-list-table td.col-center {
+    white-space: nowrap !important;
+    text-align: center !important;
+}
+
+table.erp-list-table th.col-money,
+table.erp-list-table td.col-money {
+    white-space: nowrap !important;
+    text-align: right !important;
+}
+
+table.erp-list-table th.col-status,
+table.erp-list-table td.col-status {
+    white-space: nowrap !important;
+    text-align: center !important;
+}
+
+table.erp-list-table th.col-actions,
+table.erp-list-table td.col-actions {
+    width: 1% !important;
+    white-space: nowrap !important;
+    text-align: right !important;
+    padding-right: 16px !important;
+}
+
+/* 6. Elementos Internos Padronizados */
+.erp-code-badge {
     display: inline-flex !important;
     align-items: center !important;
     justify-content: center !important;
     min-width: 54px !important;
     height: 28px !important;
     padding: 0 8px !important;
-    background: #f8fafc !important;
-    border: 1px solid #cbd5e1 !important;
+    background: var(--erp-surface-subtle) !important;
+    border: 1px solid var(--erp-border-strong) !important;
     border-radius: 7px !important;
     font-size: 12px !important;
     font-weight: 700 !important;
-    color: #334155 !important;
+    color: var(--erp-text-body) !important;
     font-variant-numeric: tabular-nums !important;
     white-space: nowrap !important;
-    margin: 0 !important;
+    line-height: 1 !important;
 }
 
-/* Impede quebra de linha em badges de estoque / placa / status */
-.erp-modern-table .stock-pill,
-.erp-modern-table .badge-estoque,
-.erp-modern-table .status-badge,
-.erp-modern-table .badge-status-os,
-.erp-modern-table .os-placa-badge {
+.erp-cell-stack {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 2px;
+    min-width: 0;
+}
+
+.erp-cell-primary {
+    font-size: 13px !important;
+    font-weight: 700 !important;
+    color: var(--erp-text) !important;
+    line-height: 1.2 !important;
+    letter-spacing: -0.01em !important;
+    text-transform: uppercase;
+}
+
+.erp-cell-secondary {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    font-size: 11px !important;
+    font-weight: 500 !important;
+    color: var(--erp-text-muted) !important;
+    line-height: 1.15 !important;
+}
+
+.erp-money {
+    font-size: 13px !important;
+    font-weight: 600 !important;
+    color: var(--erp-text-body) !important;
+    font-variant-numeric: tabular-nums !important;
+    white-space: nowrap !important;
+}
+
+.erp-money-strong {
+    font-size: 13px !important;
+    font-weight: 700 !important;
+    color: var(--erp-text) !important;
+    font-variant-numeric: tabular-nums !important;
+    white-space: nowrap !important;
+}
+
+.erp-money-accent {
+    font-size: 13px !important;
+    font-weight: 700 !important;
+    color: #15803d !important;
+    font-variant-numeric: tabular-nums !important;
+    white-space: nowrap !important;
+}
+
+.erp-money-sub {
+    display: block;
+    font-size: 10.5px !important;
+    font-weight: 700 !important;
+    color: #16a34a !important;
+    line-height: 1.1 !important;
+    margin-top: 1px !important;
+}
+
+/* Badges de status / estoque / placa sempre em 1 linha */
+table.erp-list-table .stock-pill,
+table.erp-list-table .badge-status-os,
+table.erp-list-table .os-placa-badge {
     white-space: nowrap !important;
     display: inline-flex !important;
     align-items: center !important;
     gap: 5px !important;
 }
 
-/* 5. Botões de Ação Unificados (32x32, gap 6px, Editar em destaque Teal) */
-.erp-modern-table .actions-wrapper {
+/* 7. Botões de Ação Unificados (32x32, gap 6px) */
+.erp-actions {
     display: inline-flex !important;
     align-items: center !important;
     justify-content: flex-end !important;
@@ -382,7 +464,7 @@
     white-space: nowrap !important;
 }
 
-.erp-modern-table .action-btn {
+.erp-action-btn {
     display: inline-flex !important;
     align-items: center !important;
     justify-content: center !important;
@@ -391,130 +473,116 @@
     min-width: 32px !important;
     padding: 0 !important;
     border-radius: 8px !important;
-    border: 1px solid #e2e8f0 !important;
-    background: #ffffff !important;
+    border: 1px solid var(--erp-border) !important;
+    background: var(--erp-surface) !important;
     color: #475569 !important;
     font-size: 15px !important;
     cursor: pointer !important;
     transition: all 0.14s ease !important;
 }
 
-.erp-modern-table .action-btn:hover {
+.erp-action-btn:hover {
     background: #f1f5f9 !important;
-    border-color: #cbd5e1 !important;
-    color: #0f172a !important;
+    border-color: var(--erp-border-strong) !important;
+    color: var(--erp-text) !important;
 }
 
-.erp-modern-table .action-btn.btn-action-edit {
-    background: #0d9488 !important;
-    border-color: #0d9488 !important;
+.erp-action-btn.is-edit {
+    background: var(--erp-edit) !important;
+    border-color: var(--erp-edit) !important;
     color: #ffffff !important;
 }
 
-.erp-modern-table .action-btn.btn-action-edit:hover {
-    background: #0f766e !important;
-    border-color: #0f766e !important;
+.erp-action-btn.is-edit:hover {
+    background: var(--erp-edit-hover) !important;
+    border-color: var(--erp-edit-hover) !important;
     color: #ffffff !important;
 }
 
-.erp-modern-table .action-btn.btn-action-del:hover {
+.erp-action-btn.is-delete:hover {
     background: #fef2f2 !important;
     border-color: #fecaca !important;
     color: #dc2626 !important;
 }
 
-.erp-modern-table .action-btn.btn-action-wa:hover {
+.erp-action-btn.is-whatsapp:hover {
     background: #f0fdf4 !important;
     border-color: #bbf7d0 !important;
     color: #16a34a !important;
 }
 
-.erp-modern-table .action-btn.btn-action-print:hover {
+.erp-action-btn.is-print:hover {
     background: #eff6ff !important;
     border-color: #bfdbfe !important;
-    color: #2563eb !important;
+    color: var(--erp-primary) !important;
 }
 
-/* 6. Rodapé de Paginação 100% Padronizado */
-.clientes-pagination-bar,
-.produtos-table-card .pagination-erp,
-.servicos-table-card .pagination-erp,
-.os-table-card .pagination-erp {
+/* 8. Rodapé de Paginação Unificado */
+.erp-list-footer {
     display: flex !important;
     align-items: center !important;
     justify-content: space-between !important;
     flex-wrap: wrap !important;
     gap: 12px !important;
-    padding: 12px 20px !important;
-    min-height: 58px !important;
-    background: #ffffff !important;
-    border-top: 1px solid #e2e8f0 !important;
+    padding: 11px 20px !important;
+    min-height: 56px !important;
+    background: var(--erp-surface) !important;
+    border-top: 1px solid var(--erp-border) !important;
     margin: 0 !important;
     box-sizing: border-box !important;
 }
 
-.clientes-pagination-bar .pagination-info,
-.pagination-erp .pagination-count {
+.erp-list-count {
     font-size: 13px !important;
-    color: #64748b !important;
+    color: var(--erp-text-muted) !important;
     font-weight: 500 !important;
     margin: 0 !important;
 }
 
-.clientes-pagination-bar .pagination-controls,
-.pagination-erp .pagination-controls {
+.erp-list-pagination {
     display: inline-flex !important;
     align-items: center !important;
     gap: 10px !important;
 }
 
-.clientes-pagination-bar .pagination-current,
-.pagination-erp .page-info {
+.erp-page-indicator {
     font-size: 13px !important;
     font-weight: 600 !important;
-    color: #334155 !important;
+    color: var(--erp-text-body) !important;
     min-width: 92px !important;
     text-align: center !important;
 }
 
-.clientes-pagination-bar .btn-sm,
-.pagination-erp .btn-page {
+.erp-page-btn {
     display: inline-flex !important;
     align-items: center !important;
     justify-content: center !important;
     gap: 6px !important;
     height: 34px !important;
     padding: 0 12px !important;
-    border-radius: 8px !important;
-    border: 1px solid #cbd5e1 !important;
-    background: #ffffff !important;
-    color: #334155 !important;
+    border-radius: var(--erp-radius-ctrl) !important;
+    border: 1px solid var(--erp-border-strong) !important;
+    background: var(--erp-surface) !important;
+    color: var(--erp-text-body) !important;
     font-size: 12.5px !important;
     font-weight: 600 !important;
-    text-transform: none !important;
-    letter-spacing: 0 !important;
     cursor: pointer !important;
     transition: background-color 0.14s ease, border-color 0.14s ease !important;
 }
 
-.clientes-pagination-bar .btn-sm:hover:not(:disabled),
-.pagination-erp .btn-page:hover:not(:disabled) {
-    background: #f8fafc !important;
+.erp-page-btn:hover:not(:disabled) {
+    background: var(--erp-surface-subtle) !important;
     border-color: #94a3b8 !important;
-    color: #0f172a !important;
+    color: var(--erp-text) !important;
 }
 
-.clientes-pagination-bar .btn-sm:disabled,
-.pagination-erp .btn-page:disabled {
+.erp-page-btn:disabled {
     opacity: 0.45 !important;
     cursor: not-allowed !important;
 }
 
 @media (max-width: 768px) {
-    .clientes-pagination-bar,
-    .produtos-table-card .pagination-erp,
-    .servicos-table-card .pagination-erp,
-    .os-table-card .pagination-erp {
+    .erp-list-footer {
         padding: 12px 14px !important;
         justify-content: center !important;
     }

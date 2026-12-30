@@ -411,41 +411,43 @@ const OSModule = {
 
             return `
                 <tr>
-                    <td style="text-align:center;">
-                        <span class="badge-codigo-os">${numeroOS}</span>
+                    <td class="col-code">
+                        <span class="erp-code-badge">${numeroOS}</span>
                     </td>
-                    <td>
-                        <span class="os-cliente-nome-single" title="${cliNome}">${cliNome}</span>
+                    <td class="col-main">
+                        <div class="erp-cell-stack">
+                            <span class="erp-cell-primary" title="${cliNome}">${cliNome}</span>
+                        </div>
                     </td>
-                    <td style="text-align:center;">
-                        <span class="os-placa-badge" title="${tooltipVeiculo}">${placaExibicao}</span>
+                    <td class="col-center">
+                        <span class="os-placa-badge" title="${tooltipVeiculo}">${window.UI ? UI.escapeHtml(placaExibicao) : placaExibicao}</span>
                     </td>
-                    <td style="text-align:center;">
+                    <td class="col-center">
                         <span class="os-data-texto">${dataIni}</span>
                     </td>
-                    <td style="text-align:right;">
-                        <span class="os-valor-total">${valorTotalFormatado}</span>
+                    <td class="col-money">
+                        <span class="erp-money-accent">${valorTotalFormatado}</span>
                     </td>
-                    <td style="text-align:center;">
+                    <td class="col-status">
                         <span class="badge-status-os status-${statusKey}">
                             ${statusLabel}
                         </span>
                     </td>
-                    <td style="text-align:right;">
-                        <div class="actions-wrapper" style="justify-content:flex-end;">
-                            <button class="action-btn btn-action-view" onclick="OSModule.visualizarOS('${os.id}')" title="Visualizar OS Completa">
+                    <td class="col-actions">
+                        <div class="erp-actions">
+                            <button type="button" class="erp-action-btn is-view" onclick="OSModule.visualizarOS('${os.id}')" title="Visualizar OS Completa">
                                 <i class="ph ph-eye"></i>
                             </button>
-                            <button class="action-btn btn-action-edit" onclick="OSModule.editarOS('${os.id}')" title="Editar OS">
+                            <button type="button" class="erp-action-btn is-edit" onclick="OSModule.editarOS('${os.id}')" title="Editar OS">
                                 <i class="ph ph-pencil-simple"></i>
                             </button>
-                            <button class="action-btn btn-action-print" onclick="OSModule.imprimirOS('${os.id}')" title="Imprimir Ordem de Serviço">
+                            <button type="button" class="erp-action-btn is-print" onclick="OSModule.imprimirOS('${os.id}')" title="Imprimir Ordem de Serviço">
                                 <i class="ph ph-printer"></i>
                             </button>
-                            <button class="action-btn btn-action-wa" onclick="OSModule.abrirWhatsApp('${os.id}')" title="Enviar WhatsApp ao Cliente">
+                            <button type="button" class="erp-action-btn is-whatsapp" onclick="OSModule.abrirWhatsApp('${os.id}')" title="Enviar WhatsApp ao Cliente">
                                 <i class="ph ph-whatsapp-logo"></i>
                             </button>
-                            <button class="action-btn btn-action-del" onclick="OSModule.excluirOS('${os.id}', '${numeroOS}')" title="Excluir OS">
+                            <button type="button" class="erp-action-btn is-delete" onclick="OSModule.excluirOS('${os.id}', '${numeroOS}')" title="Excluir OS">
                                 <i class="ph ph-trash"></i>
                             </button>
                         </div>

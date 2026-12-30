@@ -9,32 +9,32 @@
     <!-- =========================================================
          SUBVIEW 1: LISTAGEM DE ORDENS DE SERVIÇO
          ========================================================= -->
-    <div id="view-os-lista" class="os-subview">
+    <div id="view-os-lista" class="os-subview erp-list-view">
 
-        <!-- 1.1 Barra de Ferramentas, Busca & Filtros Rápidos -->
-        <div class="os-toolbar-card">
-            <div class="os-toolbar-left">
-                <button type="button" class="btn-nova-os-hero" onclick="OSModule.abrirCadastro()">
+        <!-- 1.1 Barra de Ferramentas, Busca & Filtros Rápidos (Padrão Universal ERP) -->
+        <div class="erp-list-toolbar">
+            <div class="erp-list-toolbar-start">
+                <button type="button" class="erp-btn-primary" onclick="OSModule.abrirCadastro()">
                     <i class="ph-bold ph-plus"></i>
                     <span>Nova OS</span>
                 </button>
-
-                <div class="os-search-box">
-                    <i class="ph ph-magnifying-glass"></i>
-                    <input 
-                        type="search" 
-                        id="input-busca-os" 
-                        placeholder="Buscar por cliente, placa, modelo ou nº OS..." 
-                        onkeyup="OSModule.pesquisar()"
-                        autocomplete="off"
-                    >
-                    <button type="button" class="btn-clear-search hidden" id="btn-limpar-busca-os" onclick="OSModule.limparBusca()" title="Limpar pesquisa">
-                        <i class="ph ph-x"></i>
-                    </button>
-                </div>
             </div>
 
-            <div class="os-toolbar-filters">
+            <div class="erp-list-search">
+                <i class="ph ph-magnifying-glass"></i>
+                <input 
+                    type="search" 
+                    id="input-busca-os" 
+                    placeholder="Buscar por cliente, placa, modelo ou nº OS..." 
+                    onkeyup="OSModule.pesquisar()"
+                    autocomplete="off"
+                >
+                <button type="button" class="btn-clear-search hidden" id="btn-limpar-busca-os" onclick="OSModule.limparBusca()" title="Limpar pesquisa">
+                    <i class="ph ph-x"></i>
+                </button>
+            </div>
+
+            <div class="erp-list-toolbar-end">
                 <select id="filtro-status-os" class="select-filtro-os" onchange="OSModule.filtrarStatus(this.value)">
                     <option value="todos">Todos os Status</option>
                     <option value="orcamento">Orçamento</option>
@@ -46,32 +46,32 @@
                     <option value="cancelado">Cancelado</option>
                 </select>
 
-                <div style="display:flex; align-items:center; gap:4px;">
+                <div style="display:flex; align-items:center; gap:6px;">
                     <span class="label-data-filtro">De:</span>
                     <input type="date" id="filtro-data-inicial" class="input-filtro-data" onchange="OSModule.filtrarPeriodo()">
                     <span class="label-data-filtro">Até:</span>
                     <input type="date" id="filtro-data-final" class="input-filtro-data" onchange="OSModule.filtrarPeriodo()">
                 </div>
 
-                <button type="button" class="btn btn-secondary btn-sm" onclick="OSModule.carregar()" title="Recarregar dados">
+                <button type="button" class="erp-btn-icon" onclick="OSModule.carregar()" title="Recarregar dados">
                     <i class="ph ph-arrows-clockwise" id="icon-reload-os"></i>
                 </button>
             </div>
         </div>
 
-        <!-- 1.2 Tabela Principal de Ordens de Serviço (Padrão Serviços Compacto) -->
-        <div class="os-table-card">
-            <div class="table-responsive">
-                <table class="erp-modern-table" id="tabela-os-grid">
+        <!-- 1.2 Tabela Principal de Ordens de Serviço (Padrão Universal ERP) -->
+        <div class="erp-list-card">
+            <div class="erp-list-table-wrap">
+                <table class="erp-list-table" id="tabela-os-grid">
                     <thead>
                         <tr>
-                            <th style="width: 75px; text-align: center;">N° OS</th>
-                            <th style="min-width: 240px;">Cliente</th>
-                            <th style="width: 115px; text-align: center;">Placa</th>
-                            <th style="width: 95px; text-align: center;">Data</th>
-                            <th style="width: 120px; text-align: right;">Valor Total</th>
-                            <th style="width: 125px; text-align: center;">Status</th>
-                            <th style="width: 170px; text-align: right;">Ações</th>
+                            <th class="col-code">N° OS</th>
+                            <th class="col-main">Cliente</th>
+                            <th class="col-center">Placa</th>
+                            <th class="col-center">Data</th>
+                            <th class="col-money">Valor Total</th>
+                            <th class="col-status">Status</th>
+                            <th class="col-actions">Ações</th>
                         </tr>
                     </thead>
                     <tbody id="tbody-os">
@@ -81,16 +81,16 @@
             </div>
 
             <!-- Paginação -->
-            <div class="pagination-erp" id="container-paginacao-os">
-                <div class="pagination-count" id="os-pagination-counter">
+            <div class="erp-list-footer" id="container-paginacao-os">
+                <div class="erp-list-count" id="os-pagination-counter">
                     Carregando ordens de serviço...
                 </div>
-                <div class="pagination-controls">
-                    <button class="btn-page" id="btn-os-prev" onclick="OSModule.mudarPagina(-1)">
+                <div class="erp-list-pagination">
+                    <button class="erp-page-btn" id="btn-os-prev" onclick="OSModule.mudarPagina(-1)">
                         <i class="ph ph-caret-left"></i> Anterior
                     </button>
-                    <span class="page-info" id="os-page-info">Página 1</span>
-                    <button class="btn-page" id="btn-os-next" onclick="OSModule.mudarPagina(1)">
+                    <span class="erp-page-indicator" id="os-page-info">Página 1</span>
+                    <button class="erp-page-btn" id="btn-os-next" onclick="OSModule.mudarPagina(1)">
                         Próxima <i class="ph ph-caret-right"></i>
                     </button>
                 </div>

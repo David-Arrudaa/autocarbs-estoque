@@ -346,7 +346,7 @@ const Clientes = {
         this._mapaClientesLista = new Map(clientes.map(c => [String(c.id), c]));
 
         const linhas = clientes.map(cliente => {
-            const cod = `<span class="badge-codigo">${UI.escapeHtml(cliente.id)}</span>`;
+            const cod = `<span class="erp-code-badge">${UI.escapeHtml(cliente.id)}</span>`;
             const nome = UI.escapeHtml((cliente.nome || 'SEM NOME').toUpperCase());
             const cpf = UI.escapeHtml(cliente.cpf || '-');
             const telefone = UI.escapeHtml(cliente.telefone || '-');
@@ -360,8 +360,8 @@ const Clientes = {
                     .filter(Boolean)
                     .join(' • ');
                 if (veiculosTexto) {
-                    infoVeiculos = `<div style="font-size: 0.76rem; color: #64748b; margin-top: 3px; display: flex; align-items: center; gap: 4px;">
-                        <i class="ph ph-car" style="color: var(--primary, #2563eb);"></i>
+                    infoVeiculos = `<div class="erp-cell-secondary">
+                        <i class="ph ph-car" style="color: var(--erp-primary);"></i>
                         <span>${UI.escapeHtml(veiculosTexto)}</span>
                     </div>`;
                 }
@@ -369,22 +369,24 @@ const Clientes = {
 
             return `
                 <tr>
-                    <td style="text-align: center;">${cod}</td>
-                    <td>
-                        <span class="servico-nome-titulo">${nome}</span>
-                        ${infoVeiculos}
+                    <td class="col-code">${cod}</td>
+                    <td class="col-main">
+                        <div class="erp-cell-stack">
+                            <span class="erp-cell-primary">${nome}</span>
+                            ${infoVeiculos}
+                        </div>
                     </td>
-                    <td style="font-family: inherit;">${cpf}</td>
-                    <td>${telefone}</td>
-                    <td style="text-align: right;">
-                        <div class="actions-wrapper" style="justify-content: flex-end;">
-                            <button type="button" class="action-btn btn-action-view" onclick="Clientes.abrirFicha(${Number(cliente.id)})" title="Visualizar Ficha">
+                    <td class="col-meta">${cpf}</td>
+                    <td class="col-meta">${telefone}</td>
+                    <td class="col-actions">
+                        <div class="erp-actions">
+                            <button type="button" class="erp-action-btn is-view" onclick="Clientes.abrirFicha(${Number(cliente.id)})" title="Visualizar Ficha">
                                 <i class="ph ph-eye"></i>
                             </button>
-                            <button type="button" class="action-btn btn-action-edit" onclick="Clientes.abrirEdicao(${Number(cliente.id)})" title="Editar">
+                            <button type="button" class="erp-action-btn is-edit" onclick="Clientes.abrirEdicao(${Number(cliente.id)})" title="Editar">
                                 <i class="ph ph-pencil-simple"></i>
                             </button>
-                            <button type="button" class="action-btn btn-action-del" onclick="Clientes.abrirModalExcluirPorId(${Number(cliente.id)})" title="Excluir">
+                            <button type="button" class="erp-action-btn is-delete" onclick="Clientes.abrirModalExcluirPorId(${Number(cliente.id)})" title="Excluir">
                                 <i class="ph ph-trash"></i>
                             </button>
                         </div>

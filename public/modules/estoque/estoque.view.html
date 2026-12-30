@@ -9,17 +9,17 @@
     <div id="view-estoque-lista" class="estoque-subview">
 
 <!-- ABA 1: Estoque Geral (Produtos) -->
-<div class="tab-pane" id="tab-pane-produtos">
-    <!-- 1.1 Barra de Ferramentas & Pesquisa Rápida (Padrão Unificado Enterprise) -->
-    <div class="produtos-toolbar-card">
-        <div class="produtos-toolbar-left">
-            <button type="button" class="btn-novo-produto-hero" id="btn-novo-produto-toolbar" onclick="Estoque.abrirModalCadastro()">
+<div class="tab-pane erp-list-view" id="tab-pane-produtos">
+    <!-- 1.1 Barra de Ferramentas & Pesquisa Rápida (Padrão Universal ERP) -->
+    <div class="erp-list-toolbar">
+        <div class="erp-list-toolbar-start">
+            <button type="button" class="erp-btn-primary" id="btn-novo-produto-toolbar" onclick="Estoque.abrirModalCadastro()">
                 <i class="ph-bold ph-plus"></i>
                 <span>Novo Produto</span>
             </button>
         </div>
 
-        <div class="produtos-search-box">
+        <div class="erp-list-search">
             <i class="ph ph-magnifying-glass"></i>
             <input 
                 type="search" 
@@ -43,7 +43,7 @@
             </button>
         </div>
 
-        <div class="produtos-toolbar-filters">
+        <div class="erp-list-toolbar-end">
             <div class="filter-chips">
                 <button type="button" class="chip-pill active" id="chip-filter-todos" onclick="Estoque.filtrarStatusGeral('todos')">
                     <span>Todos</span>
@@ -61,45 +61,45 @@
                 </button>
             </div>
 
-            <button type="button" class="btn btn-secondary btn-sm btn-etiquetas-toolbar" onclick="Estoque.abrirModalEtiquetas()" title="Gerar Etiquetas de Prateleira com Código de Barras e Preço">
+            <button type="button" class="erp-btn-secondary" onclick="Estoque.abrirModalEtiquetas()" title="Gerar Etiquetas de Prateleira com Código de Barras e Preço">
                 <i class="ph ph-barcode"></i>
                 <span>ETIQUETAS</span>
             </button>
 
-            <button type="button" class="btn btn-secondary btn-sm" onclick="Estoque.carregarEstoque()" title="Recarregar produtos">
+            <button type="button" class="erp-btn-icon" onclick="Estoque.carregarEstoque()" title="Recarregar produtos">
                 <i class="ph ph-arrows-clockwise" id="icon-reload-produtos"></i>
             </button>
         </div>
     </div>
     
-    <!-- 1.2 Tabela Principal de Produtos (Padrão Unificado Enterprise) -->
-    <div class="produtos-table-card">
-        <div class="table-responsive">
-            <table class="erp-modern-table" id="table-estoque-geral">
+    <!-- 1.2 Tabela Principal de Produtos (Padrão Universal ERP) -->
+    <div class="erp-list-card">
+        <div class="erp-list-table-wrap">
+            <table class="erp-list-table" id="table-estoque-geral">
                 <thead>
                     <tr>
-                        <th style="width:7%; text-align:center;">Cód.</th>
-                        <th style="width:39%;">Produto / Especificação</th>
-                        <th style="width:13%; text-align:right;">Preço Custo</th>
-                        <th style="width:13%; text-align:right;">Preço Venda</th>
-                        <th style="width:14%; text-align:center;">Estoque</th>
-                        <th style="width:14%; text-align:right;">Ações</th>
+                        <th class="col-code">Cód.</th>
+                        <th class="col-main">Produto / Especificação</th>
+                        <th class="col-money">Preço Custo</th>
+                        <th class="col-money">Preço Venda</th>
+                        <th class="col-status">Estoque</th>
+                        <th class="col-actions">Ações</th>
                     </tr>
                 </thead>
                 <tbody id="tabela-estoque"></tbody>
             </table>
         </div>
         
-        <div class="pagination-erp" id="container-paginacao-produtos">
-            <div class="pagination-count" id="pagination-counter">
+        <div class="erp-list-footer" id="container-paginacao-produtos">
+            <div class="erp-list-count" id="pagination-counter">
                 Carregando produtos...
             </div>
-            <div class="pagination-controls">
-                <button class="btn-page" id="btn-prev" onclick="Estoque.mudarPagina(-1)">
+            <div class="erp-list-pagination">
+                <button class="erp-page-btn" id="btn-prev" onclick="Estoque.mudarPagina(-1)">
                     <i class="ph ph-caret-left"></i> Anterior
                 </button>
-                <span class="page-info" id="page-info">Página 1</span>
-                <button class="btn-page" id="btn-next" onclick="Estoque.mudarPagina(1)">
+                <span class="erp-page-indicator" id="page-info">Página 1</span>
+                <button class="erp-page-btn" id="btn-next" onclick="Estoque.mudarPagina(1)">
                     Próxima <i class="ph ph-caret-right"></i>
                 </button>
             </div>

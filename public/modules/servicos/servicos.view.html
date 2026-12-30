@@ -9,18 +9,18 @@
     <!-- =========================================================
          SUBVIEW 1: LISTAGEM DE SERVIÇOS
          ========================================================= -->
-    <div id="view-servicos-lista" class="servicos-subview">
+    <div id="view-servicos-lista" class="servicos-subview erp-list-view">
 
-        <!-- 1.1 Barra de Ferramentas & Busca Rápida -->
-        <div class="servicos-toolbar-card">
-            <div class="servicos-toolbar-left">
-                <button type="button" class="btn-novo-servico-hero" onclick="Servicos.abrirCadastro()">
+        <!-- 1.1 Barra de Ferramentas & Busca Rápida (Padrão Universal ERP) -->
+        <div class="erp-list-toolbar">
+            <div class="erp-list-toolbar-start">
+                <button type="button" class="erp-btn-primary" onclick="Servicos.abrirCadastro()">
                     <i class="ph-bold ph-plus"></i>
-                    <span>Adicionar Serviço</span>
+                    <span>Novo Serviço</span>
                 </button>
             </div>
 
-            <div class="servicos-search-box">
+            <div class="erp-list-search">
                 <i class="ph ph-magnifying-glass"></i>
                 <input 
                     type="search" 
@@ -34,23 +34,23 @@
                 </button>
             </div>
 
-            <div class="servicos-toolbar-filters">
-                <button type="button" class="btn btn-secondary" onclick="Servicos.carregar()" title="Recarregar dados">
+            <div class="erp-list-toolbar-end">
+                <button type="button" class="erp-btn-icon" onclick="Servicos.carregar()" title="Recarregar dados">
                     <i class="ph ph-arrows-clockwise" id="icon-reload-servicos"></i>
                 </button>
             </div>
         </div>
 
-        <!-- 1.3 Tabela Limpa de Serviços (Cód., Procedimento / Serviço, Valor Hora, Ações) -->
-        <div class="servicos-table-card">
-            <div class="table-responsive">
-                <table class="erp-modern-table" id="tabela-servicos-grid">
+        <!-- 1.3 Tabela Padrão Universal ERP -->
+        <div class="erp-list-card">
+            <div class="erp-list-table-wrap">
+                <table class="erp-list-table" id="tabela-servicos-grid">
                     <thead>
                         <tr>
-                            <th style="width: 100px; text-align: center;">Cód.</th>
-                            <th>Procedimento / Serviço</th>
-                            <th style="width: 180px; text-align: right;">Valor Hora</th>
-                            <th style="width: 110px; text-align: right;">Ações</th>
+                            <th class="col-code">Cód.</th>
+                            <th class="col-main">Procedimento / Serviço</th>
+                            <th class="col-money">Valor Hora</th>
+                            <th class="col-actions">Ações</th>
                         </tr>
                     </thead>
                     <tbody id="tbody-servicos">
@@ -60,16 +60,16 @@
             </div>
 
             <!-- Paginação -->
-            <div class="pagination-erp" id="container-paginacao-servicos">
-                <div class="pagination-count" id="servicos-pagination-counter">
+            <div class="erp-list-footer" id="container-paginacao-servicos">
+                <div class="erp-list-count" id="servicos-pagination-counter">
                     Carregando serviços...
                 </div>
-                <div class="pagination-controls">
-                    <button class="btn-page" id="btn-servicos-prev" onclick="Servicos.mudarPagina(-1)">
+                <div class="erp-list-pagination">
+                    <button class="erp-page-btn" id="btn-servicos-prev" onclick="Servicos.mudarPagina(-1)">
                         <i class="ph ph-caret-left"></i> Anterior
                     </button>
-                    <span class="page-info" id="servicos-page-info">Página 1</span>
-                    <button class="btn-page" id="btn-servicos-next" onclick="Servicos.mudarPagina(1)">
+                    <span class="erp-page-indicator" id="servicos-page-info">Página 1</span>
+                    <button class="erp-page-btn" id="btn-servicos-next" onclick="Servicos.mudarPagina(1)">
                         Próxima <i class="ph ph-caret-right"></i>
                     </button>
                 </div>
