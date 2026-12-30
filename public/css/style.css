@@ -5091,13 +5091,13 @@ table tbody tr:hover {
 .modal-form::-webkit-scrollbar-thumb,
 .modal-list::-webkit-scrollbar-thumb { background: var(--border); border-radius: 8px; }
 
-/* --- ANIMAÇÃO DE ENTRADA DE ABAS --- */
+/* --- TROCA INSTANTÂNEA DE ABAS (sem atraso visual de fade/slide) --- */
 @keyframes fadeInUp {
     from { opacity: 0; transform: translateY(6px); }
     to   { opacity: 1; transform: translateY(0); }
 }
 .tab-pane:not(.hidden) {
-    animation: fadeInUp 0.22s ease-out;
+    animation: none;
 }
 
 /* --- SIDEBAR BRAND --- */

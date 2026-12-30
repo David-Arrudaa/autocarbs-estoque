@@ -55,6 +55,18 @@ document.addEventListener('DOMContentLoaded', async () => {
             { module: 'scanner', targetId: 'container-modulo-scanner' },
             { module: 'clientes', targetId: 'tab-pane-clientes' }
         ]);
+
+        // Pré-carrega silenciosamente as demais abas em segundo plano para troca instantânea (0ms)
+        const agendarPreload = window.requestIdleCallback || ((fn) => setTimeout(fn, 150));
+        agendarPreload(() => {
+            ViewLoader.loadAll([
+                { module: 'servicos', targetId: 'tab-pane-servicos' },
+                { module: 'os', targetId: 'tab-pane-os' },
+                { module: 'cotacao', targetId: 'tab-pane-cotacao' },
+                { module: 'relatorios', targetId: 'tab-pane-relatorios' },
+                { module: 'equipe', targetId: 'tab-pane-usuarios' }
+            ]).catch(() => {});
+        });
     }
 
     if (window.ScannerModule) ScannerModule.init();

@@ -10,9 +10,10 @@
 
 const ViewLoader = {
     _cache: new Map(),
+    _inFlight: new Map(),
     _loadedModules: new Set(),
 
-    /** Skeleton HTML exibido enquanto o módulo real carrega */
+    /** Skeleton HTML exibido apenas se o carregamento demorar > 120ms */
     _skeletonHTML: `
         <div class="vl-skeleton-wrapper">
             <div class="vl-skeleton-toolbar">
@@ -35,10 +36,7 @@ const ViewLoader = {
 
     /**
      * Carrega o fragmento HTML de um módulo e injeta no container do DOM.
-     * @param {string} moduleName Nome da pasta/módulo (ex: 'cotacao', 'equipe')
-     * @param {string} targetId ID do container onde o HTML será injetado
-     * @param {string} [customFileName] Nome customizado do arquivo se diferente de <moduleName>.view.html
-     * @returns {Promise<boolean>}
+     * Deduplica chamadas concorrentes e evita flash de skeleton em redes rápidas.
      */
     async loadView(moduleName, targetId, customFileName = null) {
         const container = document.getElementById(targetId);
@@ -47,41 +45,64 @@ const ViewLoader = {
             return false;
         }
 
-        // Se já foi populado com conteúdo real e não está vazio, evita trabalho desnecessário
-        if (this._loadedModules.has(`${moduleName}:${targetId}`) && container.children.length > 0) {
+        const key = `${moduleName}:${targetId}`;
+
+        // Já está montado no DOM -> 0ms
+        if (this._loadedModules.has(key) && container.children.length > 0) {
             return true;
         }
 
-        // Exibe skeleton enquanto carrega
-        container.innerHTML = this._skeletonHTML;
+        // Se já existe um carregamento em andamento para este módulo, reutiliza a mesma Promise
+        if (this._inFlight.has(key)) {
+            return this._inFlight.get(key);
+        }
 
         const fileName = customFileName || `${moduleName}.view.html`;
-        const path = `modules/${moduleName}/${fileName}?_t=${Date.now()}`;
+        const path = `modules/${moduleName}/${fileName}`;
 
-        try {
-            let html = null;
-            if (!html) {
-                const res = await fetch(path, { cache: 'no-store' });
-                if (!res.ok) {
-                    throw new Error(`Falha HTTP ao carregar view [${res.status}]: ${path}`);
-                }
-                html = await res.text();
+        const promise = (async () => {
+            // Só exibe skeleton se a requisição demorar mais de 120ms (evita piscar)
+            let skeletonTimer = null;
+            if (!this._cache.has(path) && !container.classList.contains('hidden')) {
+                skeletonTimer = setTimeout(() => {
+                    if (!this._loadedModules.has(key)) {
+                        container.innerHTML = this._skeletonHTML;
+                    }
+                }, 120);
             }
 
-            container.innerHTML = html;
-            this._loadedModules.add(`${moduleName}:${targetId}`);
+            try {
+                let html = this._cache.get(path);
+                if (!html) {
+                    const res = await fetch(path, { cache: 'no-cache' });
+                    if (!res.ok) {
+                        throw new Error(`Falha HTTP ao carregar view [${res.status}]: ${path}`);
+                    }
+                    html = await res.text();
+                    this._cache.set(path, html);
+                }
 
-            // Dispara evento global de módulo carregado
-            window.dispatchEvent(new CustomEvent('view:loaded', {
-                detail: { module: moduleName, targetId }
-            }));
+                if (skeletonTimer) clearTimeout(skeletonTimer);
+                container.innerHTML = html;
+                this._loadedModules.add(key);
 
-            return true;
-        } catch (err) {
-            console.error(`[ViewLoader] Erro ao carregar view "${moduleName}":`, err);
-            container.innerHTML = '';
-            return false;
-        }
+                window.dispatchEvent(new CustomEvent('view:loaded', {
+                    detail: { module: moduleName, targetId }
+                }));
+
+                return true;
+            } catch (err) {
+                if (skeletonTimer) clearTimeout(skeletonTimer);
+                console.error(`[ViewLoader] Erro ao carregar view "${moduleName}":`, err);
+                container.innerHTML = '';
+                return false;
+            } finally {
+                this._inFlight.delete(key);
+            }
+        })();
+
+        this._inFlight.set(key, promise);
+        return promise;
     },
 
     /**

@@ -66,7 +66,8 @@ const Servicos = {
         if (iconReload) iconReload.classList.add('ph-spin');
 
         const tbody = document.getElementById('tbody-servicos');
-        if (tbody) {
+        // Stale-While-Revalidate: só exibe spinner se ainda não houver dados em memória
+        if (tbody && (!this.servicosLista || this.servicosLista.length === 0)) {
             tbody.innerHTML = `
                 <tr>
                     <td colspan="4" style="text-align:center; padding: 32px; color: var(--text-secondary);">

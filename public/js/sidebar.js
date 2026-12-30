@@ -444,6 +444,32 @@ const Sidebar = {
         const btnAtivo = document.getElementById(`tab-btn-${aba}`);
         if (btnAtivo) btnAtivo.classList.add('active');
 
+        // Atualiza Header Superior / Topbar (Breadcrumbs e Títulos) IMEDIATAMENTE (0ms)
+        if (submoduloInfo) {
+            const elTitulo = document.getElementById('page-title');
+            const elSubtitulo = document.getElementById('page-subtitle');
+            const elBreadMod = document.getElementById('breadcrumb-module');
+            const elBreadSub = document.getElementById('breadcrumb-submodule');
+            const btnHeaderCadastrar = document.getElementById('btn-header-cadastrar');
+
+            if (elTitulo) elTitulo.innerText = submoduloInfo.titulo;
+            if (elSubtitulo) elSubtitulo.innerText = submoduloInfo.subtitulo;
+            if (elBreadMod) elBreadMod.innerText = submoduloInfo.moduloBreadcrumb;
+            if (elBreadSub) elBreadSub.innerText = submoduloInfo.submoduloBreadcrumb;
+
+            if (btnHeaderCadastrar) {
+                btnHeaderCadastrar.style.display = submoduloInfo.mostrarBotaoCadastrar ? 'inline-flex' : 'none';
+            }
+        }
+
+        // Fecha flyout/drawer imediatamente para não travar a transição visual
+        if (this.collapsed) {
+            this.fecharFlyouts();
+        }
+        if (window.innerWidth <= 992) {
+            this.fecharDrawer();
+        }
+
         // Alterna os painéis visíveis do ERP
         document.querySelectorAll('.tab-pane').forEach(pane => pane.classList.add('hidden'));
 
@@ -460,25 +486,25 @@ const Sidebar = {
             }
             if (aba === 'clientes' && window.Clientes) {
                 if (typeof Clientes.aoClicarMenu === 'function') {
-                    await Clientes.aoClicarMenu();
+                    Clientes.aoClicarMenu();
                 } else if (typeof Clientes.iniciar === 'function') {
-                    await Clientes.iniciar();
+                    Clientes.iniciar();
                 }
             } else if (aba === 'servicos' && window.Servicos) {
                 if (typeof Servicos.aoClicarMenu === 'function') {
-                    await Servicos.aoClicarMenu();
+                    Servicos.aoClicarMenu();
                 } else if (typeof Servicos.iniciar === 'function') {
-                    await Servicos.iniciar();
+                    Servicos.iniciar();
                 }
             } else if (aba === 'os' && window.OSModule) {
                 if (typeof OSModule.aoClicarMenuOS === 'function') {
-                    await OSModule.aoClicarMenuOS();
+                    OSModule.aoClicarMenuOS();
                 } else if (typeof OSModule.iniciar === 'function') {
-                    await OSModule.iniciar();
+                    OSModule.iniciar();
                 }
             } else if (aba === 'produtos' && window.Estoque) {
                 if (typeof Estoque.aoClicarMenuProdutos === 'function') {
-                    await Estoque.aoClicarMenuProdutos();
+                    Estoque.aoClicarMenuProdutos();
                 } else {
                     if (typeof Estoque.voltarParaLista === 'function') Estoque.voltarParaLista();
                     if (typeof Estoque.carregarEstoque === 'function') Estoque.carregarEstoque();
@@ -506,34 +532,6 @@ const Sidebar = {
                 if (mUser) mUser.classList.add('hidden');
                 if (mPin) mPin.classList.add('hidden');
             }
-        }
-
-        // Atualiza Header Superior / Topbar (Breadcrumbs e Títulos)
-        if (submoduloInfo) {
-            const elTitulo = document.getElementById('page-title');
-            const elSubtitulo = document.getElementById('page-subtitle');
-            const elBreadMod = document.getElementById('breadcrumb-module');
-            const elBreadSub = document.getElementById('breadcrumb-submodule');
-            const btnHeaderCadastrar = document.getElementById('btn-header-cadastrar');
-
-            if (elTitulo) elTitulo.innerText = submoduloInfo.titulo;
-            if (elSubtitulo) elSubtitulo.innerText = submoduloInfo.subtitulo;
-            if (elBreadMod) elBreadMod.innerText = submoduloInfo.moduloBreadcrumb;
-            if (elBreadSub) elBreadSub.innerText = submoduloInfo.submoduloBreadcrumb;
-
-            if (btnHeaderCadastrar) {
-                btnHeaderCadastrar.style.display = submoduloInfo.mostrarBotaoCadastrar ? 'inline-flex' : 'none';
-            }
-        }
-
-        // Se estiver no modo colapsado (apenas ícones), fecha imediatamente o flyout flutuante ao escolher uma opção!
-        if (this.collapsed) {
-            this.fecharFlyouts();
-        }
-
-        // Fecha gaveta mobile ao trocar de tela
-        if (window.innerWidth <= 992) {
-            this.fecharDrawer();
         }
     },
 
