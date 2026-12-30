@@ -5,9 +5,13 @@ process.env.SUPABASE_URL = process.env.SUPABASE_URL || 'https://example-estoque.
 process.env.SUPABASE_KEY = process.env.SUPABASE_KEY || 'test-key';
 
 const osService = require('../src/modules/os/os.service');
+const movimentacoesService = require('../src/modules/estoque/movimentacoes.service');
 const { calcularMovimentacoesEstoqueOS, marcarItensEstoque } = osService;
 
 describe('OSService — Baixa & Estorno Automático de Estoque', () => {
+    it('integração com movimentacoesService expõe registrarMovimento como função async', () => {
+        assert.equal(typeof movimentacoesService.registrarMovimento, 'function');
+    });
     it('não baixa estoque em status de orçamento ou em andamento', () => {
         const pecas = [{ produto_id: 10, nome: 'Filtro de Óleo', qtd: 2 }];
         const plano = calcularMovimentacoesEstoqueOS('orcamento', pecas, []);

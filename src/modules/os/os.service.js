@@ -384,15 +384,15 @@ class OSService {
                 saidasAplicadas.push(s);
                 resumo.baixados += s.qtd;
 
-                movimentacoesService.registrarSaida({
-                    produto_id: linha.id,
+                movimentacoesService.registrarMovimento({
+                    produtoId: linha.id,
                     tipo: linha.tipo,
                     modelo: linha.modelo,
                     marca: linha.marca || '',
                     codigo: linha.codigo || '',
                     qtd: s.qtd,
-                    valor_unitario: Number(linha.venda) || 0,
-                    is_venda: true,
+                    valorUnitario: Number(linha.venda) || 0,
+                    isVenda: true,
                     origem: 'OS',
                     veiculo: veiculoRef
                 }).catch(() => {});
