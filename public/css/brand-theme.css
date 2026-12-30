@@ -306,3 +306,305 @@ body,
     background: var(--brand-bordo) !important;
     box-shadow: 0 6px 18px rgba(147, 39, 44, 0.28) !important;
 }
+
+/* =========================================================================
+   5. UNIFICAÇÃO GLOBAL DE FOCO, CARDS, SUBVIEWS E MÓDULOS INTERNOS
+   ========================================================================= */
+
+/* Foco global em Bordô Fechado (substitui todos os anéis azuis legados) */
+#app-container input:focus,
+#app-container select:focus,
+#app-container textarea:focus,
+.modal-overlay input:focus,
+.modal-overlay select:focus,
+.modal-overlay textarea:focus {
+    border-color: var(--brand-bordo) !important;
+    box-shadow: 0 0 0 3px rgba(147, 39, 44, 0.10) !important;
+    outline: none !important;
+}
+
+/* Ações legadas em subtabelas (Ficha Cliente, Reposição, Equipe): fim do teal/azul */
+.btn-action-edit {
+    background: #F6F6F6 !important;
+    border: 1px solid #E5E5E3 !important;
+    color: var(--brand-asfalto) !important;
+}
+.btn-action-edit:hover {
+    background: var(--brand-asfalto) !important;
+    border-color: var(--brand-asfalto) !important;
+    color: var(--brand-areia) !important;
+}
+.btn-action-view:hover {
+    background: #F6F6F6 !important;
+    border-color: #D4D4D0 !important;
+    color: var(--brand-asfalto) !important;
+}
+.btn-action-del:hover {
+    background: #FDF4F4 !important;
+    border-color: #F2C9CB !important;
+    color: var(--brand-bordo) !important;
+}
+
+/* --- MÓDULO ORDENS DE SERVIÇO (Formulário, Abas e Botões Rápidos) --- */
+.os-form-tab-btn.active {
+    color: var(--brand-asfalto) !important;
+    border-top: 3px solid var(--brand-bordo) !important;
+    background: #FFFFFF !important;
+}
+.os-form-tab-btn i {
+    color: #6B7280 !important;
+}
+.os-form-tab-btn.active i {
+    color: var(--brand-bordo) !important;
+}
+.os-form-tab-btn.active .os-tab-badge {
+    background: var(--brand-bordo) !important;
+    color: #FFFFFF !important;
+}
+.os-numero-hero-box {
+    border-left: 4px solid var(--brand-bordo) !important;
+    background: #FAFAFA !important;
+}
+.os-section-header i,
+.os-topbar-titulo h3 i {
+    background: #F6F6F6 !important;
+    color: var(--brand-bordo) !important;
+    border: 1px solid #E5E5E3 !important;
+}
+.btn-quick-add {
+    background: var(--brand-asfalto) !important;
+    border-color: var(--brand-asfalto) !important;
+    color: #FFFFFF !important;
+    border-radius: 8px !important;
+    font-weight: 600 !important;
+}
+.btn-quick-add:hover {
+    background: var(--brand-bordo) !important;
+    border-color: var(--brand-bordo) !important;
+}
+.btn-quick-edit {
+    background: #F6F6F6 !important;
+    border: 1px solid #E5E5E3 !important;
+    color: var(--brand-asfalto) !important;
+}
+.btn-quick-edit:hover {
+    background: var(--brand-asfalto) !important;
+    border-color: var(--brand-asfalto) !important;
+    color: var(--brand-areia) !important;
+}
+.btn-quick-del {
+    background: #FFFFFF !important;
+    border: 1px solid #E5E5E3 !important;
+    color: #767E86 !important;
+}
+.btn-quick-del:hover {
+    background: #FDF4F4 !important;
+    border-color: #F2C9CB !important;
+    color: var(--brand-bordo) !important;
+}
+.os-quick-dropdown-item.highlighted,
+.os-quick-dropdown-item:hover {
+    background: #F6F6F6 !important;
+}
+.os-total-linha.destaque {
+    color: var(--brand-asfalto) !important;
+}
+
+/* --- MÓDULO CLIENTES (Ficha 360°) --- */
+#ficha-btn-editar {
+    background: var(--brand-asfalto) !important;
+    border-color: var(--brand-asfalto) !important;
+    color: #FFFFFF !important;
+}
+#ficha-btn-editar:hover {
+    background: var(--brand-bordo) !important;
+    border-color: var(--brand-bordo) !important;
+}
+.ficha-badge-count,
+.combustivel-badge {
+    background: var(--brand-bordo-bg) !important;
+    color: var(--brand-bordo) !important;
+    border-color: var(--brand-bordo-border) !important;
+}
+.btn-maps-inline {
+    background: #F6F6F6 !important;
+    color: var(--brand-asfalto) !important;
+    border-color: #E5E5E3 !important;
+}
+.btn-maps-inline:hover {
+    border-color: var(--brand-bordo) !important;
+    color: var(--brand-bordo) !important;
+}
+.ficha-table-row {
+    border-bottom: 1px solid #EFEFED !important;
+}
+.kpi-rentabilidade-card {
+    background: #F6F6F6 !important;
+    border: 1px solid #E5E5E3 !important;
+}
+
+/* --- MÓDULO COTAÇÃO DE PEÇAS (fim do arco-íris no topo) --- */
+.cot-top-actions .btn-cot-save {
+    background: var(--brand-asfalto) !important;
+    border-color: var(--brand-asfalto) !important;
+    color: #FFFFFF !important;
+}
+.cot-top-actions .btn-cot-save:hover {
+    background: var(--brand-bordo) !important;
+    border-color: var(--brand-bordo) !important;
+}
+.cot-top-actions .btn-cot-hist,
+.cot-top-actions .btn-cot-clear,
+.cot-top-actions .btn-cot-lavagem {
+    background: #FFFFFF !important;
+    border: 1px solid #D4D4D0 !important;
+    color: var(--brand-asfalto) !important;
+    box-shadow: none !important;
+}
+.cot-top-actions .btn-cot-hist:hover,
+.cot-top-actions .btn-cot-clear:hover,
+.cot-top-actions .btn-cot-lavagem:hover {
+    background: #F6F6F6 !important;
+    border-color: var(--brand-asfalto) !important;
+}
+.cot-top-actions .btn-cot-lavagem.active {
+    background: var(--brand-bordo-bg) !important;
+    border-color: var(--brand-bordo) !important;
+    color: var(--brand-bordo) !important;
+    animation: none !important;
+}
+.btn-vendor-add {
+    background: var(--brand-asfalto) !important;
+    border-color: var(--brand-asfalto) !important;
+}
+.btn-vendor-add:hover {
+    background: var(--brand-bordo) !important;
+    border-color: var(--brand-bordo) !important;
+}
+
+/* --- MÓDULO RELATÓRIOS & EQUIPE --- */
+.subtab-btn.active i {
+    color: var(--brand-bordo) !important;
+}
+.badge-role-admin,
+.usr-avatar.admin {
+    background: var(--brand-areia-bg) !important;
+    color: #8F6D2B !important;
+    border: 1px solid var(--brand-areia-border) !important;
+}
+.badge-role-supervisor,
+.usr-avatar.supervisor {
+    background: var(--brand-bordo-bg) !important;
+    color: var(--brand-bordo) !important;
+    border: 1px solid var(--brand-bordo-border) !important;
+}
+.badge-role-operador,
+.usr-avatar.operador {
+    background: #F6F6F6 !important;
+    color: #4A525A !important;
+    border: 1px solid #E5E5E3 !important;
+}
+
+/* --- HUB EXECUTIVO DO DASHBOARD (AUTOCAR BS) --- */
+.autocar-hub-wrapper {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    width: 100%;
+    max-width: 1080px;
+}
+.autocar-hub-banner {
+    background: var(--brand-asfalto);
+    border-radius: 14px;
+    padding: 28px 32px;
+    border-left: 4px solid var(--brand-bordo);
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 6px 20px rgba(16, 24, 30, 0.08);
+}
+.autocar-hub-eyebrow {
+    display: inline-block;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    color: var(--brand-areia);
+    margin-bottom: 6px;
+}
+.autocar-hub-banner h2 {
+    margin: 0 0 6px 0;
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: #FFFFFF;
+    letter-spacing: -0.02em;
+}
+.autocar-hub-banner p {
+    margin: 0;
+    font-size: 0.9rem;
+    color: #B9C0C7;
+}
+.autocar-hub-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 14px;
+}
+.autocar-hub-card {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 18px 20px;
+    background: #FFFFFF;
+    border: 1px solid #E5E5E3;
+    border-radius: 12px;
+    text-align: left;
+    cursor: pointer;
+    transition: border-color 0.15s ease, transform 0.12s ease, box-shadow 0.15s ease;
+}
+.autocar-hub-card:hover {
+    border-color: var(--brand-bordo);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(16, 24, 30, 0.06);
+}
+.autocar-hub-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 10px;
+    background: #F6F6F6;
+    border: 1px solid #E5E5E3;
+    color: var(--brand-asfalto);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.35rem;
+    flex-shrink: 0;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+.autocar-hub-card:hover .autocar-hub-icon {
+    background: var(--brand-asfalto);
+    border-color: var(--brand-asfalto);
+    color: var(--brand-areia);
+}
+.autocar-hub-info {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+.autocar-hub-info strong {
+    font-size: 0.94rem;
+    font-weight: 700;
+    color: var(--brand-asfalto);
+}
+.autocar-hub-info span {
+    font-size: 0.78rem;
+    color: #767E86;
+    line-height: 1.35;
+}
+.autocar-hub-arrow {
+    color: #B5BBC0;
+    font-size: 1rem;
+    transition: transform 0.15s ease, color 0.15s ease;
+}
+.autocar-hub-card:hover .autocar-hub-arrow {
+    color: var(--brand-bordo);
+    transform: translateX(3px);
+}

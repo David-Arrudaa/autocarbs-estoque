@@ -1,8 +1,15 @@
-<!-- MÓDULO MODULAR: GESTÃO DE EQUIPE & PERMISSÕES RBAC (AUTOCAR BS) -->
-<div class="card table-container" style="flex:1;">
+<!-- MÓDULO MODULAR: GESTÃO DE EQUIPE & PERMISSÕES RBAC (AUTOCAR BS — Padrão Universal ERP) -->
+<div class="erp-list-view">
     <!-- Barra de Ferramentas e Filtros da Equipe -->
-    <div class="inventory-toolbar">
-        <div class="search-box-erp">
+    <div class="erp-list-toolbar">
+        <div class="erp-list-toolbar-start">
+            <button type="button" class="erp-btn-primary" onclick="Usuarios.abrirModalNovo()">
+                <i class="ph-bold ph-user-plus"></i>
+                <span>Novo Colaborador</span>
+            </button>
+        </div>
+
+        <div class="erp-list-search">
             <i class="ph ph-magnifying-glass"></i>
             <input 
                 type="search" 
@@ -22,51 +29,52 @@
                 <i class="ph ph-x"></i>
             </button>
         </div>
-        <div class="filter-chips">
-            <button type="button" class="chip-pill filter-usr-chip active" data-role="todos" onclick="Usuarios.filtrarRole('todos')">
-                <span>Todos</span>
-                <span class="chip-count" id="chip-count-usr-todos">0</span>
-            </button>
-            <button type="button" class="chip-pill filter-usr-chip" data-role="admin" onclick="Usuarios.filtrarRole('admin')">
-                <i class="ph ph-shield-check"></i>
-                <span>Admin</span>
-                <span class="chip-count" id="chip-count-usr-admin">0</span>
-            </button>
-            <button type="button" class="chip-pill filter-usr-chip" data-role="supervisor" onclick="Usuarios.filtrarRole('supervisor')">
-                <i class="ph ph-crown"></i>
-                <span>Gerência</span>
-                <span class="chip-count" id="chip-count-usr-supervisor">0</span>
-            </button>
-            <button type="button" class="chip-pill filter-usr-chip" data-role="operador" onclick="Usuarios.filtrarRole('operador')">
-                <i class="ph ph-wrench"></i>
-                <span>Operador</span>
-                <span class="chip-count" id="chip-count-usr-operador">0</span>
-            </button>
+
+        <div class="erp-list-toolbar-end">
+            <div class="filter-chips">
+                <button type="button" class="chip-pill filter-usr-chip active" data-role="todos" onclick="Usuarios.filtrarRole('todos')">
+                    <span>Todos</span>
+                    <span class="chip-count" id="chip-count-usr-todos">0</span>
+                </button>
+                <button type="button" class="chip-pill filter-usr-chip" data-role="admin" onclick="Usuarios.filtrarRole('admin')">
+                    <i class="ph ph-shield-check"></i>
+                    <span>Admin</span>
+                    <span class="chip-count" id="chip-count-usr-admin">0</span>
+                </button>
+                <button type="button" class="chip-pill filter-usr-chip" data-role="supervisor" onclick="Usuarios.filtrarRole('supervisor')">
+                    <i class="ph ph-crown"></i>
+                    <span>Gerência</span>
+                    <span class="chip-count" id="chip-count-usr-supervisor">0</span>
+                </button>
+                <button type="button" class="chip-pill filter-usr-chip" data-role="operador" onclick="Usuarios.filtrarRole('operador')">
+                    <i class="ph ph-wrench"></i>
+                    <span>Operador</span>
+                    <span class="chip-count" id="chip-count-usr-operador">0</span>
+                </button>
+            </div>
         </div>
-        <button type="button" class="btn btn-primary btn-sm" onclick="Usuarios.abrirModalNovo()" style="white-space: nowrap;">
-            <i class="ph ph-user-plus"></i>
-            <span>+ NOVO COLABORADOR</span>
-        </button>
     </div>
 
-    <div class="table-wrapper">
-        <table class="erp-table" id="table-usuarios">
-            <thead>
-                <tr>
-                    <th style="width:35%;">Colaborador</th>
-                    <th style="width:20%;">Cargo</th>
-                    <th style="width:15%;">Status</th>
-                    <th style="width:15%;">Segurança</th>
-                    <th style="width:15%; text-align:right;">Ações</th>
-                </tr>
-            </thead>
-            <tbody id="tabela-usuarios"></tbody>
-        </table>
-    </div>
+    <div class="erp-list-card">
+        <div class="erp-list-table-wrap">
+            <table class="erp-list-table" id="table-usuarios">
+                <thead>
+                    <tr>
+                        <th class="col-main">Colaborador</th>
+                        <th class="col-meta">Cargo</th>
+                        <th class="col-status">Status</th>
+                        <th class="col-meta">Segurança</th>
+                        <th class="col-actions">Ações</th>
+                    </tr>
+                </thead>
+                <tbody id="tabela-usuarios"></tbody>
+            </table>
+        </div>
 
-    <div class="pagination-erp" id="container-paginacao-usuarios">
-        <div class="pagination-count" id="pagination-counter-usuarios">
-            0 colaboradores registrados
+        <div class="erp-list-footer" id="container-paginacao-usuarios">
+            <div class="erp-list-count" id="pagination-counter-usuarios">
+                0 colaboradores registrados
+            </div>
         </div>
     </div>
 </div>

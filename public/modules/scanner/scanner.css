@@ -32,15 +32,15 @@
 
 .scanner-header-icon {
     font-size: 1.8rem;
-    color: var(--primary);
+    color: var(--brand-bordo, #93272C);
 }
 
 .scanner-modal-title {
     margin: 0;
     font-size: 0.95rem;
-    font-weight: 800;
-    color: #f8fafc;
-    letter-spacing: 0.3px;
+    font-weight: 700;
+    color: var(--brand-asfalto, #10181E);
+    letter-spacing: -0.01em;
 }
 
 .scanner-modal-subtitle {
@@ -116,8 +116,8 @@
     left: 4px;
     right: 4px;
     height: 2px;
-    background: linear-gradient(90deg, transparent, #ef4444 30%, #f87171 50%, #ef4444 70%, transparent);
-    box-shadow: 0 0 8px #ef4444, 0 0 16px rgba(239, 68, 68, 0.6);
+    background: linear-gradient(90deg, transparent, #93272C 30%, #C23B41 50%, #93272C 70%, transparent);
+    box-shadow: 0 0 8px #C23B41, 0 0 16px rgba(147, 39, 44, 0.55);
     animation: scannerLaser 1.8s infinite alternate ease-in-out;
 }
 
@@ -170,17 +170,18 @@
 
 .scanner-manual-row input {
     flex: 1;
-    background: var(--bg-input);
-    border: 1px solid var(--border);
-    border-radius: 6px;
-    padding: 7px 10px;
-    color: #f8fafc;
-    font-size: 0.84rem;
+    background: var(--bg-input, #FFFFFF);
+    border: 1px solid var(--border, #E5E5E3);
+    border-radius: 8px;
+    padding: 8px 12px;
+    color: var(--brand-asfalto, #10181E);
+    font-size: 0.85rem;
     font-family: monospace;
 }
 
 .scanner-manual-row input:focus {
-    border-color: var(--primary);
+    border-color: var(--brand-bordo, #93272C);
+    box-shadow: 0 0 0 3px rgba(147, 39, 44, 0.12);
     outline: none;
 }
 
@@ -217,16 +218,16 @@
 }
 
 .scan-card-prod {
-    background: var(--bg-input);
-    border: 1px solid var(--border);
-    border-radius: 8px;
+    background: #F6F6F6;
+    border: 1px solid #E5E5E3;
+    border-radius: 10px;
     padding: 14px;
     margin-bottom: 14px;
 }
 
 .scan-card-title {
-    font-size: 1.05rem;
-    color: #ffffff;
+    font-size: 1rem;
+    color: var(--brand-asfalto, #10181E);
     font-weight: 700;
     margin-bottom: 4px;
 }
@@ -242,7 +243,7 @@
     display: flex;
     gap: 12px;
     padding-top: 8px;
-    border-top: 1px solid var(--border);
+    border-top: 1px solid #E5E5E3;
 }
 
 .scan-card-stat-item {
@@ -259,8 +260,8 @@
 
 .scan-card-stat-val {
     font-size: 0.95rem;
-    font-weight: 800;
-    color: #f8fafc;
+    font-weight: 700;
+    color: var(--brand-asfalto, #10181E);
 }
 
 .scan-actions-grid {

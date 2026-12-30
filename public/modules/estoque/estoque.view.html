@@ -343,7 +343,7 @@
             <table class="erp-table">
                 <thead id="thead-ranking"></thead>
                 <tbody id="tabela-ranking"></tbody>
-                <tfoot id="tfoot-ranking" style="background:#0f151e; font-weight:700; border-top:2px solid var(--border);"></tfoot>
+                <tfoot id="tfoot-ranking" style="background:#F6F6F6; color:#10181E; font-weight:700; border-top:2px solid #E5E5E3;"></tfoot>
             </table>
         </div>
     </div>
@@ -597,48 +597,48 @@
 
         <!-- Bloco de Métricas de Estoque & Valores -->
         <div style="display:grid; grid-template-columns: repeat(3, 1fr); gap:10px; margin-bottom:14px;">
-            <div style="background:#FFFFFF; border:1px solid var(--border); border-radius:8px; padding:10px; text-align:center;">
-                <span style="font-size:0.68rem; color:#64748B; font-weight:700; text-transform:uppercase;">Preço Custo</span>
-                <strong id="ficha-custo" style="display:block; font-size:1rem; color:#475569; margin-top:2px;">R$ 0,00</strong>
+            <div style="background:#FFFFFF; border:1px solid #E5E5E3; border-radius:8px; padding:10px; text-align:center;">
+                <span style="font-size:0.68rem; color:#767E86; font-weight:700; text-transform:uppercase;">Preço Custo</span>
+                <strong id="ficha-custo" style="display:block; font-size:1rem; color:#3C444C; margin-top:2px;">R$ 0,00</strong>
             </div>
-            <div style="background:#EFF6FF; border:1px solid #BFDBFE; border-radius:8px; padding:10px; text-align:center;">
-                <span style="font-size:0.68rem; color:var(--primary); font-weight:700; text-transform:uppercase;">Preço Venda</span>
-                <strong id="ficha-venda" style="display:block; font-size:1.05rem; color:#1E40AF; font-weight:800; margin-top:2px;">R$ 0,00</strong>
+            <div style="background:#F6F6F6; border:1px solid #E5E5E3; border-radius:8px; padding:10px; text-align:center;">
+                <span style="font-size:0.68rem; color:#93272C; font-weight:700; text-transform:uppercase;">Preço Venda</span>
+                <strong id="ficha-venda" style="display:block; font-size:1.05rem; color:#10181E; font-weight:700; margin-top:2px;">R$ 0,00</strong>
             </div>
-            <div style="background:#F0FDF4; border:1px solid #BBF7D0; border-radius:8px; padding:10px; text-align:center;">
-                <span style="font-size:0.68rem; color:#166534; font-weight:700; text-transform:uppercase;">Margem Lucro</span>
-                <strong id="ficha-margem" style="display:block; font-size:1rem; color:#15803D; font-weight:800; margin-top:2px;">0%</strong>
+            <div style="background:#F2FAF6; border:1px solid #C6EBD8; border-radius:8px; padding:10px; text-align:center;">
+                <span style="font-size:0.68rem; color:#1F7A4D; font-weight:700; text-transform:uppercase;">Margem Lucro</span>
+                <strong id="ficha-margem" style="display:block; font-size:1rem; color:#1F7A4D; font-weight:700; margin-top:2px;">0%</strong>
             </div>
         </div>
 
         <!-- Indicador de Saldo Físico & Mínimo -->
-        <div style="background:#F8FAFC; border:1px solid #E2E8F0; border-radius:8px; padding:12px; margin-bottom:18px; display:flex; justify-content:space-between; align-items:center;">
+        <div style="background:#F6F6F6; border:1px solid #E5E5E3; border-radius:8px; padding:12px; margin-bottom:18px; display:flex; justify-content:space-between; align-items:center;">
             <div>
-                <span style="font-size:0.70rem; color:#64748B; font-weight:700; text-transform:uppercase;">Saldo em Estoque</span>
+                <span style="font-size:0.70rem; color:#767E86; font-weight:700; text-transform:uppercase;">Saldo em Estoque</span>
                 <div style="display:flex; align-items:baseline; gap:6px; margin-top:2px;">
-                    <strong id="ficha-saldo" style="font-size:1.35rem; color:#0F172A; font-weight:800;">0 un</strong>
-                    <span id="ficha-minimo" style="font-size:0.75rem; color:#64748B;">(Mínimo: 0 un)</span>
+                    <strong id="ficha-saldo" style="font-size:1.35rem; color:#10181E; font-weight:700;">0 un</strong>
+                    <span id="ficha-minimo" style="font-size:0.75rem; color:#767E86;">(Mínimo: 0 un)</span>
                 </div>
             </div>
             <div style="text-align:right;">
-                <span style="font-size:0.70rem; color:#64748B; font-weight:700; text-transform:uppercase;">Total Investido</span>
-                <strong id="ficha-total-custo" style="display:block; font-size:0.95rem; color:#475569; font-weight:700; margin-top:2px;">R$ 0,00</strong>
+                <span style="font-size:0.70rem; color:#767E86; font-weight:700; text-transform:uppercase;">Total Investido</span>
+                <strong id="ficha-total-custo" style="display:block; font-size:0.95rem; color:#3C444C; font-weight:700; margin-top:2px;">R$ 0,00</strong>
             </div>
         </div>
 
         <!-- Barra de Ações Rápidas da Ficha -->
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
             <button type="button" class="btn btn-secondary btn-sm" id="ficha-btn-etiqueta" style="flex:1;">
-                <i class="ph ph-barcode"></i> Imprimir Etiqueta
+                <i class="ph ph-barcode"></i> Etiqueta
             </button>
             <button type="button" class="btn btn-secondary btn-sm" id="ficha-btn-editar" style="flex:1;">
-                <i class="ph ph-pencil-simple"></i> Editar Item
+                <i class="ph ph-pencil-simple"></i> Editar
             </button>
-            <button type="button" class="btn btn-primary btn-sm" id="ficha-btn-entrada" style="flex:1; background:#16A34A; border-color:#15803D;">
-                <i class="ph ph-plus"></i> Entrada (+)
+            <button type="button" class="btn btn-primary btn-sm" id="ficha-btn-entrada" style="flex:1; background:#1F7A4D !important; border-color:#1F7A4D !important;">
+                <i class="ph ph-plus"></i> Entrada
             </button>
-            <button type="button" class="btn btn-primary btn-sm" id="ficha-btn-saida" style="flex:1; background:#DC2626; border-color:#B91C1C;">
-                <i class="ph ph-minus"></i> Baixa (-)
+            <button type="button" class="btn btn-primary btn-sm" id="ficha-btn-saida" style="flex:1; background:#93272C !important; border-color:#93272C !important;">
+                <i class="ph ph-minus"></i> Baixa
             </button>
         </div>
     </div>
@@ -694,10 +694,10 @@
 
         <!-- Botões de Ação -->
         <div style="display:flex; justify-content:flex-end; gap:10px;">
-            <button type="button" class="btn btn-secondary" onclick="Estoque.fecharModal('modal-etiquetas')">FECHAR</button>
-            <button type="button" class="btn btn-primary" onclick="Estoque.imprimirEtiquetas()" style="background:#2563EB;">
+            <button type="button" class="btn btn-secondary" onclick="Estoque.fecharModal('modal-etiquetas')">Fechar</button>
+            <button type="button" class="btn btn-primary" onclick="Estoque.imprimirEtiquetas()">
                 <i class="ph ph-printer" style="font-size:1.1rem;"></i>
-                <span>IMPRIMIR ETIQUETAS</span>
+                <span>Imprimir Etiquetas</span>
             </button>
         </div>
     </div>
