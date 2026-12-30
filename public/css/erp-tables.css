@@ -633,45 +633,65 @@ table.erp-list-table .os-placa-badge {
         justify-content: center !important;
     }
 
+    .erp-list-card {
+        background: transparent !important;
+        border: none !important;
+        box-shadow: none !important;
+        overflow: visible !important;
+    }
+
     .erp-list-table-wrap {
-        overflow-x: auto !important;
-        -webkit-overflow-scrolling: touch;
+        overflow-x: visible !important;
         max-width: 100% !important;
     }
 
-    /* Sobrescreve regras legadas de style.css (#table-estoque-geral / #table-usuarios) */
+    /* Transforma TODAS as tabelas ERP em cards responsivos limpos no celular (zero scroll lateral) */
     #app-container table.erp-list-table {
-        display: table !important;
+        display: block !important;
         width: 100% !important;
-        min-width: 640px !important;
+        min-width: 0 !important;
     }
 
     #app-container table.erp-list-table thead {
-        display: table-header-group !important;
-        visibility: visible !important;
-        height: auto !important;
+        display: none !important;
     }
 
     #app-container table.erp-list-table tbody {
-        display: table-row-group !important;
+        display: flex !important;
+        flex-direction: column !important;
+        gap: 10px !important;
+        width: 100% !important;
     }
 
-    #app-container table.erp-list-table thead tr,
     #app-container table.erp-list-table tbody tr {
-        display: table-row !important;
-        height: var(--erp-row-height) !important;
+        display: flex !important;
+        flex-wrap: wrap !important;
+        align-items: center !important;
+        justify-content: space-between !important;
+        gap: 8px 12px !important;
+        height: auto !important;
+        min-height: 0 !important;
+        padding: 13px 14px !important;
+        margin: 0 !important;
+        background: #ffffff !important;
+        border: 1px solid var(--erp-border) !important;
+        border-radius: 12px !important;
+        box-shadow: 0 1px 3px rgba(16, 24, 30, 0.05) !important;
+        box-sizing: border-box !important;
+    }
+
+    #app-container table.erp-list-table tbody td {
+        display: flex !important;
+        align-items: center !important;
+        height: auto !important;
+        min-height: 0 !important;
         padding: 0 !important;
         margin: 0 !important;
-        border-radius: 0 !important;
-        box-shadow: none !important;
-    }
-
-    #app-container table.erp-list-table thead th,
-    #app-container table.erp-list-table tbody td {
-        display: table-cell !important;
-        width: auto !important;
-        padding: 0 10px !important;
-        vertical-align: middle !important;
+        border: none !important;
+        min-width: 0 !important;
+        max-width: 100% !important;
+        white-space: normal !important;
+        text-align: left !important;
     }
 
     #app-container table.erp-list-table tbody td::before {
@@ -679,8 +699,73 @@ table.erp-list-table .os-placa-badge {
         display: none !important;
     }
 
+    /* Ordem visual semântica dentro do card mobile */
+    #app-container table.erp-list-table tbody td.col-code {
+        order: 1 !important;
+        flex: 0 0 auto !important;
+        width: auto !important;
+        min-width: 0 !important;
+        max-width: none !important;
+    }
+
+    #app-container table.erp-list-table tbody td.col-status {
+        order: 2 !important;
+        margin-left: auto !important;
+        flex: 0 0 auto !important;
+        width: auto !important;
+    }
+
+    #app-container table.erp-list-table tbody td.col-main,
+    #app-container table.erp-list-table tbody td[data-label="Colaborador"] {
+        order: 3 !important;
+        flex: 1 1 100% !important;
+        width: 100% !important;
+        min-width: 0 !important;
+        padding: 2px 0 !important;
+    }
+
+    #app-container table.erp-list-table tbody td.col-meta,
+    #app-container table.erp-list-table tbody td.col-center,
+    #app-container table.erp-list-table tbody td.col-money,
+    #app-container table.erp-list-table tbody td[data-label="Cargo"],
+    #app-container table.erp-list-table tbody td[data-label="Status"],
+    #app-container table.erp-list-table tbody td[data-label="Segurança"] {
+        order: 4 !important;
+        flex: 0 1 auto !important;
+        width: auto !important;
+    }
+
+    #app-container table.erp-list-table tbody td.col-actions {
+        order: 5 !important;
+        flex: 1 1 100% !important;
+        width: 100% !important;
+        min-width: 0 !important;
+        padding-top: 10px !important;
+        margin-top: 4px !important;
+        border-top: 1px solid #f1f5f9 !important;
+        justify-content: flex-end !important;
+    }
+
+    #app-container table.erp-list-table tbody td.col-actions .erp-actions,
+    #app-container table.erp-list-table tbody td.col-actions .erp-list-actions {
+        width: 100% !important;
+        justify-content: flex-end !important;
+        gap: 8px !important;
+    }
+
+    #app-container table.erp-list-table tbody td[colspan] {
+        flex: 1 1 100% !important;
+        width: 100% !important;
+        justify-content: center !important;
+        text-align: center !important;
+    }
+
     .erp-list-footer {
+        margin-top: 10px !important;
         padding: 12px 14px !important;
+        background: #ffffff !important;
+        border: 1px solid var(--erp-border) !important;
+        border-radius: 12px !important;
         justify-content: center !important;
         flex-direction: column !important;
         text-align: center !important;
