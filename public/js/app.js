@@ -44,6 +44,14 @@
     });
 })();
 
+// Limpa campos de busca restaurados automaticamente pelo navegador ao recarregar a página
+window.addEventListener('pageshow', () => {
+    ['input-busca', 'input-busca-clientes', 'input-busca-servicos', 'input-busca-os', 'input-busca-usuarios'].forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) el.value = '';
+    });
+});
+
 document.addEventListener('DOMContentLoaded', async () => {
     // 1. Inicia verificação de sessão no servidor imediatamente em paralelo com o carregamento das views
     const promessaSessao = API.verificarSessao().catch(() => null);

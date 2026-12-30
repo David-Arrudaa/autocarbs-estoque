@@ -222,6 +222,15 @@ const Servicos = {
         this.carregar(1);
     },
 
+    aoSair() {
+        clearTimeout(this.debounceTimeout);
+        const input = document.getElementById('input-busca-servicos');
+        const btnClear = document.getElementById('btn-limpar-busca-servicos');
+        if (input) input.value = '';
+        if (btnClear) btnClear.classList.add('hidden');
+        this.termoBusca = '';
+    },
+
     /**
      * Abre a subview para cadastrar um novo serviço
      */

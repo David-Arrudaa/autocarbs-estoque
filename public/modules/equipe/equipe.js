@@ -326,6 +326,14 @@ const Usuarios = {
         this.renderizarTabela();
     },
 
+    aoSair() {
+        const input = document.getElementById('input-busca-usuarios');
+        const btnClear = document.getElementById('btn-clear-busca-usuarios');
+        if (input) input.value = '';
+        if (btnClear) btnClear.classList.add('hidden');
+        this.termoBusca = '';
+    },
+
     /**
      * Abre o modal de cadastro de novo colaborador
      */

@@ -515,6 +515,15 @@ const OSModule = {
         this.carregar(1);
     },
 
+    aoSair() {
+        clearTimeout(this.debounceTimeout);
+        const input = document.getElementById('input-busca-os');
+        const btnClear = document.getElementById('btn-limpar-busca-os');
+        if (input) input.value = '';
+        if (btnClear) btnClear.classList.add('hidden');
+        this.termoBusca = '';
+    },
+
     filtrarStatus(status) {
         this.filtroStatus = status;
         this.carregar(1);

@@ -473,9 +473,21 @@ const Sidebar = {
         // Alterna os painéis visíveis do ERP
         document.querySelectorAll('.tab-pane').forEach(pane => pane.classList.add('hidden'));
 
-        // Ao sair do módulo de Clientes, limpa a busca automaticamente
+        // Ao sair de qualquer aba de listagem, limpa automaticamente o campo de busca
         if (aba !== 'clientes' && window.Clientes && typeof Clientes.aoSair === 'function') {
             Clientes.aoSair();
+        }
+        if (aba !== 'produtos' && window.Estoque && typeof Estoque.aoSair === 'function') {
+            Estoque.aoSair();
+        }
+        if (aba !== 'servicos' && window.Servicos && typeof Servicos.aoSair === 'function') {
+            Servicos.aoSair();
+        }
+        if (aba !== 'os' && window.OSModule && typeof OSModule.aoSair === 'function') {
+            OSModule.aoSair();
+        }
+        if (aba !== 'usuarios' && window.Usuarios && typeof Usuarios.aoSair === 'function') {
+            Usuarios.aoSair();
         }
 
         const paneAtivo = document.getElementById(`tab-pane-${aba}`);

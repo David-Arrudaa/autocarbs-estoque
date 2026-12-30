@@ -373,6 +373,14 @@ const Estoque = {
         }
     },
 
+    aoSair() {
+        clearTimeout(this.searchTimeout);
+        const input = document.getElementById('input-busca');
+        if (input) input.value = '';
+        const btnClear = document.getElementById('btn-clear-busca');
+        if (btnClear) btnClear.classList.add('hidden');
+    },
+
     filtrarStatusGeral(status) {
         this.filtroStatusGeral = status;
 
@@ -1537,6 +1545,7 @@ const Estoque = {
      */
     async aoClicarMenuProdutos() {
         this.voltarParaLista();
+        this.aoSair();
         await this.carregarEstoque();
     },
 
