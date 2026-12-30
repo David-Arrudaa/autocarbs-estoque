@@ -68,14 +68,14 @@ body,
     border-top: 1px solid rgba(255, 255, 255, 0.07) !important;
 }
 
-/* Logo na Sidebar: AUTOCAR branco + BS em Areia (#CAA151) */
+/* Logo na Sidebar: AUTOCAR branco + BS em Bordô Fechado (tom legível no Preto Asfalto) */
 .sidebar-brand .brand {
     color: #F6F6F6 !important;
     letter-spacing: 0.02em !important;
 }
 
 .sidebar-brand .brand span {
-    color: var(--brand-areia) !important;
+    color: #C23B41 !important;
 }
 
 .sidebar-brand .module-badge {
