@@ -432,7 +432,7 @@ const OSModule = {
                         </span>
                     </td>
                     <td style="text-align:right;">
-                        <div class="actions-wrapper" style="justify-content:flex-end; gap:4px;">
+                        <div class="actions-wrapper" style="justify-content:flex-end;">
                             <button class="action-btn btn-action-view" onclick="OSModule.visualizarOS('${os.id}')" title="Visualizar OS Completa">
                                 <i class="ph ph-eye"></i>
                             </button>
