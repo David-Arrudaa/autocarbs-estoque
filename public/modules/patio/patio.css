@@ -50,14 +50,14 @@
 
 /* Coluna do Kanban */
 .patio-col {
-    flex: 1 0 230px;
+    flex: 1 0 195px;
     background: #F4F5F7;
     border: 1px solid #E2E5EA;
     border-radius: 12px;
     display: flex;
     flex-direction: column;
     min-height: 460px;
-    min-width: 230px;
+    min-width: 195px;
     overflow: hidden;
     transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
 }

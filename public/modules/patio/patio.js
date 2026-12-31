@@ -325,12 +325,9 @@ const PatioModule = {
         const filtradas = this.obterOrdensFiltradas();
 
         const ativas = filtradas.filter((o) => !['finalizado', 'faturado', 'cancelado'].includes(String(o.status || '').toLowerCase()));
-        const totalValorAtivas = ativas.reduce((acc, o) => acc + (Number(o.valor_total) || 0), 0);
 
         const elCount = document.getElementById('patio-count-ativos');
-        const elValor = document.getElementById('patio-valor-ativos');
         if (elCount) elCount.textContent = String(ativas.length);
-        if (elValor) elValor.textContent = this.formatarMoeda(totalValorAtivas);
 
         // Agrupa OS por coluna resolvida
         const porColuna = {};
@@ -351,7 +348,6 @@ const PatioModule = {
 
         board.innerHTML = this.colunas.map((col) => {
             const itens = porColuna[col.id] || [];
-            const somaCol = itens.reduce((acc, o) => acc + (Number(o.valor_total) || 0), 0);
             const idSafe = UI.escapeHtml(col.id);
             const corSafe = UI.escapeHtml(col.cor || '#CAA151');
 
@@ -367,7 +363,6 @@ const PatioModule = {
                             <span class="patio-col-dot"></span>
                             <div class="patio-col-title-text">
                                 <span class="patio-col-name" title="${UI.escapeHtml(col.titulo)}">${UI.escapeHtml(col.titulo)}</span>
-                                <span class="patio-col-sub">${this.formatarMoeda(somaCol)}</span>
                             </div>
                         </div>
                         <div class="patio-col-header-right">
@@ -425,16 +420,13 @@ const PatioModule = {
 
                 ${problema ? `<div class="patio-desc-box" title="${UI.escapeHtml(problema)}">${UI.escapeHtml(problema)}</div>` : ''}
 
-                <div class="patio-meta-row">
+                ${mecanico ? `<div class="patio-meta-row"><span class="patio-mec-tag" title="${UI.escapeHtml(mecanico)}"><i class="ph ph-wrench"></i> ${UI.escapeHtml(mecanico)}</span></div>` : ''}
+
+                <div class="patio-card-footer">
                     <span class="patio-age-badge ${isAlert ? 'is-alert' : ''}">
                         <i class="ph ${isAlert ? 'ph-warning-circle' : 'ph-clock'}"></i>
                         ${ageLabel}
                     </span>
-                    ${mecanico ? `<span class="patio-mec-tag" title="${UI.escapeHtml(mecanico)}"><i class="ph ph-wrench"></i> ${UI.escapeHtml(mecanico)}</span>` : ''}
-                </div>
-
-                <div class="patio-card-footer">
-                    <span class="patio-card-total">${this.formatarMoeda(os.valor_total)}</span>
                     <div class="patio-card-actions">
                         <button type="button" class="patio-btn-mini is-whats" onclick="PatioModule.enviarWhatsApp(${idNum})" title="Avisar cliente no WhatsApp">
                             <i class="ph-bold ph-whatsapp-logo"></i>
