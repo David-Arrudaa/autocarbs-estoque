@@ -11,6 +11,7 @@
 const PatioModule = {
     STORAGE_COLUNAS_KEY: 'autocar_patio_colunas_v1',
     STORAGE_CARD_COL_KEY: 'autocar_patio_card_col_v1',
+    STORAGE_MECANICOS_KEY: 'autocar_patio_mecanicos_v1',
 
     COLUNAS_PADRAO: [
         { id: 'orcamento',        titulo: 'Orçamento',        cor: '#CAA151', statusDestino: 'orcamento',        aceita: ['orcamento'] },
@@ -295,9 +296,15 @@ const PatioModule = {
                 String(o.cliente_nome || '').toLowerCase().includes(termo) ||
                 String(o.veiculo_placa || '').toLowerCase().includes(termo) ||
                 String(o.veiculo_modelo || '').toLowerCase().includes(termo) ||
-                String(o.mecanico_responsavel || '').toLowerCase().includes(termo)
+                String(o.responsavel || '').toLowerCase().includes(termo)
             );
         });
+    },
+
+    obterNomeMecanico(os) {
+        const resp = String(os.responsavel || '').trim().toUpperCase();
+        if (!resp || resp === 'AUTOCAR BS') return '';
+        return resp;
     },
 
     /**
@@ -390,11 +397,7 @@ const PatioModule = {
         const modelo = UI.escapeHtml((os.veiculo_modelo || 'VEÍCULO NÃO INFORMADO').toUpperCase());
         const cliente = UI.escapeHtml(os.cliente_nome || 'CLIENTE');
         const problema = (os.descricao_problema || os.observacoes || '').trim();
-        const mecanico = (os.mecanico_responsavel || '').trim();
-        const dias = this.calcularDiasNoPatio(os);
-        const ageLabel = dias === 0 ? 'Hoje' : (dias === 1 ? 'Há 1 dia' : `Há ${dias} dias`);
-        const isFinalizada = col.statusDestino === 'finalizado';
-        const isAlert = !isFinalizada && dias >= 3;
+        const mecanico = this.obterNomeMecanico(os);
 
         const optionsMove = this.colunas.map((c) => {
             const sel = c.id === col.id ? 'selected' : '';
@@ -420,18 +423,13 @@ const PatioModule = {
 
                 ${problema ? `<div class="patio-desc-box" title="${UI.escapeHtml(problema)}">${UI.escapeHtml(problema)}</div>` : ''}
 
-                ${mecanico ? `<div class="patio-meta-row"><span class="patio-mec-tag" title="${UI.escapeHtml(mecanico)}"><i class="ph ph-wrench"></i> ${UI.escapeHtml(mecanico)}</span></div>` : ''}
-
                 <div class="patio-card-footer">
-                    <span class="patio-age-badge ${isAlert ? 'is-alert' : ''}">
-                        <i class="ph ${isAlert ? 'ph-warning-circle' : 'ph-clock'}"></i>
-                        ${ageLabel}
-                    </span>
+                    <button type="button" class="patio-mec-btn ${mecanico ? 'has-mec' : ''}" onclick="PatioModule.abrirModalMecanico(${idNum})" title="${mecanico ? 'Alterar mecânico responsável' : 'Definir mecânico responsável'}">
+                        <i class="ph-bold ph-wrench"></i>
+                        <span>${mecanico ? UI.escapeHtml(mecanico) : '+ Mecânico'}</span>
+                    </button>
                     <div class="patio-card-actions">
-                        <button type="button" class="patio-btn-mini is-whats" onclick="PatioModule.enviarWhatsApp(${idNum})" title="Avisar cliente no WhatsApp">
-                            <i class="ph-bold ph-whatsapp-logo"></i>
-                        </button>
-                        <button type="button" class="patio-btn-mini is-view" onclick="PatioModule.abrirOS(${idNum})" title="Visualizar / Editar OS">
+                        <button type="button" class="patio-btn-mini is-view" onclick="PatioModule.abrirOS(${idNum})" title="Abrir Ordem de Serviço">
                             <i class="ph-bold ph-eye"></i>
                         </button>
                     </div>
@@ -569,7 +567,117 @@ const PatioModule = {
     },
 
     // =========================================================
-    // Ações Rápidas (Ver OS, Nova OS, WhatsApp)
+    // Mecânico Responsável (salva no campo `responsavel` da OS)
+    // =========================================================
+    obterSugestoesMecanicos() {
+        const set = new Set();
+        try {
+            const salvos = JSON.parse(localStorage.getItem(this.STORAGE_MECANICOS_KEY) || '[]');
+            if (Array.isArray(salvos)) salvos.forEach((n) => { if (n) set.add(String(n).trim().toUpperCase()); });
+        } catch (_) {}
+
+        this.ordens.forEach((o) => {
+            const m = this.obterNomeMecanico(o);
+            if (m) set.add(m);
+        });
+
+        return Array.from(set).sort();
+    },
+
+    registrarMecanicoRecente(nome) {
+        if (!nome) return;
+        const atual = this.obterSugestoesMecanicos();
+        if (!atual.includes(nome)) atual.push(nome);
+        try {
+            localStorage.setItem(this.STORAGE_MECANICOS_KEY, JSON.stringify(atual.slice(0, 20)));
+        } catch (_) {}
+    },
+
+    abrirModalMecanico(id) {
+        const os = this.ordens.find((o) => Number(o.id) === Number(id));
+        if (!os) return;
+
+        document.getElementById('patio-mec-os-id').value = String(os.id);
+        const input = document.getElementById('patio-mec-nome');
+        if (input) input.value = this.obterNomeMecanico(os);
+
+        const info = document.getElementById('patio-mec-veiculo-info');
+        if (info) {
+            info.textContent = `OS #${os.numero || os.id} · ${(os.veiculo_modelo || '').toUpperCase()} (${(os.veiculo_placa || '').toUpperCase()})`;
+        }
+
+        const sugestoes = this.obterSugestoesMecanicos();
+        const wrap = document.getElementById('patio-mec-sugestoes-wrap');
+        const chips = document.getElementById('patio-mec-chips');
+        if (wrap && chips) {
+            if (sugestoes.length > 0) {
+                wrap.classList.remove('hidden');
+                chips.innerHTML = sugestoes.map((nome) =>
+                    `<button type="button" class="patio-mec-chip" onclick="PatioModule.escolherMecanicoRapido('${UI.escapeHtml(nome).replace(/'/g, "\\'")}')"><i class="ph ph-wrench"></i> ${UI.escapeHtml(nome)}</button>`
+                ).join('');
+            } else {
+                wrap.classList.add('hidden');
+            }
+        }
+
+        UI.abrirModal('modal-patio-mecanico');
+        setTimeout(() => input?.focus(), 60);
+    },
+
+    fecharModalMecanico() {
+        UI.fecharModal('modal-patio-mecanico');
+    },
+
+    escolherMecanicoRapido(nome) {
+        const input = document.getElementById('patio-mec-nome');
+        if (input) input.value = nome;
+        this.salvarMecanico();
+    },
+
+    limparMecanico() {
+        const input = document.getElementById('patio-mec-nome');
+        if (input) input.value = '';
+        this.salvarMecanico();
+    },
+
+    async salvarMecanico() {
+        const id = Number(document.getElementById('patio-mec-os-id')?.value);
+        const nome = (document.getElementById('patio-mec-nome')?.value || '').trim().toUpperCase();
+        const os = this.ordens.find((o) => Number(o.id) === id);
+        if (!os) return;
+
+        const btn = document.getElementById('btn-patio-mec-salvar');
+        if (btn) btn.disabled = true;
+
+        const responsavelFinal = nome || 'AUTOCAR BS';
+        const anterior = os.responsavel;
+        os.responsavel = responsavelFinal;
+        if (nome) this.registrarMecanicoRecente(nome);
+        this.fecharModalMecanico();
+        this.renderizar();
+
+        try {
+            const detRes = await API.obterOS(id);
+            const osCompleta = detRes?.os || detRes?.ordem || os;
+            const res = await API.salvarOS({ ...osCompleta, id, responsavel: responsavelFinal });
+            if (res?.os) {
+                const idx = this.ordens.findIndex((o) => Number(o.id) === id);
+                if (idx >= 0) this.ordens[idx] = res.os;
+                this.renderizar();
+            }
+        } catch (err) {
+            os.responsavel = anterior;
+            this.renderizar();
+            if (window.DialogModal) {
+                DialogModal.alert(err?.message || 'Não foi possível salvar o mecânico responsável.', { title: 'Erro', type: 'danger' });
+            }
+        } finally {
+            if (btn) btn.disabled = false;
+        }
+    },
+
+    // =========================================================
+    // Ações Rápidas (Ver OS, Nova OS)
     // =========================================================
     async abrirOS(id) {
         if (!window.Estoque) return;

@@ -552,6 +552,85 @@
     border-top: 1px solid #E5E7EB;
 }
 
+/* Botão / Badge de Mecânico Responsável no Card */
+.patio-mec-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    max-width: calc(100% - 34px);
+    padding: 3px 8px;
+    border-radius: 6px;
+    border: 1px dashed #CBD5E1;
+    background: #F8FAFC;
+    color: #64748B;
+    font-size: 0.72rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.14s ease;
+    text-align: left;
+}
+
+.patio-mec-btn span {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.patio-mec-btn:hover {
+    border-color: #93272C;
+    color: #93272C;
+    background: #FEF2F2;
+}
+
+.patio-mec-btn.has-mec {
+    border-style: solid;
+    border-color: rgba(202, 161, 81, 0.55);
+    background: #FBF7EE;
+    color: #10181E;
+}
+
+.patio-mec-btn.has-mec i {
+    color: #93272C;
+    flex-shrink: 0;
+}
+
+.patio-mec-veiculo-info {
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: #10181E;
+    background: #F8FAFC;
+    border: 1px solid #E2E8F0;
+    border-radius: 8px;
+    padding: 8px 11px;
+}
+
+.patio-mec-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.patio-mec-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 10px;
+    border-radius: 999px;
+    border: 1px solid #CBD5E1;
+    background: #F8FAFC;
+    color: #10181E;
+    font-size: 0.75rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.14s ease;
+}
+
+.patio-mec-chip:hover {
+    background: #10181E;
+    border-color: #10181E;
+    color: #FFFFFF;
+}
+
 /* Responsividade */
 @media (max-width: 900px) {
     .patio-kanban-board {

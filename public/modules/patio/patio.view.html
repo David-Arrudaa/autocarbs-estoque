@@ -125,3 +125,47 @@
         </form>
     </div>
 </div>
+
+<!-- MODAL: ATRIBUIR MECÂNICO RESPONSÁVEL -->
+<div class="modal-overlay hidden" id="modal-patio-mecanico">
+    <div class="modal-content patio-col-modal-card" style="max-width: 420px;">
+        <div class="modal-header">
+            <h3>
+                <i class="ph-bold ph-wrench"></i>
+                <span>Mecânico Responsável</span>
+            </h3>
+            <button type="button" class="modal-close" onclick="PatioModule.fecharModalMecanico()" title="Fechar">
+                <i class="ph ph-x"></i>
+            </button>
+        </div>
+
+        <form id="form-patio-mecanico" class="modal-body" onsubmit="event.preventDefault(); PatioModule.salvarMecanico();">
+            <input type="hidden" id="patio-mec-os-id">
+
+            <div class="patio-mec-veiculo-info" id="patio-mec-veiculo-info"></div>
+
+            <div class="form-group">
+                <label for="patio-mec-nome">Nome do Mecânico</label>
+                <input type="text" id="patio-mec-nome" placeholder="Digite o nome do mecânico..." maxlength="60" autocomplete="off" style="text-transform: uppercase;">
+            </div>
+
+            <div class="form-group" id="patio-mec-sugestoes-wrap">
+                <label>Seleção rápida</label>
+                <div class="patio-mec-chips" id="patio-mec-chips"></div>
+            </div>
+
+            <div class="modal-footer patio-col-modal-footer">
+                <button type="button" class="erp-btn-secondary" onclick="PatioModule.limparMecanico()" title="Remover mecânico atribuído">
+                    Sem mecânico
+                </button>
+                <div style="display:flex; gap:8px;">
+                    <button type="button" class="erp-btn-secondary" onclick="PatioModule.fecharModalMecanico()">Cancelar</button>
+                    <button type="submit" class="erp-btn-primary" id="btn-patio-mec-salvar">
+                        <i class="ph-bold ph-check"></i>
+                        <span>Salvar</span>
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
