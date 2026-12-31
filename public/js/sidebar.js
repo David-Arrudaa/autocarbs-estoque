@@ -538,6 +538,9 @@ const Sidebar = {
         if (aba !== 'usuarios' && window.Usuarios && typeof Usuarios.aoSair === 'function') {
             Usuarios.aoSair();
         }
+        if (aba !== 'agenda' && window.AgendaModule && typeof AgendaModule.aoSair === 'function') {
+            AgendaModule.aoSair();
+        }
 
         const paneAtivo = document.getElementById(`tab-pane-${aba}`);
         if (paneAtivo) {
@@ -547,11 +550,8 @@ const Sidebar = {
             }
             if (aba === 'dashboard' && window.Dashboard && typeof Dashboard.carregar === 'function') {
                 Dashboard.carregar();
-            } else if (aba === 'agenda') {
-                const iframeAgenda = document.getElementById('iframe-agenda-nextime');
-                if (iframeAgenda && !iframeAgenda.getAttribute('src')) {
-                    iframeAgenda.setAttribute('src', '/agenda-app/');
-                }
+            } else if (aba === 'agenda' && window.AgendaModule && typeof AgendaModule.iniciar === 'function') {
+                AgendaModule.iniciar();
             } else if (aba === 'clientes' && window.Clientes) {
                 if (typeof Clientes.aoClicarMenu === 'function') {
                     Clientes.aoClicarMenu();

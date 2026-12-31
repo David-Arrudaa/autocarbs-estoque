@@ -98,16 +98,7 @@ describe('API Routes & RBAC Integration', () => {
         const html = await res.text();
         assert.match(html, /css\/brand-theme\.css\?v=[a-f0-9]{8,10}/);
         assert.match(html, /modules\/estoque\/estoque\.js\?v=[a-f0-9]{8,10}/);
-    });
-
-    it('protege /agenda-app/ exigindo autenticação do ERP (401 sem token, 200 autenticado)', async () => {
-        const resSemAuth = await fetch(`${baseUrl}/agenda-app/`);
-        assert.equal(resSemAuth.status, 401);
-
-        const token = gerarTokenSessao({ id: 99, nome: 'Operador', role: 'operador' });
-        const resComAuth = await fetch(`${baseUrl}/agenda-app/`, {
-            headers: { Cookie: `autocar_session=${token}` }
-        });
-        assert.equal(resComAuth.status, 200);
+        assert.match(html, /modules\/agenda\/agenda\.js\?v=[a-f0-9]{8,10}/);
+        assert.match(html, /modules\/agenda\/agenda\.css\?v=[a-f0-9]{8,10}/);
     });
 });

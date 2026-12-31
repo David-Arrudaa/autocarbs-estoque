@@ -9,7 +9,7 @@ const { execFileSync } = require('child_process');
 
 const ROOT = path.resolve(__dirname, '..');
 const TARGETS = ['server.js', 'src', 'public', 'scripts', 'tests'];
-const IGNORE_DIRS = new Set(['node_modules', 'dist', 'agenda-app', '.git', '.vercel']);
+const IGNORE_DIRS = new Set(['node_modules', 'dist', '.git', '.vercel']);
 
 function coletarArquivosJs(targetPath, acc = []) {
     if (!fs.existsSync(targetPath)) return acc;

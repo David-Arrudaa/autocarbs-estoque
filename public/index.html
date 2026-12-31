@@ -43,6 +43,7 @@
     <link rel="stylesheet" href="modules/estoque/estoque.css">
     <link rel="stylesheet" href="modules/servicos/servicos.css">
     <link rel="stylesheet" href="modules/os/os.css">
+    <link rel="stylesheet" href="modules/agenda/agenda.css">
     <link rel="stylesheet" href="modals/dialog.css">
     <link rel="stylesheet" href="css/erp-tables.css">
     <link rel="stylesheet" href="css/brand-theme.css">
@@ -590,16 +591,9 @@
                     <!-- Injetado dinamicamente via ViewLoader (modules/os/os.view.html) -->
                 </div>
 
-                <!-- 5.1 ABA AGENDA (NexTime embutido e protegido pelo login do ERP) -->
-                <div class="tab-pane hidden" id="tab-pane-agenda">
-                    <div class="agenda-embed-shell">
-                        <iframe
-                            id="iframe-agenda-nextime"
-                            class="agenda-embed-frame"
-                            title="Agenda AutoCar BS (NexTime)"
-                            loading="lazy"
-                        ></iframe>
-                    </div>
+                <!-- 5.1 ABA AGENDA (Módulo Nativo AutoCar BS sincronizado com Firebase RTDB + Clientes) -->
+                <div class="tab-pane hidden" id="tab-pane-agenda" data-module="agenda">
+                    <!-- Injetado dinamicamente via ViewLoader (modules/agenda/agenda.view.html) -->
                 </div>
 
                 <!-- 5.2 ABA PÁTIO (Pronta para futuras implementações) -->
@@ -648,6 +642,7 @@
     <script src="modules/scanner/scanner.js"></script>
     <script src="modules/estoque/estoque.js"></script>
     <script src="modules/dashboard/dashboard.js"></script>
+    <script src="modules/agenda/agenda.js"></script>
     <script src="js/app.js"></script>
 </body>
 </html>

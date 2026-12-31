@@ -35,7 +35,7 @@ app.use(helmet({
     contentSecurityPolicy: {
         directives: {
             defaultSrc:    ["'self'"],
-            scriptSrc:     ["'self'", "https://unpkg.com", "https://cdn.jsdelivr.net", "https://*.firebaseio.com", "'unsafe-inline'"],
+            scriptSrc:     ["'self'", "https://unpkg.com", "https://cdn.jsdelivr.net", "https://www.gstatic.com", "https://*.firebaseio.com", "'unsafe-inline'"],
             scriptSrcAttr: ["'unsafe-inline'"],
             styleSrc:      ["'self'", "'unsafe-inline'", "https://cdn.jsdelivr.net", "https://fonts.googleapis.com"],
             fontSrc:       ["'self'", "https://unpkg.com", "https://cdn.jsdelivr.net", "https://fonts.gstatic.com", "data:"],
@@ -144,11 +144,6 @@ function enviarIndexHtml(req, res) {
 
 // Rota raiz sempre servida com hashes automáticos (antes do express.static)
 app.get(['/', '/index.html'], enviarIndexHtml);
-
-// Módulo Agenda (NexTime) servido sob autenticação obrigatória do ERP
-const { autenticarRequisicao: protegerAgenda } = require('./src/middlewares/auth');
-const AGENDA_APP_DIR = path.join(PUBLIC_DIR, 'agenda-app');
-app.use('/agenda-app', protegerAgenda, express.static(AGENDA_APP_DIR));
 
 // Em produção com build `public/dist/`, serve assets minificados com cache imutável
 if (config.nodeEnv === 'production' && fs.existsSync(DIST_DIR)) {

@@ -1,0 +1,183 @@
+<!-- MÓDULO NATIVO: AGENDA DA OFICINA (SINCRONIZADA EM TEMPO REAL COM NEXTIME + BANCO DE CLIENTES) -->
+<div class="agenda-module-wrapper">
+    <!-- Estado: Conectar Conta Firebase (aparece apenas se o navegador ainda não estiver autenticado no Firebase do NexTime) -->
+    <div id="agenda-firebase-auth-box" class="agenda-auth-card hidden">
+        <div class="agenda-auth-icon">
+            <i class="ph-bold ph-calendar-check"></i>
+        </div>
+        <h3>Conectar Agenda (NexTime)</h3>
+        <p>Informe o e-mail e senha da sua conta da Agenda (Firebase) uma única vez para sincronizar os horários em tempo real com o NexTime.</p>
+        <form id="form-agenda-fb-login" onsubmit="event.preventDefault(); AgendaModule.conectarFirebase();">
+            <div class="agenda-auth-field">
+                <label for="agenda-fb-email">E-mail da Agenda</label>
+                <input type="email" id="agenda-fb-email" placeholder="exemplo@autocar.com" required autocomplete="email">
+            </div>
+            <div class="agenda-auth-field">
+                <label for="agenda-fb-senha">Senha</label>
+                <input type="password" id="agenda-fb-senha" placeholder="••••••••" required autocomplete="current-password">
+            </div>
+            <div id="agenda-fb-erro" class="agenda-auth-error hidden"></div>
+            <button type="submit" class="erp-btn-primary" id="btn-agenda-fb-entrar" style="width:100%; justify-content:center;">
+                <i class="ph-bold ph-plugs-connected"></i>
+                <span>Conectar e Sincronizar Agenda</span>
+            </button>
+        </form>
+    </div>
+
+    <!-- Interface Principal da Agenda -->
+    <div id="agenda-main-content" class="agenda-main-content">
+        <!-- Toolbar Universal -->
+        <div class="erp-list-toolbar agenda-toolbar">
+            <div class="erp-list-toolbar-start">
+                <button type="button" class="erp-btn-primary" onclick="AgendaModule.abrirModal()">
+                    <i class="ph-bold ph-plus"></i>
+                    <span>Novo Agendamento</span>
+                </button>
+
+                <div class="agenda-nav-group">
+                    <button type="button" class="erp-btn-icon" onclick="AgendaModule.navegar(-1)" title="Período anterior">
+                        <i class="ph-bold ph-caret-left"></i>
+                    </button>
+                    <button type="button" class="erp-btn-secondary" onclick="AgendaModule.irParaHoje()">Hoje</button>
+                    <button type="button" class="erp-btn-icon" onclick="AgendaModule.navegar(1)" title="Próximo período">
+                        <i class="ph-bold ph-caret-right"></i>
+                    </button>
+                </div>
+
+                <span class="agenda-period-title" id="agenda-period-label">Carregando...</span>
+            </div>
+
+            <div class="erp-list-search">
+                <i class="ph ph-magnifying-glass"></i>
+                <input
+                    type="search"
+                    id="input-busca-agenda"
+                    placeholder="Buscar por cliente, veículo, placa..."
+                    oninput="AgendaModule.pesquisar()"
+                    autocomplete="off"
+                >
+                <button type="button" class="btn-clear-search hidden" id="btn-clear-busca-agenda" onclick="AgendaModule.limparBusca()" title="Limpar pesquisa">
+                    <i class="ph ph-x"></i>
+                </button>
+            </div>
+
+            <div class="erp-list-toolbar-end">
+                <div class="filter-chips agenda-view-switch">
+                    <button type="button" class="chip-pill active" id="agenda-btn-view-semana" onclick="AgendaModule.mudarVisao('semana')">
+                        <i class="ph ph-columns"></i>
+                        <span>Semana</span>
+                    </button>
+                    <button type="button" class="chip-pill" id="agenda-btn-view-dia" onclick="AgendaModule.mudarVisao('dia')">
+                        <i class="ph ph-calendar-blank"></i>
+                        <span>Dia</span>
+                    </button>
+                    <button type="button" class="chip-pill" id="agenda-btn-view-lista" onclick="AgendaModule.mudarVisao('lista')">
+                        <i class="ph ph-list-bullets"></i>
+                        <span>Lista</span>
+                    </button>
+                </div>
+
+                <span class="agenda-sync-badge" id="agenda-sync-status" title="Sincronização em tempo real com NexTime">
+                    <span class="agenda-sync-dot"></span>
+                    <span>Sincronizado</span>
+                </span>
+            </div>
+        </div>
+
+        <!-- Conteúdo da Agenda (Semana / Dia / Lista) -->
+        <div id="agenda-board-container" class="agenda-board-container">
+            <div class="agenda-loading-state">
+                <i class="ph ph-circle-notch ph-spin"></i>
+                <span>Conectando à agenda em tempo real...</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL: Novo / Editar Agendamento (com Autocomplete do Banco de Clientes) -->
+<div id="modal-agenda-agendamento" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="modal-agenda-titulo">
+    <div class="modal-form agenda-modal-card">
+        <div class="agenda-modal-header">
+            <h3 id="modal-agenda-titulo">
+                <i class="ph-bold ph-calendar-plus"></i>
+                <span>Novo Agendamento</span>
+            </h3>
+            <button type="button" class="btn-close-modal" aria-label="Fechar" onclick="AgendaModule.fecharModal()">
+                <i class="ph ph-x"></i>
+            </button>
+        </div>
+
+        <form id="form-agenda-agendamento" onsubmit="event.preventDefault(); AgendaModule.salvar();">
+            <input type="hidden" id="ag-id">
+
+            <!-- Busca Inteligente no Banco de Clientes & Veículos -->
+            <div class="agenda-cliente-search-box">
+                <label for="ag-busca-cliente">
+                    <i class="ph-bold ph-magnifying-glass"></i>
+                    BUSCAR CLIENTE OU PLACA NO CADASTRO
+                </label>
+                <div class="agenda-cliente-input-wrap">
+                    <input
+                        type="text"
+                        id="ag-busca-cliente"
+                        placeholder="Digite nome, telefone, CPF ou placa para puxar os dados..."
+                        autocomplete="off"
+                        oninput="AgendaModule.aoDigitarBuscaCliente(this.value)"
+                    >
+                    <button type="button" id="ag-btn-limpar-cliente" class="agenda-clear-cli hidden" onclick="AgendaModule.limparVinculoCliente()" title="Limpar cliente selecionado">
+                        <i class="ph ph-x"></i>
+                    </button>
+                </div>
+                <div id="ag-dropdown-clientes" class="agenda-clientes-dropdown hidden"></div>
+            </div>
+
+            <div class="form-grid" style="grid-template-columns: 1fr 1fr; gap:12px; margin-bottom:12px;">
+                <div class="form-control">
+                    <label for="ag-date">DATA *</label>
+                    <input type="date" id="ag-date" required>
+                </div>
+                <div class="form-control">
+                    <label for="ag-time">HORÁRIO *</label>
+                    <input type="time" id="ag-time" value="07:30" required>
+                </div>
+            </div>
+
+            <div class="form-grid" style="grid-template-columns: 1fr 1fr; gap:12px; margin-bottom:12px;">
+                <div class="form-control">
+                    <label for="ag-client">CLIENTE *</label>
+                    <input type="text" id="ag-client" placeholder="Nome do cliente" required>
+                </div>
+                <div class="form-control">
+                    <label for="ag-phone">CONTATO / WHATSAPP *</label>
+                    <input type="tel" id="ag-phone" placeholder="(15) 99999-9999" required>
+                </div>
+            </div>
+
+            <div class="form-grid" style="grid-template-columns: 1fr 1fr; gap:12px; margin-bottom:12px;">
+                <div class="form-control">
+                    <label for="ag-car">MODELO DO VEÍCULO *</label>
+                    <input type="text" id="ag-car" placeholder="Ex: VW SPACEFOX" required>
+                </div>
+                <div class="form-control">
+                    <label for="ag-plate">PLACA *</label>
+                    <input type="text" id="ag-plate" placeholder="ABC-1234" required style="text-transform:uppercase;">
+                </div>
+            </div>
+
+            <div class="form-control" style="margin-bottom:16px;">
+                <label for="ag-desc">SERVIÇO / OBSERVAÇÕES</label>
+                <textarea id="ag-desc" rows="3" placeholder="Ex: Troca de óleo, revisão de freios, barulho na suspensão..."></textarea>
+            </div>
+
+            <div id="ag-form-erro" class="agenda-auth-error hidden" style="margin-bottom:12px;"></div>
+
+            <div style="display:flex; justify-content:flex-end; gap:10px;">
+                <button type="button" class="btn btn-secondary" onclick="AgendaModule.fecharModal()">Cancelar</button>
+                <button type="submit" class="btn btn-primary" id="btn-ag-salvar">
+                    <i class="ph-bold ph-check"></i>
+                    <span>CONFIRMAR AGENDAMENTO</span>
+                </button>
+            </div>
+        </form>
+    </div>
+</div>

@@ -46,7 +46,7 @@
 
 // Limpa campos de busca restaurados automaticamente pelo navegador ao recarregar a página
 window.addEventListener('pageshow', () => {
-    ['input-busca', 'input-busca-clientes', 'input-busca-servicos', 'input-busca-os', 'input-busca-usuarios'].forEach((id) => {
+    ['input-busca', 'input-busca-clientes', 'input-busca-servicos', 'input-busca-os', 'input-busca-usuarios', 'input-busca-agenda'].forEach((id) => {
         const el = document.getElementById(id);
         if (el) el.value = '';
     });
@@ -68,6 +68,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         const agendarPreload = window.requestIdleCallback || ((fn) => setTimeout(fn, 150));
         agendarPreload(() => {
             ViewLoader.loadAll([
+                { module: 'agenda', targetId: 'tab-pane-agenda' },
                 { module: 'servicos', targetId: 'tab-pane-servicos' },
                 { module: 'os', targetId: 'tab-pane-os' },
                 { module: 'cotacao', targetId: 'tab-pane-cotacao' },
