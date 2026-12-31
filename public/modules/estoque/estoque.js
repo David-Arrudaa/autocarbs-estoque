@@ -71,7 +71,7 @@ const Estoque = {
         // Suporte a navegação por histórico do navegador (botão Voltar/Avançar)
         window.addEventListener('hashchange', () => {
             const hash = window.location.hash.replace('#', '');
-            const abasValidas = ['dashboard', 'clientes', 'produtos', 'reposicao', 'servicos', 'os', 'saidas', 'relatorios', 'cotacao', 'usuarios'];
+            const abasValidas = ['dashboard', 'agenda', 'clientes', 'produtos', 'reposicao', 'servicos', 'os', 'patio', 'saidas', 'relatorios', 'financeiro', 'cotacao', 'usuarios'];
             if (hash && abasValidas.includes(hash) && this.abaAtiva !== hash) {
                 this.alternarAba(hash);
             }
@@ -276,7 +276,7 @@ const Estoque = {
         let aba = 'produtos';
         try {
             const hash = window.location.hash ? window.location.hash.replace('#', '') : '';
-            const abasValidas = ['dashboard', 'clientes', 'produtos', 'reposicao', 'servicos', 'os', 'saidas', 'relatorios', 'cotacao', 'usuarios'];
+            const abasValidas = ['dashboard', 'agenda', 'clientes', 'produtos', 'reposicao', 'servicos', 'os', 'patio', 'saidas', 'relatorios', 'financeiro', 'cotacao', 'usuarios'];
             if (hash && abasValidas.includes(hash)) {
                 aba = hash;
             } else {
