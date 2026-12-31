@@ -3,27 +3,33 @@
  * AUTOCAR BS - ERP OFICINA
  * Módulo: Controle de Pátio — Quadro Kanban (patio.js)
  * - Integrado em tempo real às Ordens de Serviço (/api/os)
- * - Drag & Drop entre colunas atualizando status real no banco
- * - Respeita baixa/estorno automático de estoque e confirmação de saldo negativo
+ * - Colunas personalizáveis (criar, renomear, mudar cor e apagar)
+ * - Drag & Drop atualizando status real da OS no banco + baixa/estorno de estoque
  * =========================================================
  */
 
 const PatioModule = {
+    STORAGE_COLUNAS_KEY: 'autocar_patio_colunas_v1',
+    STORAGE_CARD_COL_KEY: 'autocar_patio_card_col_v1',
+
+    COLUNAS_PADRAO: [
+        { id: 'orcamento',        titulo: 'Orçamento',        cor: '#CAA151', statusDestino: 'orcamento',        aceita: ['orcamento'] },
+        { id: 'aberto',           titulo: 'Entrada / Pátio',  cor: '#3B82F6', statusDestino: 'aberto',           aceita: ['aberto'] },
+        { id: 'em_andamento',     titulo: 'Em Serviço',       cor: '#93272C', statusDestino: 'em_andamento',     aceita: ['em_andamento'], destaque: true },
+        { id: 'aguardando_pecas', titulo: 'Aguard. Peças',    cor: '#F59E0B', statusDestino: 'aguardando_pecas', aceita: ['aguardando_pecas'] },
+        { id: 'finalizado',       titulo: 'Pronto / Entregue', cor: '#16A34A', statusDestino: 'finalizado',      aceita: ['finalizado', 'faturado'] }
+    ],
+
+    colunas: [],
+    mapaCardColuna: {}, // { [osId]: colId }
     ordens: [],
     termoBusca: '',
     diasFinalizadas: '7',
     draggedId: null,
     _carregado: false,
 
-    COLUNAS: [
-        { key: 'orcamento',        titulo: 'Orçamento',        icone: 'ph-file-text',     statusDestino: 'orcamento',        aceita: ['orcamento'] },
-        { key: 'aberto',           titulo: 'Entrada / Pátio',  icone: 'ph-sign-in',       statusDestino: 'aberto',           aceita: ['aberto'] },
-        { key: 'em_andamento',     titulo: 'Em Serviço',       icone: 'ph-wrench',        statusDestino: 'em_andamento',     aceita: ['em_andamento'] },
-        { key: 'aguardando_pecas', titulo: 'Aguard. Peças',    icone: 'ph-package',       statusDestino: 'aguardando_pecas', aceita: ['aguardando_pecas'] },
-        { key: 'finalizado',       titulo: 'Pronto / Entregue', icone: 'ph-check-circle', statusDestino: 'finalizado',       aceita: ['finalizado', 'faturado'] }
-    ],
-
     async iniciar() {
+        this.carregarConfigColunas();
         if (this._carregado) {
             this.renderizar();
             this.carregar(false);
@@ -32,6 +38,174 @@ const PatioModule = {
         }
     },
 
+    // =========================================================
+    // Persistência das Colunas Personalizadas
+    // =========================================================
+    carregarConfigColunas() {
+        try {
+            const salvo = localStorage.getItem(this.STORAGE_COLUNAS_KEY);
+            if (salvo) {
+                const parsed = JSON.parse(salvo);
+                if (Array.isArray(parsed) && parsed.length > 0) {
+                    this.colunas = parsed;
+                }
+            }
+        } catch (_) {}
+
+        if (!Array.isArray(this.colunas) || this.colunas.length === 0) {
+            this.colunas = this.COLUNAS_PADRAO.map((c) => ({ ...c, aceita: [...c.aceita] }));
+        }
+
+        try {
+            const mapaSalvo = localStorage.getItem(this.STORAGE_CARD_COL_KEY);
+            if (mapaSalvo) {
+                const parsedMap = JSON.parse(mapaSalvo);
+                if (parsedMap && typeof parsedMap === 'object') {
+                    this.mapaCardColuna = parsedMap;
+                }
+            }
+        } catch (_) {
+            this.mapaCardColuna = {};
+        }
+    },
+
+    salvarConfigColunas() {
+        try {
+            localStorage.setItem(this.STORAGE_COLUNAS_KEY, JSON.stringify(this.colunas));
+            localStorage.setItem(this.STORAGE_CARD_COL_KEY, JSON.stringify(this.mapaCardColuna));
+        } catch (_) {}
+    },
+
+    abrirModalColuna(colId = null) {
+        const form = document.getElementById('form-patio-coluna');
+        if (form) form.reset();
+
+        const editEl = document.getElementById('patio-col-edit-id');
+        const nomeEl = document.getElementById('patio-col-nome');
+        const statusEl = document.getElementById('patio-col-status');
+        const tituloModal = document.getElementById('modal-patio-col-titulo');
+
+        if (colId) {
+            const col = this.colunas.find((c) => c.id === colId);
+            if (!col) return;
+            if (editEl) editEl.value = col.id;
+            if (nomeEl) nomeEl.value = col.titulo || '';
+            if (statusEl) statusEl.value = col.statusDestino || 'em_andamento';
+            this.selecionarCorColuna(col.cor || '#93272C');
+            if (tituloModal) tituloModal.innerHTML = `<i class="ph-bold ph-pencil-simple"></i><span>Editar Coluna</span>`;
+        } else {
+            if (editEl) editEl.value = '';
+            if (statusEl) statusEl.value = 'em_andamento';
+            this.selecionarCorColuna('#93272C');
+            if (tituloModal) tituloModal.innerHTML = `<i class="ph-bold ph-columns-plus-right"></i><span>Nova Coluna no Pátio</span>`;
+        }
+
+        UI.abrirModal('modal-patio-coluna');
+        setTimeout(() => nomeEl?.focus(), 60);
+    },
+
+    fecharModalColuna() {
+        UI.fecharModal('modal-patio-coluna');
+    },
+
+    selecionarCorColuna(hex) {
+        const corInput = document.getElementById('patio-col-cor');
+        if (corInput) corInput.value = hex;
+        document.querySelectorAll('#patio-color-picker .patio-color-swatch').forEach((btn) => {
+            btn.classList.toggle('active', btn.dataset.cor === hex);
+        });
+    },
+
+    salvarColuna() {
+        const editId = (document.getElementById('patio-col-edit-id')?.value || '').trim();
+        const titulo = (document.getElementById('patio-col-nome')?.value || '').trim();
+        const statusDestino = (document.getElementById('patio-col-status')?.value || 'em_andamento').trim();
+        const cor = (document.getElementById('patio-col-cor')?.value || '#93272C').trim();
+
+        if (!titulo) return;
+
+        const aceita = statusDestino === 'finalizado' ? ['finalizado', 'faturado'] : [statusDestino];
+
+        if (editId) {
+            const col = this.colunas.find((c) => c.id === editId);
+            if (col) {
+                col.titulo = titulo;
+                col.cor = cor;
+                col.statusDestino = statusDestino;
+                col.aceita = aceita;
+            }
+        } else {
+            const novoId = `col_${Date.now()}`;
+            this.colunas.push({
+                id: novoId,
+                titulo,
+                cor,
+                statusDestino,
+                aceita,
+                custom: true
+            });
+        }
+
+        this.salvarConfigColunas();
+        this.fecharModalColuna();
+        this.renderizar();
+    },
+
+    async apagarColuna(colId) {
+        if (this.colunas.length <= 1) {
+            if (window.DialogModal) {
+                DialogModal.alert('O quadro precisa manter pelo menos 1 coluna.', { title: 'Ação não permitida', type: 'warning' });
+            }
+            return;
+        }
+
+        const col = this.colunas.find((c) => c.id === colId);
+        if (!col) return;
+
+        let confirmado = false;
+        if (window.DialogModal && typeof DialogModal.confirm === 'function') {
+            confirmado = await DialogModal.confirm(
+                `Deseja apagar a coluna "${col.titulo}"?\n\nAs Ordens de Serviço NÃO serão apagadas — os veículos serão reagrupados nas demais colunas.`,
+                { title: 'Apagar Coluna', confirmText: 'Apagar Coluna', type: 'danger' }
+            );
+        } else {
+            confirmado = true;
+        }
+        if (!confirmado) return;
+
+        this.colunas = this.colunas.filter((c) => c.id !== colId);
+
+        // Limpa vínculos de cards que apontavam para a coluna removida
+        Object.keys(this.mapaCardColuna).forEach((osId) => {
+            if (this.mapaCardColuna[osId] === colId) {
+                delete this.mapaCardColuna[osId];
+            }
+        });
+
+        this.salvarConfigColunas();
+        this.renderizar();
+    },
+
+    async restaurarColunasPadrao() {
+        let confirmado = true;
+        if (window.DialogModal && typeof DialogModal.confirm === 'function') {
+            confirmado = await DialogModal.confirm(
+                'Deseja restaurar as 5 colunas padrão do Pátio (Orçamento, Entrada, Em Serviço, Aguard. Peças e Pronto)?',
+                { title: 'Restaurar Colunas Padrão', confirmText: 'Restaurar', type: 'warning' }
+            );
+        }
+        if (!confirmado) return;
+
+        this.colunas = this.COLUNAS_PADRAO.map((c) => ({ ...c, aceita: [...c.aceita] }));
+        this.mapaCardColuna = {};
+        this.salvarConfigColunas();
+        this.fecharModalColuna();
+        this.renderizar();
+    },
+
+    // =========================================================
+    // Carregamento de OS & Filtros
+    // =========================================================
     async carregar(mostrarSpinner = false) {
         const icon = document.getElementById('patio-reload-icon');
         if (icon) icon.classList.add('ph-spin');
@@ -99,8 +273,7 @@ const PatioModule = {
         if (!ref) return 0;
         const dt = new Date(ref);
         if (Number.isNaN(dt.getTime())) return 0;
-        const diffMs = Date.now() - dt.getTime();
-        return Math.max(0, Math.floor(diffMs / 86400000));
+        return Math.max(0, Math.floor((Date.now() - dt.getTime()) / 86400000));
     },
 
     dentroDoPeriodoFinalizadas(os) {
@@ -110,8 +283,7 @@ const PatioModule = {
         if (!ref) return true;
         const dt = new Date(ref);
         if (Number.isNaN(dt.getTime())) return true;
-        const diffDias = (Date.now() - dt.getTime()) / 86400000;
-        return diffDias <= diasLimite;
+        return ((Date.now() - dt.getTime()) / 86400000) <= diasLimite;
     },
 
     obterOrdensFiltradas() {
@@ -128,13 +300,30 @@ const PatioModule = {
         });
     },
 
+    /**
+     * Resolve em qual coluna do Kanban cada OS deve aparecer:
+     * 1) Se o usuário arrastou para uma coluna específica cujo status ainda bate com o da OS, mantém lá.
+     * 2) Caso contrário, usa a primeira coluna que aceita o status da OS.
+     */
+    resolverColunaDaOS(os) {
+        const st = String(os.status || 'orcamento').toLowerCase();
+        const colSalvaId = this.mapaCardColuna[String(os.id)];
+        if (colSalvaId) {
+            const colSalva = this.colunas.find((c) => c.id === colSalvaId);
+            if (colSalva && Array.isArray(colSalva.aceita) && colSalva.aceita.includes(st)) {
+                return colSalva.id;
+            }
+        }
+        const colMatch = this.colunas.find((c) => Array.isArray(c.aceita) && c.aceita.includes(st));
+        return colMatch ? colMatch.id : null;
+    },
+
     renderizar() {
         const board = document.getElementById('patio-kanban-board');
         if (!board) return;
 
         const filtradas = this.obterOrdensFiltradas();
 
-        // Resumo dos veículos ativos no pátio (exclui finalizadas/faturadas)
         const ativas = filtradas.filter((o) => !['finalizado', 'faturado', 'cancelado'].includes(String(o.status || '').toLowerCase()));
         const totalValorAtivas = ativas.reduce((acc, o) => acc + (Number(o.valor_total) || 0), 0);
 
@@ -143,35 +332,55 @@ const PatioModule = {
         if (elCount) elCount.textContent = String(ativas.length);
         if (elValor) elValor.textContent = this.formatarMoeda(totalValorAtivas);
 
-        board.innerHTML = this.COLUNAS.map((col) => {
-            const itens = filtradas.filter((o) => {
-                const st = String(o.status || 'orcamento').toLowerCase();
-                if (!col.aceita.includes(st)) return false;
-                if (col.key === 'finalizado' && !this.dentroDoPeriodoFinalizadas(o)) return false;
-                return true;
-            });
+        // Agrupa OS por coluna resolvida
+        const porColuna = {};
+        this.colunas.forEach((c) => { porColuna[c.id] = []; });
 
+        filtradas.forEach((os) => {
+            const st = String(os.status || 'orcamento').toLowerCase();
+            if ((st === 'finalizado' || st === 'faturado') && !this.dentroDoPeriodoFinalizadas(os)) {
+                return;
+            }
+            const colId = this.resolverColunaDaOS(os);
+            if (colId && porColuna[colId]) {
+                porColuna[colId].push(os);
+            }
+        });
+
+        const podeApagar = this.colunas.length > 1;
+
+        board.innerHTML = this.colunas.map((col) => {
+            const itens = porColuna[col.id] || [];
             const somaCol = itens.reduce((acc, o) => acc + (Number(o.valor_total) || 0), 0);
+            const idSafe = UI.escapeHtml(col.id);
+            const corSafe = UI.escapeHtml(col.cor || '#CAA151');
 
             return `
-                <div class="patio-col"
-                     data-col="${col.key}"
+                <div class="patio-col ${col.destaque ? 'is-highlight' : ''}"
+                     data-col-id="${idSafe}"
+                     style="--col-accent: ${corSafe};"
                      ondragover="PatioModule.onDragOver(event)"
                      ondragleave="PatioModule.onDragLeave(event)"
-                     ondrop="PatioModule.onDrop(event, '${col.statusDestino}')">
+                     ondrop="PatioModule.onDrop(event, '${idSafe}')">
                     <div class="patio-col-header">
                         <div class="patio-col-title">
-                            <i class="ph-bold ${col.icone}"></i>
+                            <span class="patio-col-dot"></span>
                             <div class="patio-col-title-text">
-                                <span class="patio-col-name">${col.titulo}</span>
+                                <span class="patio-col-name" title="${UI.escapeHtml(col.titulo)}">${UI.escapeHtml(col.titulo)}</span>
                                 <span class="patio-col-sub">${this.formatarMoeda(somaCol)}</span>
                             </div>
                         </div>
-                        <span class="patio-col-count">${itens.length}</span>
+                        <div class="patio-col-header-right">
+                            <span class="patio-col-count">${itens.length}</span>
+                            <button type="button" class="patio-col-hdr-btn" onclick="PatioModule.abrirModalColuna('${idSafe}')" title="Editar coluna">
+                                <i class="ph ph-pencil-simple"></i>
+                            </button>
+                            ${podeApagar ? `<button type="button" class="patio-col-hdr-btn is-del" onclick="PatioModule.apagarColuna('${idSafe}')" title="Apagar coluna"><i class="ph ph-trash"></i></button>` : ''}
+                        </div>
                     </div>
                     <div class="patio-col-body">
                         ${itens.length > 0
-                            ? itens.map((o) => this.renderizarCard(o, col.key)).join('')
+                            ? itens.map((o) => this.renderizarCard(o, col)).join('')
                             : `<div class="patio-col-empty">Nenhum veículo aqui</div>`}
                     </div>
                 </div>
@@ -179,7 +388,7 @@ const PatioModule = {
         }).join('');
     },
 
-    renderizarCard(os, colKey) {
+    renderizarCard(os, col) {
         const idNum = Number(os.id);
         const numero = UI.escapeHtml(String(os.numero || os.id));
         const placa = UI.escapeHtml((os.veiculo_placa || 'SEM PLACA').toUpperCase());
@@ -189,11 +398,12 @@ const PatioModule = {
         const mecanico = (os.mecanico_responsavel || '').trim();
         const dias = this.calcularDiasNoPatio(os);
         const ageLabel = dias === 0 ? 'Hoje' : (dias === 1 ? 'Há 1 dia' : `Há ${dias} dias`);
-        const isAlert = colKey !== 'finalizado' && dias >= 3;
+        const isFinalizada = col.statusDestino === 'finalizado';
+        const isAlert = !isFinalizada && dias >= 3;
 
-        const optionsMove = this.COLUNAS.map((c) => {
-            const sel = c.key === colKey ? 'selected' : '';
-            return `<option value="${c.statusDestino}" ${sel}>Mover: ${c.titulo}</option>`;
+        const optionsMove = this.colunas.map((c) => {
+            const sel = c.id === col.id ? 'selected' : '';
+            return `<option value="${UI.escapeHtml(c.id)}" ${sel}>Mover: ${UI.escapeHtml(c.titulo)}</option>`;
         }).join('');
 
         return `
@@ -235,7 +445,7 @@ const PatioModule = {
                     </div>
                 </div>
 
-                <select class="patio-move-select" onchange="PatioModule.moverParaStatus(${idNum}, this.value)" aria-label="Mover status da OS">
+                <select class="patio-move-select" onchange="PatioModule.moverParaColuna(${idNum}, this.value)" aria-label="Mover veículo de coluna">
                     ${optionsMove}
                 </select>
             </div>
@@ -265,29 +475,42 @@ const PatioModule = {
         if (e.currentTarget) e.currentTarget.classList.remove('is-drag-over');
     },
 
-    async onDrop(e, novoStatus) {
+    async onDrop(e, colDestinoId) {
         e.preventDefault();
         if (e.currentTarget) e.currentTarget.classList.remove('is-drag-over');
         const id = this.draggedId || Number(e.dataTransfer && e.dataTransfer.getData('text/plain'));
         this.draggedId = null;
-        if (!id || !novoStatus) return;
-        await this.moverParaStatus(id, novoStatus);
+        if (!id || !colDestinoId) return;
+        await this.moverParaColuna(id, colDestinoId);
     },
 
-    async moverParaStatus(id, novoStatus) {
+    async moverParaColuna(id, colDestinoId) {
         const os = this.ordens.find((o) => Number(o.id) === Number(id));
-        if (!os) return;
+        const colDestino = this.colunas.find((c) => c.id === colDestinoId);
+        if (!os || !colDestino) return;
 
         const statusAtual = String(os.status || 'orcamento').toLowerCase();
-        if (statusAtual === novoStatus) return;
-        if (novoStatus === 'finalizado' && statusAtual === 'faturado') return;
+        const colAnterior = this.mapaCardColuna[String(id)];
+        const novoStatus = colDestino.statusDestino;
 
-        // Atualização otimista na tela
+        // Salva a coluna escolhida pelo usuário (permite múltiplas colunas com o mesmo status, ex: Elevador 1 / Elevador 2)
+        this.mapaCardColuna[String(id)] = colDestino.id;
+        this.salvarConfigColunas();
+
+        const precisaAtualizarStatus =
+            statusAtual !== novoStatus &&
+            !(novoStatus === 'finalizado' && statusAtual === 'faturado');
+
+        if (!precisaAtualizarStatus) {
+            this.renderizar();
+            return;
+        }
+
+        // Atualização otimista
         os.status = novoStatus;
         this.renderizar();
 
         try {
-            // Busca OS completa para enviar payload íntegro (com itens_pecas e itens_servicos)
             const detRes = await API.obterOS(id);
             const osCompleta = detRes?.os || detRes?.ordem || os;
             const payload = { ...osCompleta, id: Number(id), status: novoStatus };
@@ -334,12 +557,18 @@ const PatioModule = {
                     DialogModal.alert(err?.message || 'Não foi possível atualizar o status da OS.', { title: 'Erro ao mover', type: 'danger' });
                 }
 
-                // Rollback visual
+                // Rollback visual e de coluna
                 os.status = statusAtual;
+                if (colAnterior) this.mapaCardColuna[String(id)] = colAnterior;
+                else delete this.mapaCardColuna[String(id)];
+                this.salvarConfigColunas();
                 this.renderizar();
             }
         } catch (err) {
             os.status = statusAtual;
+            if (colAnterior) this.mapaCardColuna[String(id)] = colAnterior;
+            else delete this.mapaCardColuna[String(id)];
+            this.salvarConfigColunas();
             this.renderizar();
             if (window.DialogModal) {
                 DialogModal.alert(err?.message || 'Falha de conexão ao mover a OS.', { title: 'Erro', type: 'danger' });

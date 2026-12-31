@@ -13,6 +13,11 @@
                 <span>Nova OS</span>
             </button>
 
+            <button type="button" class="erp-btn-secondary" onclick="PatioModule.abrirModalColuna()">
+                <i class="ph-bold ph-columns-plus-right"></i>
+                <span>Nova Coluna</span>
+            </button>
+
             <span class="erp-toolbar-pill">
                 <i class="ph-bold ph-car-profile"></i>
                 <span>No Pátio</span>
@@ -40,7 +45,7 @@
         </div>
 
         <div class="erp-list-toolbar-end">
-            <select id="patio-filtro-finalizadas" onchange="PatioModule.alterarFiltroFinalizadas(this.value)" title="Período exibido na coluna Pronto / Finalizado">
+            <select id="patio-filtro-finalizadas" onchange="PatioModule.alterarFiltroFinalizadas(this.value)" title="Período exibido para OS finalizadas">
                 <option value="7">Finalizadas: 7 dias</option>
                 <option value="30">Finalizadas: 30 dias</option>
                 <option value="todas">Finalizadas: Todas</option>
@@ -52,7 +57,7 @@
         </div>
     </div>
 
-    <!-- Quadro Kanban (5 colunas de fluxo da oficina) -->
+    <!-- Quadro Kanban (Colunas personalizáveis) -->
     <div id="patio-kanban-board" class="patio-kanban-board">
         <div class="patio-loading">
             <i class="ph ph-spinner ph-spin"></i>
@@ -60,4 +65,68 @@
         </div>
     </div>
 
+</div>
+
+<!-- MODAL: CRIAR / EDITAR COLUNA DO KANBAN -->
+<div class="modal-overlay hidden" id="modal-patio-coluna">
+    <div class="modal-content patio-col-modal-card">
+        <div class="modal-header">
+            <h3 id="modal-patio-col-titulo">
+                <i class="ph-bold ph-columns-plus-right"></i>
+                <span>Nova Coluna no Pátio</span>
+            </h3>
+            <button type="button" class="modal-close" onclick="PatioModule.fecharModalColuna()" title="Fechar">
+                <i class="ph ph-x"></i>
+            </button>
+        </div>
+
+        <form id="form-patio-coluna" class="modal-body" onsubmit="event.preventDefault(); PatioModule.salvarColuna();">
+            <input type="hidden" id="patio-col-edit-id">
+
+            <div class="form-group">
+                <label for="patio-col-nome">Nome da Coluna *</label>
+                <input type="text" id="patio-col-nome" placeholder="Ex: Elevador 1, Diagnóstico, Teste de Rodagem, Lavagem..." maxlength="32" required>
+            </div>
+
+            <div class="form-group">
+                <label for="patio-col-status">Status da OS ao arrastar para esta coluna *</label>
+                <select id="patio-col-status" required>
+                    <option value="orcamento">Orçamento</option>
+                    <option value="aberto">Aberto / Entrada</option>
+                    <option value="em_andamento" selected>Em Andamento (Execução)</option>
+                    <option value="aguardando_pecas">Aguardando Peças</option>
+                    <option value="finalizado">Finalizado / Pronto (baixa estoque)</option>
+                </select>
+                <small class="patio-field-hint">Ao mover um veículo para esta coluna, a OS assume automaticamente este status no sistema.</small>
+            </div>
+
+            <div class="form-group">
+                <label>Cor de Destaque da Coluna</label>
+                <div class="patio-color-picker" id="patio-color-picker">
+                    <button type="button" class="patio-color-swatch active" data-cor="#93272C" style="background:#93272C;" onclick="PatioModule.selecionarCorColuna('#93272C')" title="Bordô AutoCar"></button>
+                    <button type="button" class="patio-color-swatch" data-cor="#CAA151" style="background:#CAA151;" onclick="PatioModule.selecionarCorColuna('#CAA151')" title="Areia AutoCar"></button>
+                    <button type="button" class="patio-color-swatch" data-cor="#3B82F6" style="background:#3B82F6;" onclick="PatioModule.selecionarCorColuna('#3B82F6')" title="Azul"></button>
+                    <button type="button" class="patio-color-swatch" data-cor="#F59E0B" style="background:#F59E0B;" onclick="PatioModule.selecionarCorColuna('#F59E0B')" title="Âmbar"></button>
+                    <button type="button" class="patio-color-swatch" data-cor="#16A34A" style="background:#16A34A;" onclick="PatioModule.selecionarCorColuna('#16A34A')" title="Verde"></button>
+                    <button type="button" class="patio-color-swatch" data-cor="#7C3AED" style="background:#7C3AED;" onclick="PatioModule.selecionarCorColuna('#7C3AED')" title="Roxo"></button>
+                    <button type="button" class="patio-color-swatch" data-cor="#0891B2" style="background:#0891B2;" onclick="PatioModule.selecionarCorColuna('#0891B2')" title="Ciano"></button>
+                    <button type="button" class="patio-color-swatch" data-cor="#475569" style="background:#475569;" onclick="PatioModule.selecionarCorColuna('#475569')" title="Grafite"></button>
+                </div>
+                <input type="hidden" id="patio-col-cor" value="#93272C">
+            </div>
+
+            <div class="modal-footer patio-col-modal-footer">
+                <button type="button" class="erp-btn-secondary" onclick="PatioModule.restaurarColunasPadrao()" title="Restaurar as 5 colunas originais">
+                    <i class="ph ph-arrow-counter-clockwise"></i> Padrão
+                </button>
+                <div style="display:flex; gap:8px;">
+                    <button type="button" class="erp-btn-secondary" onclick="PatioModule.fecharModalColuna()">Cancelar</button>
+                    <button type="submit" class="erp-btn-primary" id="btn-patio-col-salvar">
+                        <i class="ph-bold ph-check"></i>
+                        <span>Salvar Coluna</span>
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
 </div>

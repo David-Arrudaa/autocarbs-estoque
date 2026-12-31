@@ -18,17 +18,18 @@
     color: #10181E !important;
 }
 
-/* Grid Kanban: 5 colunas fluidas no desktop */
+/* Quadro Kanban flexível: preenche 100% com 2–5 colunas e faz scroll limpo se criar 6+ colunas */
 .patio-kanban-board {
-    display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
+    display: flex;
     gap: 12px;
     width: 100%;
-    align-items: start;
+    align-items: flex-start;
+    overflow-x: auto;
+    padding-bottom: 6px;
 }
 
 .patio-loading {
-    grid-column: 1 / -1;
+    width: 100%;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -49,13 +50,14 @@
 
 /* Coluna do Kanban */
 .patio-col {
+    flex: 1 0 230px;
     background: #F4F5F7;
     border: 1px solid #E2E5EA;
     border-radius: 12px;
     display: flex;
     flex-direction: column;
     min-height: 460px;
-    min-width: 0;
+    min-width: 230px;
     overflow: hidden;
     transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
 }
@@ -66,33 +68,21 @@
     box-shadow: 0 0 0 2px rgba(147, 39, 44, 0.18);
 }
 
-/* Cabeçalho da Coluna (Vivo e legível no padrão AutoCar BS) */
+/* Cabeçalho da Coluna (Vivo e legível com cor dinâmica --col-accent) */
 .patio-col-header {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 8px;
-    padding: 11px 12px;
+    gap: 6px;
+    padding: 10px 10px 10px 12px;
     background: #10181E;
     color: #FFFFFF;
-    border-bottom: 3px solid #CAA151;
+    border-bottom: 3px solid var(--col-accent, #CAA151);
 }
 
-.patio-col[data-col="orcamento"] .patio-col-header {
-    border-bottom-color: #CAA151;
-}
-.patio-col[data-col="aberto"] .patio-col-header {
-    border-bottom-color: #3B82F6;
-}
-.patio-col[data-col="em_andamento"] .patio-col-header {
+.patio-col.is-highlight .patio-col-header {
     background: linear-gradient(135deg, #93272C 0%, #B32E34 100%);
     border-bottom-color: #CAA151;
-}
-.patio-col[data-col="aguardando_pecas"] .patio-col-header {
-    border-bottom-color: #F59E0B;
-}
-.patio-col[data-col="finalizado"] .patio-col-header {
-    border-bottom-color: #16A34A;
 }
 
 .patio-col-title {
@@ -100,18 +90,17 @@
     align-items: center;
     gap: 7px;
     min-width: 0;
+    flex: 1;
 }
 
-.patio-col-title i {
-    font-size: 1rem;
+.patio-col-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--col-accent, #CAA151);
     flex-shrink: 0;
-    color: #CAA151;
+    box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.16);
 }
-
-.patio-col[data-col="aberto"] .patio-col-title i { color: #60A5FA; }
-.patio-col[data-col="em_andamento"] .patio-col-title i { color: #FCE2AE; }
-.patio-col[data-col="aguardando_pecas"] .patio-col-title i { color: #FBBF24; }
-.patio-col[data-col="finalizado"] .patio-col-title i { color: #4ADE80; }
 
 .patio-col-title-text {
     display: flex;
@@ -121,7 +110,7 @@
 }
 
 .patio-col-name {
-    font-size: 0.78rem;
+    font-size: 0.77rem;
     font-weight: 800;
     text-transform: uppercase;
     letter-spacing: 0.04em;
@@ -138,24 +127,56 @@
     margin-top: 1px;
 }
 
+.patio-col-header-right {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    flex-shrink: 0;
+}
+
 .patio-col-count {
-    min-width: 24px;
-    height: 24px;
-    padding: 0 7px;
+    min-width: 22px;
+    height: 22px;
+    padding: 0 6px;
     border-radius: 999px;
     background: rgba(255, 255, 255, 0.14);
     color: #FFFFFF;
-    font-size: 0.74rem;
+    font-size: 0.72rem;
     font-weight: 800;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    flex-shrink: 0;
 }
 
-.patio-col[data-col="em_andamento"] .patio-col-count {
+.patio-col.is-highlight .patio-col-count {
     background: #FFFFFF;
     color: #93272C;
+}
+
+.patio-col-hdr-btn {
+    width: 22px;
+    height: 22px;
+    padding: 0;
+    border-radius: 5px;
+    border: none;
+    background: transparent;
+    color: rgba(255, 255, 255, 0.65);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-size: 0.82rem;
+    transition: background-color 0.14s ease, color 0.14s ease;
+}
+
+.patio-col-hdr-btn:hover {
+    background: rgba(255, 255, 255, 0.16);
+    color: #FFFFFF;
+}
+
+.patio-col-hdr-btn.is-del:hover {
+    background: #DC2626;
+    color: #FFFFFF;
 }
 
 /* Corpo da Coluna */
@@ -181,7 +202,7 @@
 .patio-card {
     background: #FFFFFF;
     border: 1px solid #E2E8F0;
-    border-left: 3px solid #10181E;
+    border-left: 3px solid var(--col-accent, #10181E);
     border-radius: 10px;
     padding: 10px;
     display: flex;
@@ -203,12 +224,6 @@
     opacity: 0.45;
     cursor: grabbing;
 }
-
-.patio-col[data-col="orcamento"] .patio-card { border-left-color: #CAA151; }
-.patio-col[data-col="aberto"] .patio-card { border-left-color: #3B82F6; }
-.patio-col[data-col="em_andamento"] .patio-card { border-left-color: #93272C; }
-.patio-col[data-col="aguardando_pecas"] .patio-card { border-left-color: #F59E0B; }
-.patio-col[data-col="finalizado"] .patio-card { border-left-color: #16A34A; }
 
 /* Linha 1 do Card: Nº OS + Placa */
 .patio-card-top {
@@ -376,7 +391,7 @@
     color: #93272C;
 }
 
-/* Seletor rápido de mover coluna (exibido no mobile/tablet ou clicável) */
+/* Seletor rápido de mover coluna (mobile/tablet) */
 .patio-move-select {
     display: none;
     width: 100%;
@@ -390,16 +405,65 @@
     color: #10181E;
 }
 
-/* Responsividade */
-@media (max-width: 1280px) {
-    .patio-kanban-board {
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-    }
+/* Modal Criar / Editar Coluna */
+.patio-col-modal-card {
+    max-width: 460px;
+    width: 94%;
 }
 
+.patio-field-hint {
+    display: block;
+    margin-top: 4px;
+    font-size: 0.74rem;
+    color: #64748B;
+}
+
+.patio-color-picker {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    padding: 6px 0;
+}
+
+.patio-color-swatch {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    border: 2px solid transparent;
+    cursor: pointer;
+    transition: transform 0.14s ease, box-shadow 0.14s ease;
+}
+
+.patio-color-swatch:hover {
+    transform: scale(1.1);
+}
+
+.patio-color-swatch.active {
+    border-color: #10181E;
+    box-shadow: 0 0 0 2px #FFFFFF inset;
+    transform: scale(1.12);
+}
+
+.patio-col-modal-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: 16px;
+    padding-top: 12px;
+    border-top: 1px solid #E5E7EB;
+}
+
+/* Responsividade */
 @media (max-width: 900px) {
     .patio-kanban-board {
+        display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
+        overflow-x: visible;
+    }
+    .patio-col {
+        min-width: 0;
     }
     .patio-move-select {
         display: block;
