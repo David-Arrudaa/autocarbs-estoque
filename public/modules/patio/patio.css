@@ -405,17 +405,114 @@
     color: #10181E;
 }
 
-/* Modal Criar / Editar Coluna */
+/* Modal Criar / Editar Coluna (100% auto-contido no padrão AutoCar BS) */
 .patio-col-modal-card {
-    max-width: 460px;
+    background: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    border-radius: 14px;
+    box-shadow: 0 24px 48px rgba(16, 24, 30, 0.28);
+    max-width: 480px;
     width: 94%;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+}
+
+.patio-col-modal-card .modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 15px 20px;
+    background: #10181E;
+    color: #FFFFFF;
+    border-bottom: 2px solid #CAA151;
+}
+
+.patio-col-modal-card .modal-header h3 {
+    margin: 0;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.98rem;
+    font-weight: 800;
+    color: #FFFFFF;
+}
+
+.patio-col-modal-card .modal-header h3 i {
+    color: #CAA151;
+    font-size: 1.15rem;
+}
+
+.patio-col-modal-card .modal-close {
+    width: 30px;
+    height: 30px;
+    border-radius: 7px;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    background: rgba(255, 255, 255, 0.08);
+    color: #FFFFFF;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-size: 1rem;
+    transition: background-color 0.14s ease;
+}
+
+.patio-col-modal-card .modal-close:hover {
+    background: #93272C;
+    border-color: #93272C;
+}
+
+.patio-col-modal-card .modal-body {
+    padding: 20px 22px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    background: #FFFFFF;
+}
+
+.patio-col-modal-card .form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin: 0;
+}
+
+.patio-col-modal-card .form-group label {
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: #1E293B;
+}
+
+.patio-col-modal-card input[type="text"],
+.patio-col-modal-card select {
+    width: 100%;
+    height: 40px;
+    padding: 0 12px;
+    border: 1px solid #CBD5E1;
+    border-radius: 8px;
+    background: #F8FAFC;
+    color: #10181E;
+    font-size: 0.86rem;
+    font-weight: 500;
+    outline: none;
+    box-sizing: border-box;
+    transition: border-color 0.14s ease, box-shadow 0.14s ease, background-color 0.14s ease;
+}
+
+.patio-col-modal-card input[type="text"]:focus,
+.patio-col-modal-card select:focus {
+    background: #FFFFFF;
+    border-color: #93272C;
+    box-shadow: 0 0 0 3px rgba(147, 39, 44, 0.12);
 }
 
 .patio-field-hint {
     display: block;
-    margin-top: 4px;
+    margin-top: 2px;
     font-size: 0.74rem;
     color: #64748B;
+    line-height: 1.35;
 }
 
 .patio-color-picker {
@@ -423,12 +520,12 @@
     align-items: center;
     gap: 10px;
     flex-wrap: wrap;
-    padding: 6px 0;
+    padding: 4px 0;
 }
 
 .patio-color-swatch {
-    width: 28px;
-    height: 28px;
+    width: 30px;
+    height: 30px;
     border-radius: 50%;
     border: 2px solid transparent;
     cursor: pointer;
@@ -450,8 +547,8 @@
     align-items: center;
     justify-content: space-between;
     gap: 10px;
-    margin-top: 16px;
-    padding-top: 12px;
+    margin-top: 6px;
+    padding-top: 14px;
     border-top: 1px solid #E5E7EB;
 }
 
