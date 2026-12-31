@@ -1,0 +1,63 @@
+<!-- =========================================================
+     AUTOCAR BS - ERP OFICINA
+     Módulo: Controle de Pátio — Quadro Kanban (patio.view.html)
+     Sincronizado em tempo real com Ordens de Serviço (/api/os)
+     ========================================================= -->
+<div class="patio-wrapper">
+
+    <!-- Barra Superior de Ferramentas do Pátio -->
+    <div class="erp-list-toolbar patio-toolbar">
+        <div class="erp-list-toolbar-start">
+            <button type="button" class="erp-btn-primary" onclick="PatioModule.abrirNovaOS()">
+                <i class="ph-bold ph-plus"></i>
+                <span>Nova OS</span>
+            </button>
+
+            <span class="erp-toolbar-pill">
+                <i class="ph-bold ph-car-profile"></i>
+                <span>No Pátio</span>
+                <span class="erp-pill-count" id="patio-count-ativos">0</span>
+            </span>
+
+            <span class="erp-toolbar-pill patio-pill-total" title="Valor total das OS ativas no pátio">
+                <i class="ph-bold ph-currency-circle-dollar"></i>
+                <span id="patio-valor-ativos">R$ 0,00</span>
+            </span>
+        </div>
+
+        <div class="erp-list-search">
+            <i class="ph ph-magnifying-glass"></i>
+            <input
+                type="search"
+                id="input-busca-patio"
+                placeholder="Buscar por placa, veículo, cliente ou nº OS..."
+                autocomplete="off"
+                oninput="PatioModule.filtrarBusca(this.value)"
+            >
+            <button type="button" class="btn-clear-search hidden" id="btn-limpar-busca-patio" onclick="PatioModule.limparBusca()" title="Limpar busca">
+                <i class="ph ph-x"></i>
+            </button>
+        </div>
+
+        <div class="erp-list-toolbar-end">
+            <select id="patio-filtro-finalizadas" onchange="PatioModule.alterarFiltroFinalizadas(this.value)" title="Período exibido na coluna Pronto / Finalizado">
+                <option value="7">Finalizadas: 7 dias</option>
+                <option value="30">Finalizadas: 30 dias</option>
+                <option value="todas">Finalizadas: Todas</option>
+            </select>
+
+            <button type="button" class="erp-btn-icon" onclick="PatioModule.carregar(true)" title="Atualizar pátio">
+                <i class="ph ph-arrows-clockwise" id="patio-reload-icon"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- Quadro Kanban (5 colunas de fluxo da oficina) -->
+    <div id="patio-kanban-board" class="patio-kanban-board">
+        <div class="patio-loading">
+            <i class="ph ph-spinner ph-spin"></i>
+            <span>Carregando veículos no pátio...</span>
+        </div>
+    </div>
+
+</div>

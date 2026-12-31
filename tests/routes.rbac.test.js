@@ -100,5 +100,7 @@ describe('API Routes & RBAC Integration', () => {
         assert.match(html, /modules\/estoque\/estoque\.js\?v=[a-f0-9]{8,10}/);
         assert.match(html, /modules\/agenda\/agenda\.js\?v=[a-f0-9]{8,10}/);
         assert.match(html, /modules\/agenda\/agenda\.css\?v=[a-f0-9]{8,10}/);
+        assert.match(html, /modules\/patio\/patio\.js\?v=[a-f0-9]{8,10}/);
+        assert.match(html, /modules\/patio\/patio\.css\?v=[a-f0-9]{8,10}/);
     });
 });

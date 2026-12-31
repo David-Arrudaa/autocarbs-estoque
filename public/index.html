@@ -44,6 +44,7 @@
     <link rel="stylesheet" href="modules/servicos/servicos.css">
     <link rel="stylesheet" href="modules/os/os.css">
     <link rel="stylesheet" href="modules/agenda/agenda.css">
+    <link rel="stylesheet" href="modules/patio/patio.css">
     <link rel="stylesheet" href="modals/dialog.css">
     <link rel="stylesheet" href="css/erp-tables.css">
     <link rel="stylesheet" href="css/brand-theme.css">
@@ -596,8 +597,10 @@
                     <!-- Injetado dinamicamente via ViewLoader (modules/agenda/agenda.view.html) -->
                 </div>
 
-                <!-- 5.2 ABA PÁTIO (Pronta para futuras implementações) -->
-                <div class="tab-pane hidden" id="tab-pane-patio"></div>
+                <!-- 5.2 ABA PÁTIO (Quadro Kanban integrado às Ordens de Serviço) -->
+                <div class="tab-pane hidden" id="tab-pane-patio" data-module="patio">
+                    <!-- Injetado dinamicamente via ViewLoader (modules/patio/patio.view.html) -->
+                </div>
 
                 <!-- 6. ABA COTAÇÃO DE PEÇAS & ORÇAMENTOS (Módulo Modular) -->
                 <div class="tab-pane hidden" id="tab-pane-cotacao" data-module="cotacao">
@@ -643,6 +646,7 @@
     <script src="modules/estoque/estoque.js"></script>
     <script src="modules/dashboard/dashboard.js"></script>
     <script src="modules/agenda/agenda.js"></script>
+    <script src="modules/patio/patio.js"></script>
     <script src="js/app.js"></script>
 </body>
 </html>

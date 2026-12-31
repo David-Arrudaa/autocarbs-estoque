@@ -1,0 +1,419 @@
+/* =========================================================
+   AUTOCAR BS - ERP OFICINA
+   Módulo: Controle de Pátio — Quadro Kanban (patio.css)
+   Paleta oficial: #F6F6F6, #10181E, #93272C, #CAA151
+   ========================================================= */
+
+.patio-wrapper {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    width: 100%;
+    min-width: 0;
+}
+
+.patio-pill-total {
+    font-variant-numeric: tabular-nums;
+    font-weight: 700 !important;
+    color: #10181E !important;
+}
+
+/* Grid Kanban: 5 colunas fluidas no desktop */
+.patio-kanban-board {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 12px;
+    width: 100%;
+    align-items: start;
+}
+
+.patio-loading {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 56px 20px;
+    background: #FFFFFF;
+    border: 1px solid #E5E7EB;
+    border-radius: 12px;
+    color: #64748B;
+    font-size: 0.9rem;
+}
+
+.patio-loading i {
+    font-size: 1.8rem;
+    color: #93272C;
+}
+
+/* Coluna do Kanban */
+.patio-col {
+    background: #F4F5F7;
+    border: 1px solid #E2E5EA;
+    border-radius: 12px;
+    display: flex;
+    flex-direction: column;
+    min-height: 460px;
+    min-width: 0;
+    overflow: hidden;
+    transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.patio-col.is-drag-over {
+    border-color: #93272C;
+    background: #FDF6F6;
+    box-shadow: 0 0 0 2px rgba(147, 39, 44, 0.18);
+}
+
+/* Cabeçalho da Coluna (Vivo e legível no padrão AutoCar BS) */
+.patio-col-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 11px 12px;
+    background: #10181E;
+    color: #FFFFFF;
+    border-bottom: 3px solid #CAA151;
+}
+
+.patio-col[data-col="orcamento"] .patio-col-header {
+    border-bottom-color: #CAA151;
+}
+.patio-col[data-col="aberto"] .patio-col-header {
+    border-bottom-color: #3B82F6;
+}
+.patio-col[data-col="em_andamento"] .patio-col-header {
+    background: linear-gradient(135deg, #93272C 0%, #B32E34 100%);
+    border-bottom-color: #CAA151;
+}
+.patio-col[data-col="aguardando_pecas"] .patio-col-header {
+    border-bottom-color: #F59E0B;
+}
+.patio-col[data-col="finalizado"] .patio-col-header {
+    border-bottom-color: #16A34A;
+}
+
+.patio-col-title {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    min-width: 0;
+}
+
+.patio-col-title i {
+    font-size: 1rem;
+    flex-shrink: 0;
+    color: #CAA151;
+}
+
+.patio-col[data-col="aberto"] .patio-col-title i { color: #60A5FA; }
+.patio-col[data-col="em_andamento"] .patio-col-title i { color: #FCE2AE; }
+.patio-col[data-col="aguardando_pecas"] .patio-col-title i { color: #FBBF24; }
+.patio-col[data-col="finalizado"] .patio-col-title i { color: #4ADE80; }
+
+.patio-col-title-text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    line-height: 1.15;
+}
+
+.patio-col-name {
+    font-size: 0.78rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: #FFFFFF;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.patio-col-sub {
+    font-size: 0.68rem;
+    color: rgba(255, 255, 255, 0.68);
+    font-variant-numeric: tabular-nums;
+    margin-top: 1px;
+}
+
+.patio-col-count {
+    min-width: 24px;
+    height: 24px;
+    padding: 0 7px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.14);
+    color: #FFFFFF;
+    font-size: 0.74rem;
+    font-weight: 800;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.patio-col[data-col="em_andamento"] .patio-col-count {
+    background: #FFFFFF;
+    color: #93272C;
+}
+
+/* Corpo da Coluna */
+.patio-col-body {
+    padding: 10px 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    flex: 1;
+}
+
+.patio-col-empty {
+    text-align: center;
+    padding: 28px 10px;
+    color: #94A3B8;
+    font-size: 0.76rem;
+    border: 1px dashed #CBD5E1;
+    border-radius: 9px;
+    background: rgba(255, 255, 255, 0.55);
+}
+
+/* Card de Veículo no Kanban */
+.patio-card {
+    background: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    border-left: 3px solid #10181E;
+    border-radius: 10px;
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+    cursor: grab;
+    box-shadow: 0 1px 3px rgba(16, 24, 30, 0.05);
+    transition: transform 0.12s ease, box-shadow 0.14s ease, border-color 0.14s ease;
+}
+
+.patio-card:hover {
+    border-color: #CBD5E1;
+    box-shadow: 0 5px 12px rgba(16, 24, 30, 0.09);
+    transform: translateY(-1px);
+}
+
+.patio-card.is-dragging {
+    opacity: 0.45;
+    cursor: grabbing;
+}
+
+.patio-col[data-col="orcamento"] .patio-card { border-left-color: #CAA151; }
+.patio-col[data-col="aberto"] .patio-card { border-left-color: #3B82F6; }
+.patio-col[data-col="em_andamento"] .patio-card { border-left-color: #93272C; }
+.patio-col[data-col="aguardando_pecas"] .patio-card { border-left-color: #F59E0B; }
+.patio-col[data-col="finalizado"] .patio-card { border-left-color: #16A34A; }
+
+/* Linha 1 do Card: Nº OS + Placa */
+.patio-card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    min-width: 0;
+}
+
+.patio-os-num {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    font-size: 0.72rem;
+    font-weight: 800;
+    color: #10181E;
+    background: #F1F5F9;
+    border: 1px solid #E2E8F0;
+    padding: 2px 6px;
+    border-radius: 5px;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.patio-plate {
+    font-size: 0.7rem;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    color: #10181E;
+    background: #F8FAFC;
+    border: 1px solid #CBD5E1;
+    padding: 2px 6px;
+    border-radius: 5px;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}
+
+/* Modelo & Cliente */
+.patio-car-title {
+    font-size: 0.84rem;
+    font-weight: 800;
+    color: #10181E;
+    line-height: 1.25;
+    word-break: break-word;
+}
+
+.patio-client-row {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 0.75rem;
+    color: #475569;
+    font-weight: 600;
+    min-width: 0;
+}
+
+.patio-client-row span {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.patio-desc-box {
+    font-size: 0.73rem;
+    color: #64748B;
+    background: #F8FAFC;
+    border: 1px solid #EEF2F6;
+    border-radius: 6px;
+    padding: 5px 7px;
+    line-height: 1.3;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+/* Meta: Tempo no pátio + Mecânico */
+.patio-meta-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    flex-wrap: wrap;
+    font-size: 0.7rem;
+    color: #64748B;
+}
+
+.patio-age-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    font-weight: 600;
+    color: #64748B;
+}
+
+.patio-age-badge.is-alert {
+    color: #93272C;
+    font-weight: 700;
+}
+
+.patio-mec-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    max-width: 110px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* Rodapé do Card: Valor + Ações compactas */
+.patio-card-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    padding-top: 6px;
+    border-top: 1px solid #F1F5F9;
+}
+
+.patio-card-total {
+    font-size: 0.8rem;
+    font-weight: 800;
+    color: #10181E;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.patio-card-actions {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    flex-shrink: 0;
+}
+
+.patio-btn-mini {
+    width: 24px;
+    height: 24px;
+    padding: 0;
+    border-radius: 6px;
+    border: 1px solid transparent;
+    background: transparent;
+    color: #64748B;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-size: 0.88rem;
+    transition: all 0.14s ease;
+}
+
+.patio-btn-mini:hover {
+    background: #F1F5F9;
+    color: #10181E;
+}
+
+.patio-btn-mini.is-whats:hover {
+    background: #ECFDF5;
+    color: #15803D;
+}
+
+.patio-btn-mini.is-view:hover {
+    background: #FEF2F2;
+    color: #93272C;
+}
+
+/* Seletor rápido de mover coluna (exibido no mobile/tablet ou clicável) */
+.patio-move-select {
+    display: none;
+    width: 100%;
+    margin-top: 2px;
+    padding: 5px 8px;
+    font-size: 0.74rem;
+    font-weight: 600;
+    border: 1px solid #CBD5E1;
+    border-radius: 6px;
+    background: #F8FAFC;
+    color: #10181E;
+}
+
+/* Responsividade */
+@media (max-width: 1280px) {
+    .patio-kanban-board {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 900px) {
+    .patio-kanban-board {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .patio-move-select {
+        display: block;
+    }
+}
+
+@media (max-width: 600px) {
+    .patio-kanban-board {
+        grid-template-columns: 1fr;
+    }
+    .patio-col {
+        min-height: auto;
+    }
+    .patio-move-select {
+        display: block;
+    }
+}
