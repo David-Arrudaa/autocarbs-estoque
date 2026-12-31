@@ -738,10 +738,10 @@ const PatioModule = {
         if (!window.Estoque) return;
         await Estoque.alternarAba('os');
         setTimeout(() => {
-            if (window.OSModule && typeof OSModule.visualizar === 'function') {
-                OSModule.visualizar(id);
+            if (window.OSModule && typeof OSModule.visualizarOS === 'function') {
+                OSModule.visualizarOS(id);
             }
-        }, 120);
+        }, 80);
     },
 
     async abrirNovaOS() {
