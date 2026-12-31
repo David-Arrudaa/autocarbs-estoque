@@ -501,7 +501,9 @@ class OSService {
                 itens_servicos: itensServicos,
                 criado_por: criadorOriginal,
                 usuario_criacao: criadorOriginal,
-                responsavel: criadorOriginal,
+                responsavel: dados.responsavel !== undefined
+                    ? String(dados.responsavel || 'AUTOCAR BS').trim().toUpperCase()
+                    : (registroAntigo.responsavel || criadorOriginal),
                 atualizado_por: usuarioNome || null,
                 laudo_tecnico: String(relatorioTexto || '').trim(),
                 relatorio_tecnico: String(relatorioTexto || '').trim(),
