@@ -2537,7 +2537,8 @@ input.no-uppercase {
         width: 240px !important;
         min-width: 240px !important;
         transform: translateX(-100%);
-        box-shadow: 10px 0 25px rgba(0, 0, 0, 0.65);
+        box-shadow: none;
+        visibility: hidden;
         z-index: 1001;
     }
 
@@ -2606,6 +2607,8 @@ input.no-uppercase {
 
     .sidebar.open {
         transform: translateX(0);
+        visibility: visible;
+        box-shadow: 10px 0 25px rgba(0, 0, 0, 0.45);
     }
 
     .sidebar-close-btn {
