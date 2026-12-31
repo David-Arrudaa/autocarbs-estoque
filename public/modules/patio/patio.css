@@ -613,22 +613,53 @@
 .patio-mec-chip {
     display: inline-flex;
     align-items: center;
-    gap: 5px;
-    padding: 5px 10px;
+    gap: 2px;
+    padding: 3px 5px 3px 10px;
     border-radius: 999px;
     border: 1px solid #CBD5E1;
     background: #F8FAFC;
     color: #10181E;
     font-size: 0.75rem;
     font-weight: 700;
-    cursor: pointer;
-    transition: all 0.14s ease;
+    transition: border-color 0.14s ease, background-color 0.14s ease;
 }
 
 .patio-mec-chip:hover {
-    background: #10181E;
-    border-color: #10181E;
-    color: #FFFFFF;
+    border-color: #94A3B8;
+    background: #F1F5F9;
+}
+
+.patio-mec-chip-select {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    border: none;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    padding: 2px 4px 2px 0;
+    cursor: pointer;
+}
+
+.patio-mec-chip-del {
+    width: 20px;
+    height: 20px;
+    padding: 0;
+    border: none;
+    border-radius: 50%;
+    background: transparent;
+    color: #94A3B8;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-size: 0.76rem;
+    transition: background-color 0.14s ease, color 0.14s ease;
+}
+
+.patio-mec-chip-del:hover {
+    background: #FEE2E2;
+    color: #DC2626;
 }
 
 /* Responsividade */

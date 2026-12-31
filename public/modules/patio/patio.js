@@ -12,6 +12,7 @@ const PatioModule = {
     STORAGE_COLUNAS_KEY: 'autocar_patio_colunas_v1',
     STORAGE_CARD_COL_KEY: 'autocar_patio_card_col_v1',
     STORAGE_MECANICOS_KEY: 'autocar_patio_mecanicos_v1',
+    STORAGE_MECANICOS_OCULTOS_KEY: 'autocar_patio_mecanicos_ocultos_v1',
 
     COLUNAS_PADRAO: [
         { id: 'orcamento',        titulo: 'Orçamento',        cor: '#CAA151', statusDestino: 'orcamento',        aceita: ['orcamento'] },
@@ -569,28 +570,94 @@ const PatioModule = {
     // =========================================================
     // Mecânico Responsável (salva no campo `responsavel` da OS)
     // =========================================================
+    obterMecanicosOcultos() {
+        try {
+            const lista = JSON.parse(localStorage.getItem(this.STORAGE_MECANICOS_OCULTOS_KEY) || '[]');
+            return new Set(Array.isArray(lista) ? lista.map((n) => String(n).trim().toUpperCase()) : []);
+        } catch (_) {
+            return new Set();
+        }
+    },
+
     obterSugestoesMecanicos() {
+        const ocultos = this.obterMecanicosOcultos();
         const set = new Set();
         try {
             const salvos = JSON.parse(localStorage.getItem(this.STORAGE_MECANICOS_KEY) || '[]');
-            if (Array.isArray(salvos)) salvos.forEach((n) => { if (n) set.add(String(n).trim().toUpperCase()); });
+            if (Array.isArray(salvos)) {
+                salvos.forEach((n) => {
+                    const norm = String(n || '').trim().toUpperCase();
+                    if (norm && !ocultos.has(norm)) set.add(norm);
+                });
+            }
         } catch (_) {}
 
         this.ordens.forEach((o) => {
             const m = this.obterNomeMecanico(o);
-            if (m) set.add(m);
+            if (m && !ocultos.has(m)) set.add(m);
         });
 
         return Array.from(set).sort();
     },
 
     registrarMecanicoRecente(nome) {
-        if (!nome) return;
-        const atual = this.obterSugestoesMecanicos();
-        if (!atual.includes(nome)) atual.push(nome);
+        const norm = String(nome || '').trim().toUpperCase();
+        if (!norm) return;
         try {
+            const ocultos = this.obterMecanicosOcultos();
+            if (ocultos.delete(norm)) {
+                localStorage.setItem(this.STORAGE_MECANICOS_OCULTOS_KEY, JSON.stringify(Array.from(ocultos)));
+            }
+            const atual = this.obterSugestoesMecanicos();
+            if (!atual.includes(norm)) atual.push(norm);
             localStorage.setItem(this.STORAGE_MECANICOS_KEY, JSON.stringify(atual.slice(0, 20)));
         } catch (_) {}
+    },
+
+    excluirMecanicoSugestao(nome) {
+        const norm = String(nome || '').trim().toUpperCase();
+        if (!norm) return;
+        try {
+            const ocultos = this.obterMecanicosOcultos();
+            ocultos.add(norm);
+            localStorage.setItem(this.STORAGE_MECANICOS_OCULTOS_KEY, JSON.stringify(Array.from(ocultos)));
+
+            const salvos = JSON.parse(localStorage.getItem(this.STORAGE_MECANICOS_KEY) || '[]');
+            const filtrados = Array.isArray(salvos)
+                ? salvos.filter((n) => String(n || '').trim().toUpperCase() !== norm)
+                : [];
+            localStorage.setItem(this.STORAGE_MECANICOS_KEY, JSON.stringify(filtrados));
+        } catch (_) {}
+
+        this.renderizarChipsMecanicos();
+    },
+
+    renderizarChipsMecanicos() {
+        const sugestoes = this.obterSugestoesMecanicos();
+        const wrap = document.getElementById('patio-mec-sugestoes-wrap');
+        const chips = document.getElementById('patio-mec-chips');
+        if (!wrap || !chips) return;
+
+        if (sugestoes.length > 0) {
+            wrap.classList.remove('hidden');
+            chips.innerHTML = sugestoes.map((nome) => {
+                const escaped = UI.escapeHtml(nome);
+                const jsSafe = escaped.replace(/'/g, "\\'");
+                return `
+                    <span class="patio-mec-chip">
+                        <button type="button" class="patio-mec-chip-select" onclick="PatioModule.escolherMecanicoRapido('${jsSafe}')">
+                            <i class="ph ph-wrench"></i> ${escaped}
+                        </button>
+                        <button type="button" class="patio-mec-chip-del" onclick="event.stopPropagation(); PatioModule.excluirMecanicoSugestao('${jsSafe}')" title="Remover da seleção rápida">
+                            <i class="ph-bold ph-x"></i>
+                        </button>
+                    </span>
+                `;
+            }).join('');
+        } else {
+            wrap.classList.add('hidden');
+            chips.innerHTML = '';
+        }
     },
 
     abrirModalMecanico(id) {
@@ -606,19 +673,7 @@ const PatioModule = {
             info.textContent = `OS #${os.numero || os.id} · ${(os.veiculo_modelo || '').toUpperCase()} (${(os.veiculo_placa || '').toUpperCase()})`;
         }
 
-        const sugestoes = this.obterSugestoesMecanicos();
-        const wrap = document.getElementById('patio-mec-sugestoes-wrap');
-        const chips = document.getElementById('patio-mec-chips');
-        if (wrap && chips) {
-            if (sugestoes.length > 0) {
-                wrap.classList.remove('hidden');
-                chips.innerHTML = sugestoes.map((nome) =>
-                    `<button type="button" class="patio-mec-chip" onclick="PatioModule.escolherMecanicoRapido('${UI.escapeHtml(nome).replace(/'/g, "\\'")}')"><i class="ph ph-wrench"></i> ${UI.escapeHtml(nome)}</button>`
-                ).join('');
-            } else {
-                wrap.classList.add('hidden');
-            }
-        }
+        this.renderizarChipsMecanicos();
 
         UI.abrirModal('modal-patio-mecanico');
         setTimeout(() => input?.focus(), 60);
