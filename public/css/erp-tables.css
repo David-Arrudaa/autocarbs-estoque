@@ -275,7 +275,7 @@
 
 #app-container table.erp-list-table thead th {
     height: var(--erp-thead-height) !important;
-    padding: 0 16px !important;
+    padding: 0 12px !important;
     font-size: 11.5px !important;
     font-weight: 700 !important;
     color: #475569 !important;
@@ -306,7 +306,7 @@
 
 #app-container table.erp-list-table tbody td {
     height: var(--erp-row-height) !important;
-    padding: 0 16px !important;
+    padding: 0 12px !important;
     font-size: 13px !important;
     color: var(--erp-text-body) !important;
     vertical-align: middle !important;
@@ -318,19 +318,44 @@
 /* 5. Colunas Semânticas — Alinhamento IDÊNTICO em todas as abas */
 #app-container table.erp-list-table th.col-code,
 #app-container table.erp-list-table td.col-code {
-    width: 84px !important;
-    min-width: 84px !important;
+    width: 78px !important;
+    min-width: 74px !important;
     max-width: 84px !important;
-    padding: 0 12px 0 16px !important;
+    padding: 0 10px 0 14px !important;
     text-align: center !important;
     white-space: nowrap !important;
 }
 
 #app-container table.erp-list-table th.col-main,
 #app-container table.erp-list-table td.col-main {
-    width: 44% !important;
-    min-width: 240px !important;
+    width: auto !important;
+    min-width: 160px !important;
     text-align: left !important;
+}
+
+/* Ajuste fino para tabelas densas de 7 colunas (Ordens de Serviço) — zero scroll horizontal no desktop */
+#app-container table#tabela-os-grid thead th,
+#app-container table#tabela-os-grid tbody td {
+    padding: 0 10px !important;
+}
+
+#app-container table#tabela-os-grid th.col-code,
+#app-container table#tabela-os-grid td.col-code {
+    padding-left: 14px !important;
+}
+
+#app-container table#tabela-os-grid th.col-actions,
+#app-container table#tabela-os-grid td.col-actions {
+    padding-right: 14px !important;
+}
+
+#app-container table#tabela-os-grid .erp-actions {
+    gap: 3px !important;
+}
+
+#app-container table#tabela-os-grid .erp-action-btn {
+    width: 30px !important;
+    height: 30px !important;
 }
 
 #app-container table.erp-list-table th.col-meta,
