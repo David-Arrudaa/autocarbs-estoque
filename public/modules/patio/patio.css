@@ -531,10 +531,9 @@
 }
 
 .patio-color-picker {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: repeat(6, 30px);
+    gap: 10px 14px;
     padding: 4px 0;
 }
 

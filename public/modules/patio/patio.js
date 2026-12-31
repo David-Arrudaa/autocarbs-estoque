@@ -109,7 +109,7 @@ const PatioModule = {
         } else {
             if (editEl) editEl.value = '';
             if (statusEl) statusEl.value = 'em_andamento';
-            this.selecionarCorColuna('#93272C');
+            this.selecionarCorColuna('#DC2626');
             if (tituloModal) tituloModal.innerHTML = `<i class="ph-bold ph-columns-plus-right"></i><span>Nova Coluna no Pátio</span>`;
         }
 
