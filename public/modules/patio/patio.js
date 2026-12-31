@@ -28,6 +28,7 @@ const PatioModule = {
     termoBusca: '',
     diasFinalizadas: '7',
     draggedId: null,
+    draggedColId: null,
     _carregado: false,
 
     async iniciar() {
@@ -85,10 +86,20 @@ const PatioModule = {
         const editEl = document.getElementById('patio-col-edit-id');
         const nomeEl = document.getElementById('patio-col-nome');
         const statusEl = document.getElementById('patio-col-status');
+        const posEl = document.getElementById('patio-col-posicao');
         const tituloModal = document.getElementById('modal-patio-col-titulo');
 
+        const idxAtual = colId ? this.colunas.findIndex((c) => c.id === colId) : -1;
+        const totalPosicoes = colId ? this.colunas.length : (this.colunas.length + 1);
+        if (posEl) {
+            posEl.innerHTML = Array.from({ length: totalPosicoes }, (_, i) =>
+                `<option value="${i}">${i + 1}ª posição${i === 0 ? ' (início)' : (i === totalPosicoes - 1 ? ' (final)' : '')}</option>`
+            ).join('');
+            posEl.value = String(idxAtual >= 0 ? idxAtual : totalPosicoes - 1);
+        }
+
         if (colId) {
-            const col = this.colunas.find((c) => c.id === colId);
+            const col = this.colunas[idxAtual];
             if (!col) return;
             if (editEl) editEl.value = col.id;
             if (nomeEl) nomeEl.value = col.titulo || '';
@@ -123,29 +134,39 @@ const PatioModule = {
         const titulo = (document.getElementById('patio-col-nome')?.value || '').trim();
         const statusDestino = (document.getElementById('patio-col-status')?.value || 'em_andamento').trim();
         const cor = (document.getElementById('patio-col-cor')?.value || '#93272C').trim();
+        const posDesejada = parseInt(document.getElementById('patio-col-posicao')?.value ?? '-1', 10);
 
         if (!titulo) return;
 
         const aceita = statusDestino === 'finalizado' ? ['finalizado', 'faturado'] : [statusDestino];
 
         if (editId) {
-            const col = this.colunas.find((c) => c.id === editId);
-            if (col) {
+            const idxAtual = this.colunas.findIndex((c) => c.id === editId);
+            if (idxAtual >= 0) {
+                const col = this.colunas[idxAtual];
                 col.titulo = titulo;
                 col.cor = cor;
                 col.statusDestino = statusDestino;
                 col.aceita = aceita;
+                if (Number.isFinite(posDesejada) && posDesejada >= 0 && posDesejada < this.colunas.length && posDesejada !== idxAtual) {
+                    const [removida] = this.colunas.splice(idxAtual, 1);
+                    this.colunas.splice(posDesejada, 0, removida);
+                }
             }
         } else {
-            const novoId = `col_${Date.now()}`;
-            this.colunas.push({
-                id: novoId,
+            const novaCol = {
+                id: `col_${Date.now()}`,
                 titulo,
                 cor,
                 statusDestino,
                 aceita,
                 custom: true
-            });
+            };
+            if (Number.isFinite(posDesejada) && posDesejada >= 0 && posDesejada <= this.colunas.length) {
+                this.colunas.splice(posDesejada, 0, novaCol);
+            } else {
+                this.colunas.push(novaCol);
+            }
         }
 
         this.salvarConfigColunas();
@@ -366,7 +387,11 @@ const PatioModule = {
                      ondragover="PatioModule.onDragOver(event)"
                      ondragleave="PatioModule.onDragLeave(event)"
                      ondrop="PatioModule.onDrop(event, '${idSafe}')">
-                    <div class="patio-col-header">
+                    <div class="patio-col-header"
+                         draggable="true"
+                         ondragstart="PatioModule.onColDragStart(event, '${idSafe}')"
+                         ondragend="PatioModule.onColDragEnd(event)"
+                         title="Arraste para reordenar esta coluna">
                         <div class="patio-col-title">
                             <span class="patio-col-dot"></span>
                             <div class="patio-col-title-text">
@@ -444,32 +469,88 @@ const PatioModule = {
     },
 
     // =========================================================
-    // Drag & Drop entre colunas
+    // Drag & Drop de Cards e Reordenação de Colunas
     // =========================================================
+    onColDragStart(e, colId) {
+        if (e.target.closest('button')) {
+            e.preventDefault();
+            return;
+        }
+        this.draggedColId = colId;
+        this.draggedId = null;
+        const colEl = e.currentTarget?.closest('.patio-col');
+        if (colEl) colEl.classList.add('is-col-dragging');
+        if (e.dataTransfer) {
+            e.dataTransfer.effectAllowed = 'move';
+            e.dataTransfer.setData('text/plain', `col:${colId}`);
+        }
+    },
+
+    onColDragEnd() {
+        this.draggedColId = null;
+        document.querySelectorAll('.patio-col.is-col-dragging, .patio-col.is-col-drag-over').forEach((el) => {
+            el.classList.remove('is-col-dragging', 'is-col-drag-over');
+        });
+    },
+
     onDragStart(e, id) {
         this.draggedId = id;
+        this.draggedColId = null;
         if (e.currentTarget) e.currentTarget.classList.add('is-dragging');
         if (e.dataTransfer) e.dataTransfer.setData('text/plain', String(id));
     },
 
     onDragEnd(e) {
         if (e.currentTarget) e.currentTarget.classList.remove('is-dragging');
-        document.querySelectorAll('.patio-col.is-drag-over').forEach((el) => el.classList.remove('is-drag-over'));
+        document.querySelectorAll('.patio-col.is-drag-over, .patio-col.is-col-drag-over').forEach((el) => {
+            el.classList.remove('is-drag-over', 'is-col-drag-over');
+        });
     },
 
     onDragOver(e) {
         e.preventDefault();
-        if (e.currentTarget) e.currentTarget.classList.add('is-drag-over');
+        if (!e.currentTarget) return;
+        if (this.draggedColId) {
+            if (e.currentTarget.dataset.colId !== this.draggedColId) {
+                e.currentTarget.classList.add('is-col-drag-over');
+            }
+        } else {
+            e.currentTarget.classList.add('is-drag-over');
+        }
     },
 
     onDragLeave(e) {
-        if (e.currentTarget) e.currentTarget.classList.remove('is-drag-over');
+        if (e.currentTarget) {
+            e.currentTarget.classList.remove('is-drag-over', 'is-col-drag-over');
+        }
     },
 
     async onDrop(e, colDestinoId) {
         e.preventDefault();
-        if (e.currentTarget) e.currentTarget.classList.remove('is-drag-over');
-        const id = this.draggedId || Number(e.dataTransfer && e.dataTransfer.getData('text/plain'));
+        if (e.currentTarget) {
+            e.currentTarget.classList.remove('is-drag-over', 'is-col-drag-over');
+        }
+
+        // Reordenação de coluna
+        const rawTransfer = e.dataTransfer ? e.dataTransfer.getData('text/plain') : '';
+        const colOrigemId = this.draggedColId || (rawTransfer.startsWith('col:') ? rawTransfer.slice(4) : null);
+        if (colOrigemId) {
+            this.draggedColId = null;
+            if (colOrigemId !== colDestinoId) {
+                const idxOrigem = this.colunas.findIndex((c) => c.id === colOrigemId);
+                const idxDestino = this.colunas.findIndex((c) => c.id === colDestinoId);
+                if (idxOrigem >= 0 && idxDestino >= 0) {
+                    const [movida] = this.colunas.splice(idxOrigem, 1);
+                    this.colunas.splice(idxDestino, 0, movida);
+                    this.salvarConfigColunas();
+                    this.renderizar();
+                }
+            }
+            return;
+        }
+
+        // Movimentação de card (veículo)
+        const id = this.draggedId || Number(rawTransfer);
         this.draggedId = null;
         if (!id || !colDestinoId) return;
         await this.moverParaColuna(id, colDestinoId);

@@ -68,6 +68,15 @@
     box-shadow: 0 0 0 2px rgba(147, 39, 44, 0.18);
 }
 
+.patio-col.is-col-dragging {
+    opacity: 0.45;
+}
+
+.patio-col.is-col-drag-over {
+    border-color: #CAA151;
+    box-shadow: 0 0 0 2px rgba(202, 161, 81, 0.45);
+}
+
 /* Cabeçalho da Coluna (Vivo e legível com cor dinâmica --col-accent) */
 .patio-col-header {
     display: flex;
@@ -78,6 +87,12 @@
     background: #10181E;
     color: #FFFFFF;
     border-bottom: 3px solid var(--col-accent, #CAA151);
+    cursor: grab;
+    user-select: none;
+}
+
+.patio-col-header:active {
+    cursor: grabbing;
 }
 
 .patio-col.is-highlight .patio-col-header {
