@@ -174,14 +174,20 @@
     align-items: center;
     justify-content: space-between;
     padding: 11px 12px;
-    background: #FAFAFA;
-    border-bottom: 1px solid #E5E7EB;
+    background: #10181E;
+    color: #FFFFFF;
+    border-bottom: 2px solid #CAA151;
+}
+
+.agenda-day-col.is-today {
+    border-color: #93272C;
+    box-shadow: 0 4px 14px rgba(147, 39, 44, 0.14);
 }
 
 .agenda-day-col.is-today .agenda-day-header {
-    background: #10181E;
+    background: linear-gradient(135deg, #93272C 0%, #B83238 100%);
     color: #FFFFFF;
-    border-bottom: 2px solid #93272C;
+    border-bottom: 2px solid #CAA151;
 }
 
 .agenda-day-title {
@@ -192,20 +198,21 @@
 
 .agenda-day-weekday {
     font-size: 0.68rem;
-    font-weight: 700;
-    letter-spacing: 0.06em;
+    font-weight: 800;
+    letter-spacing: 0.08em;
     text-transform: uppercase;
-    color: #64748B;
-}
-
-.agenda-day-col.is-today .agenda-day-weekday {
     color: #CAA151;
 }
 
+.agenda-day-col.is-today .agenda-day-weekday {
+    color: #FCE2AE;
+}
+
 .agenda-day-date {
-    font-size: 0.9rem;
+    font-size: 0.96rem;
     font-weight: 800;
-    color: #10181E;
+    color: #FFFFFF;
+    letter-spacing: -0.01em;
 }
 
 .agenda-day-col.is-today .agenda-day-date {
@@ -219,13 +226,13 @@
 }
 
 .agenda-day-count {
-    min-width: 22px;
-    height: 22px;
-    padding: 0 6px;
+    min-width: 24px;
+    height: 24px;
+    padding: 0 7px;
     border-radius: 999px;
-    background: #F1F5F9;
-    color: #475569;
-    font-size: 0.72rem;
+    background: rgba(202, 161, 81, 0.22);
+    color: #F3D38B;
+    font-size: 0.75rem;
     font-weight: 800;
     display: inline-flex;
     align-items: center;
@@ -233,17 +240,17 @@
 }
 
 .agenda-day-col.is-today .agenda-day-count {
-    background: rgba(202, 161, 81, 0.2);
-    color: #CAA151;
+    background: #FFFFFF;
+    color: #93272C;
 }
 
 .agenda-day-add-btn {
     width: 26px;
     height: 26px;
     border-radius: 6px;
-    border: 1px solid #D9DDE3;
-    background: #FFFFFF;
-    color: #10181E;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    background: rgba(255, 255, 255, 0.1);
+    color: #FFFFFF;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -259,14 +266,14 @@
 }
 
 .agenda-day-col.is-today .agenda-day-add-btn {
-    background: rgba(255, 255, 255, 0.12);
-    border-color: rgba(255, 255, 255, 0.22);
+    background: rgba(255, 255, 255, 0.18);
+    border-color: rgba(255, 255, 255, 0.35);
     color: #FFFFFF;
 }
 
 .agenda-day-col.is-today .agenda-day-add-btn:hover {
-    background: #93272C;
-    border-color: #93272C;
+    background: #10181E;
+    border-color: #10181E;
 }
 
 .agenda-day-body {
