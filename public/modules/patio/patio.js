@@ -375,15 +375,20 @@ const PatioModule = {
 
         const podeApagar = this.colunas.length > 1;
 
+        const CORES_CLARAS = new Set(['#EAB308', '#38BDF8', '#FACC15', '#FDE047']);
+
         board.innerHTML = this.colunas.map((col) => {
             const itens = porColuna[col.id] || [];
             const idSafe = UI.escapeHtml(col.id);
-            const corSafe = UI.escapeHtml(col.cor || '#CAA151');
+            const corHex = String(col.cor || '#10181E').trim().toUpperCase();
+            const corSafe = UI.escapeHtml(corHex);
+            const isClara = CORES_CLARAS.has(corHex);
+            const corTexto = isClara ? '#10181E' : '#FFFFFF';
 
             return `
-                <div class="patio-col ${col.destaque ? 'is-highlight' : ''}"
+                <div class="patio-col ${isClara ? 'is-light-header' : ''}"
                      data-col-id="${idSafe}"
-                     style="--col-accent: ${corSafe};"
+                     style="--col-accent: ${corSafe}; --col-text: ${corTexto};"
                      ondragover="PatioModule.onDragOver(event)"
                      ondragleave="PatioModule.onDragLeave(event)"
                      ondrop="PatioModule.onDrop(event, '${idSafe}')">
@@ -393,7 +398,6 @@ const PatioModule = {
                          ondragend="PatioModule.onColDragEnd(event)"
                          title="Arraste para reordenar esta coluna">
                         <div class="patio-col-title">
-                            <span class="patio-col-dot"></span>
                             <div class="patio-col-title-text">
                                 <span class="patio-col-name" title="${UI.escapeHtml(col.titulo)}">${UI.escapeHtml(col.titulo)}</span>
                             </div>
