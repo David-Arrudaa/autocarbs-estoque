@@ -290,10 +290,11 @@
     border: 1px solid #E5E7EB;
     border-left: 3px solid #10181E;
     border-radius: 9px;
-    padding: 10px 11px;
+    padding: 9px 9px;
     display: flex;
     flex-direction: column;
     gap: 6px;
+    min-width: 0;
     cursor: grab;
     box-shadow: 0 1px 2px rgba(16, 24, 30, 0.04);
     transition: border-color 0.14s ease, box-shadow 0.14s ease, transform 0.1s ease;
@@ -314,32 +315,39 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 6px;
+    flex-wrap: wrap;
+    gap: 4px;
+    min-width: 0;
 }
 
 .agenda-time-pill {
     display: inline-flex;
     align-items: center;
-    gap: 4px;
+    gap: 3px;
     background: #10181E;
     color: #FFFFFF;
-    font-size: 0.72rem;
+    font-size: 0.7rem;
     font-weight: 800;
-    padding: 2px 7px;
+    padding: 2px 6px;
     border-radius: 6px;
     font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    flex-shrink: 0;
 }
 
 .agenda-card-actions {
     display: inline-flex;
     align-items: center;
-    gap: 3px;
+    gap: 1px;
+    flex-shrink: 0;
+    margin-left: auto;
 }
 
 .agenda-mini-btn {
-    width: 26px;
-    height: 26px;
-    border-radius: 6px;
+    width: 22px;
+    height: 22px;
+    padding: 0;
+    border-radius: 5px;
     border: 1px solid transparent;
     background: transparent;
     color: #64748B;
@@ -347,7 +355,7 @@
     align-items: center;
     justify-content: center;
     cursor: pointer;
-    font-size: 0.9rem;
+    font-size: 0.86rem;
     transition: all 0.14s ease;
 }
 
